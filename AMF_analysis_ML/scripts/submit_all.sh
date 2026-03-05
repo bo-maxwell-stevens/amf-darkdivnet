@@ -50,6 +50,9 @@ mkdir -p \
   "${TABLES_DIR}" \
   "${MODELS_ROOT}"
 
+echo "Running preflight checks..."
+${PYTHON_BIN} "scripts/preflight_check.py"
+
 echo "Cleaning prior ML outputs under: ${OUTPUT_ROOT}"
 rm -rf "${MODELS_ROOT}"
 mkdir -p "${MODELS_ROOT}"

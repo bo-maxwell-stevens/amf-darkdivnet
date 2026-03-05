@@ -35,11 +35,16 @@ def main() -> None:
         new_its[["SampleID", "column_name", "Diversity_hat"]]
         .pivot_table(index="SampleID", columns="column_name", values="Diversity_hat", aggfunc="first")
         .reset_index()
-        .rename(columns={"SampleID": "canonical"})
+        .rename(columns={"SampleID": "canonical_norm"})
     )
 
     its_cols_old = [c for c in old_df.columns if c.startswith("ITS_")]
-    merged = old_df[["canonical", *its_cols_old]].merge(wide_new, on="canonical", how="left", suffixes=("_old", "_new"))
+    old_work = old_df[["canonical", *its_cols_old]].copy()
+    old_work["canonical_norm"] = (
+        old_work["canonical"].astype(str).str.strip().str.replace(".", "", regex=False).str.replace(r"[cC]$", "", regex=True)
+    )
+
+    merged = old_work.merge(wide_new, on="canonical_norm", how="left", suffixes=("_old", "_new"))
 
     lines: list[str] = [
         "# iNEXT Comparison Report",

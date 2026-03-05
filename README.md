@@ -17,21 +17,41 @@ AMF-focused extension of the dark-diversity framework, with reproducible metadat
 - `docs/` - run specs, method notes, handoff/session state.
 - root input files (`*.tsv`, `*.xlsx`, `*.csv`) are source inputs required for rebuild.
 
-## Reproducible Local Workflow
+## Environment Setup
+
+Create the project environment:
+
+- `conda env create -f environment.yml`
+
+Default environment name: `amf-darkdivnet`
+
+## Reproducible Workflow
+
+Detailed run instructions are in `docs/reproducibility.md`.
+
+### Local prep
+
+- `bash scripts/repro/run_local_prep.sh`
+
+### HPC run
+
+- `bash scripts/repro/print_hpc_steps.sh`
 
 1. Rebuild merged metadata:
-   - `bash run_build.sh`
+   - `conda run -n amf-darkdivnet python build_amf_metadata.py`
 2. Validate outputs:
-   - `bash run_validate.sh`
+   - `conda run -n amf-darkdivnet python validate_amf_outputs.py`
 3. Dry-run model design:
-   - `conda run -n py313 python AMF_analysis_ML/scripts/dry_run_design.py`
+   - `conda run -n amf-darkdivnet python AMF_analysis_ML/scripts/dry_run_design.py`
 4. Submit HPC run (on cluster):
-   - `bash AMF_analysis_ML/scripts/submit_all.sh`
+   - `cd AMF_analysis_ML && PYTHON_BIN="conda run -n amf-darkdivnet python" bash scripts/submit_all.sh`
+   - If `conda run` fails on HPC login nodes: `cd AMF_analysis_ML && PYTHON_BIN="/gpfs/helios/home/stevens/.conda/envs/rf_env/bin/python" bash scripts/submit_all.sh`
 5. Aggregate results:
-   - `conda run -n py313 python AMF_analysis_ML/scripts/aggregate_results.py`
+   - `conda run -n amf-darkdivnet python AMF_analysis_ML/scripts/aggregate_results.py`
 
 ## Notes
 
 - Generated outputs and logs are intentionally git-ignored.
 - Old output folders are retained locally for provenance but not tracked.
 - Session continuity notes are kept in `docs/SESSION_STATE.md`.
+- Input checksums are recorded in `docs/data_manifest.csv`.

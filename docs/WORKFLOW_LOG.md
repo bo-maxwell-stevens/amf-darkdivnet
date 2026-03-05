@@ -18,9 +18,19 @@
 - Wrote comparison report:
   - `docs/reports/metadata_rebuild_comparison.md`
   - `docs/reports/inext_comparison_report.md`
+- Added environment spec:
+  - `environment.yml`
+- Added reproducibility checks and run helpers:
+  - `scripts/check_env.py`
+  - `scripts/check_env.R`
+  - `scripts/repro/run_local_prep.sh`
+  - `scripts/repro/print_hpc_steps.sh`
+- Added reproducibility documentation and input manifest:
+  - `docs/reproducibility.md`
+  - `docs/data_manifest.csv`
+- Added HPC fallback command docs for clusters where `conda run` is unavailable:
+  - use `PYTHON_BIN="/gpfs/helios/home/stevens/.conda/envs/rf_env/bin/python"`
 
 ## Pending follow-up
 
-- Install R + iNEXT locally (or run on HPC/login node with R) and execute iNEXT regeneration.
-- Re-run iNEXT comparison report after regenerated file exists.
 - Run updated model suite on HPC and regenerate result tables/figures.

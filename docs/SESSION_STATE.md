@@ -17,13 +17,20 @@ Last updated: 2026-03-05
   - removed targets: `amf_nlfa_plfa_logratio`, `amf_total_reads`
   - added targets: `amf_cwm_bai_log_reads`, `amf_cwm_bai_log_logreads`, `amf_prop_reads_cultured`, `amf_log_prop_cultured`
   - added predictor set: `baseline_only` (no plant diversity metrics)
+- Added dedicated conda environment spec: `environment.yml` (`amf-darkdivnet`).
+- Added reproducibility scripts:
+  - `scripts/check_env.py`
+  - `scripts/check_env.R`
+  - `scripts/repro/run_local_prep.sh`
+  - `scripts/repro/print_hpc_steps.sh`
+- Added reproducibility docs:
+  - `docs/reproducibility.md`
+  - `docs/data_manifest.csv`
 
 ## Pending
 
-- Add/verify iNEXT prep script for this repo inputs.
-- Run iNEXT and produce an old-vs-new comparison report (requires R+iNEXT).
-- Rebuild merged metadata and validate.
-- Finalize directory conventions for manuscript figures/tables export.
+- Run updated model suite on HPC with the v2 target set and baseline predictor set.
+- Regenerate model summary tables/figures from updated runs.
 
 ## Important Paths
 

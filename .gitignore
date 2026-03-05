@@ -12,6 +12,7 @@ __pycache__/
 Output_AMF_analysis_ML/
 Output_AMF_Metadata/
 AMF_analysis_ML/logs/
+data/derived/
 
 # HPC/model artifacts
 *.joblib
