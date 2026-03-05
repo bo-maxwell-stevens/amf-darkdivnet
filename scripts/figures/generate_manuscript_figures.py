@@ -1,0 +1,270 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+from pathlib import Path
+import sys
+
+import joblib
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from matplotlib.colors import Normalize
+from scipy.spatial.distance import pdist
+from scipy.spatial.distance import squareform
+
+
+ROOT = Path(__file__).resolve().parents[2]
+ML_DIR = ROOT / "AMF_analysis_ML"
+sys.path.insert(0, str(ML_DIR))
+
+from src import config  # noqa: E402
+from src.data import apply_clr  # noqa: E402
+from src.data import build_target_and_groups  # noqa: E402
+from src.data import load_dataset  # noqa: E402
+from src.data import select_predictors  # noqa: E402
+
+
+MAIN_DIR = ROOT / "manuscript" / "figures" / "main"
+SUPP_DIR = ROOT / "manuscript" / "figures" / "supplement"
+
+
+def _clean_ids(series: pd.Series) -> pd.Series:
+    return (
+        series.astype(str)
+        .str.strip()
+        .str.replace(".", "", regex=False)
+        .str.replace(r"[cC]$", "", regex=True)
+    )
+
+
+def _assign_continent(lat: float, lon: float) -> str:
+    if np.isnan(lat) or np.isnan(lon):
+        return "Unknown"
+    if -170 <= lon <= -30 and 5 <= lat <= 85:
+        return "North America"
+    if -95 <= lon <= -30 and -60 <= lat <= 15:
+        return "South America"
+    if -20 <= lon <= 55 and -35 <= lat <= 37:
+        return "Africa"
+    if -10 <= lon <= 40 and 35 <= lat <= 72:
+        return "Europe"
+    if 25 <= lon <= 180 and -10 <= lat <= 80:
+        return "Asia"
+    if 110 <= lon <= 180 and -50 <= lat <= 0:
+        return "Oceania"
+    return "Unknown"
+
+
+def _pcoa_from_bray_curtis(matrix: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    dist = squareform(pdist(matrix, metric="braycurtis"))
+    n = dist.shape[0]
+    h = np.eye(n) - np.ones((n, n)) / n
+    b = -0.5 * h @ (dist ** 2) @ h
+    eigvals, eigvecs = np.linalg.eigh(b)
+    order = np.argsort(eigvals)[::-1]
+    eigvals = eigvals[order]
+    eigvecs = eigvecs[:, order]
+    positive = eigvals > 1e-12
+    eigvals = eigvals[positive]
+    eigvecs = eigvecs[:, positive]
+    coords = eigvecs * np.sqrt(eigvals)
+    var = eigvals / eigvals.sum()
+    return coords[:, :2], var[:2]
+
+
+def _compute_shap_for_experiment(df_raw: pd.DataFrame, experiment_id: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+    bundle_path = config.MODELS_ROOT / experiment_id / "model_bundle.joblib"
+    bundle = joblib.load(bundle_path)
+    model = bundle["model"]
+    target_col = str(bundle["target_col"])
+    predictor_set = str(bundle["predictor_set"])
+
+    _, _, valid_index = build_target_and_groups(df_raw, target_col=target_col)
+    df = df_raw.loc[valid_index].copy()
+    x_all, _, _, _ = select_predictors(df, predictor_set=predictor_set)
+    x_pruned = x_all.drop(columns=bundle["corr_dropped"], errors="ignore")
+    micro_cols = [col for col in bundle["micro_cols_after_corr"] if col in x_pruned.columns]
+    x_clr = apply_clr(x_pruned, micro_cols, bundle["clr_pseudocount"])
+    x_sel = x_clr[bundle["selected_features"]].copy()
+
+    pre = model.named_steps["preprocess"]
+    reg = model.named_steps["regressor"]
+    x_trans = pre.transform(x_sel)
+    if hasattr(x_trans, "toarray"):
+        x_trans = x_trans.toarray()
+    x_trans = np.asarray(x_trans)
+
+    out_names = pre.get_feature_names_out()
+    feat_names = [str(v).split("__", 1)[-1] for v in out_names]
+
+    import shap
+
+    explainer = shap.TreeExplainer(reg)
+    shap_values = explainer.shap_values(x_trans)
+    if isinstance(shap_values, list):
+        shap_values = shap_values[1] if len(shap_values) > 1 else shap_values[0]
+    shap_values = np.asarray(shap_values)
+
+    shap_df = pd.DataFrame(shap_values, columns=feat_names)
+    x_df = pd.DataFrame(x_trans, columns=feat_names)
+    return x_df, shap_df
+
+
+def generate_figure1_map(meta: pd.DataFrame) -> Path:
+    df = meta[["lat", "lon"]].copy()
+    df = df.dropna()
+    df["continent"] = [
+        _assign_continent(float(lat), float(lon)) for lat, lon in zip(df["lat"], df["lon"])
+    ]
+
+    fig, ax = plt.subplots(figsize=(11, 5.8), dpi=230)
+    for continent, sub in df.groupby("continent"):
+        ax.scatter(sub["lon"], sub["lat"], s=20, alpha=0.75, label=continent, edgecolors="none")
+    ax.set_xlabel("Longitude")
+    ax.set_ylabel("Latitude")
+    ax.set_title("Figure 1. Global sampling footprint of AMF study sites")
+    ax.grid(alpha=0.2)
+    ax.legend(loc="upper right", fontsize=8, ncol=2)
+    out = MAIN_DIR / "Figure1_global_sampling_footprint.png"
+    fig.tight_layout()
+    fig.savefig(out)
+    plt.close(fig)
+    return out
+
+
+def generate_figure2_ordination(meta: pd.DataFrame, otu_path: Path) -> Path:
+    otu = pd.read_csv(otu_path, sep="\t")
+    sample_col = otu.columns[0]
+    ids = _clean_ids(otu[sample_col])
+    counts = otu.drop(columns=[sample_col]).apply(pd.to_numeric, errors="coerce").fillna(0.0)
+    counts.index = ids
+
+    work = meta[["canonical", "pH_KCl", "AMF_AMF", "lat", "lon"]].copy()
+    work["canonical_norm"] = _clean_ids(work["canonical"])
+    work["continent"] = [
+        _assign_continent(float(lat), float(lon)) for lat, lon in zip(work["lat"], work["lon"])
+    ]
+    work = work.dropna(subset=["canonical_norm"]).set_index("canonical_norm")
+
+    common = counts.index.intersection(work.index)
+    counts = counts.loc[common]
+    work = work.loc[common]
+
+    rel = counts.div(counts.sum(axis=1).replace(0, np.nan), axis=0).fillna(0.0)
+    coords, var = _pcoa_from_bray_curtis(rel.to_numpy(dtype=float))
+
+    fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.8), dpi=230)
+
+    ph = work["pH_KCl"].to_numpy(dtype=float)
+    sc = axes[0].scatter(
+        coords[:, 0],
+        coords[:, 1],
+        c=ph,
+        cmap="viridis",
+        norm=Normalize(vmin=np.nanmin(ph), vmax=np.nanmax(ph)),
+        s=24,
+        alpha=0.8,
+        edgecolors="none",
+    )
+    axes[0].set_title("A) Bray-Curtis PCoA colored by soil pH")
+    axes[0].set_xlabel(f"PCoA1 ({var[0] * 100:.1f}% var)")
+    axes[0].set_ylabel(f"PCoA2 ({var[1] * 100:.1f}% var)")
+    cbar = fig.colorbar(sc, ax=axes[0], fraction=0.046, pad=0.02)
+    cbar.set_label("pH_KCl")
+
+    order = [
+        "Africa",
+        "Asia",
+        "Europe",
+        "North America",
+        "South America",
+        "Oceania",
+        "Unknown",
+    ]
+    groups = [work.loc[work["continent"] == c, "AMF_AMF"].dropna() for c in order if (work["continent"] == c).any()]
+    labels = [c for c in order if (work["continent"] == c).any()]
+    axes[1].boxplot(groups, labels=labels, patch_artist=True)
+    for i, vals in enumerate(groups, start=1):
+        xj = np.random.default_rng(42 + i).normal(i, 0.06, size=len(vals))
+        axes[1].scatter(xj, vals, s=10, alpha=0.5, color="#4f7f75", edgecolors="none")
+    axes[1].set_title("B) AMF richness by continent")
+    axes[1].set_ylabel("AMF richness (AMF_AMF)")
+    axes[1].tick_params(axis="x", rotation=25)
+
+    fig.suptitle("Figure 2. AMF community structure and richness context", y=0.99)
+    fig.tight_layout()
+    out = MAIN_DIR / "Figure2_ordination_and_richness.png"
+    fig.savefig(out)
+    plt.close(fig)
+    return out
+
+
+def generate_figure3_shap_heatmap() -> Path:
+    src = ROOT / "Output_AMF_analysis_ML" / "Figures" / "SHAP_OnDemand" / "shap_importance_heatmap_r2_gt_0p1.png"
+    dst = MAIN_DIR / "Figure3_shap_importance_heatmap_r2_gt_0p1.png"
+    dst.write_bytes(src.read_bytes())
+    return dst
+
+
+def generate_figure4_dependence_panels(meta: pd.DataFrame) -> Path:
+    summary = pd.read_csv(config.TABLES_DIR / "model_comparison_summary.csv")
+    target_priority = [
+        "plfa_s16_1w5",
+        "amf_prop_reads_strong_rhizophilic",
+        "AMF_AMF",
+    ]
+
+    selected = []
+    for target in target_priority:
+        sub = summary[summary["target_col"] == target]
+        if sub.empty:
+            continue
+        selected.append(sub.sort_values("test_r2_mean", ascending=False).iloc[0])
+
+    fig, axes = plt.subplots(3, 4, figsize=(15.5, 11.2), dpi=220)
+
+    for row_idx, row in enumerate(selected):
+        exp_id = str(row["experiment_id"])
+        x_df, shap_df = _compute_shap_for_experiment(meta, exp_id)
+        top_features = shap_df.abs().mean(axis=0).sort_values(ascending=False).head(4).index.tolist()
+
+        for col_idx in range(4):
+            ax = axes[row_idx, col_idx]
+            feature = top_features[col_idx]
+            xvals = x_df[feature]
+            svals = shap_df[feature]
+            ax.scatter(xvals, svals, s=10, alpha=0.45, color="#2f6f62", edgecolors="none")
+            ax.axhline(0.0, color="black", linewidth=0.8, alpha=0.5)
+            ax.set_xlabel(feature, fontsize=8)
+            if col_idx == 0:
+                ax.set_ylabel(f"SHAP value\n{row['target_col']}")
+            ax.tick_params(labelsize=7)
+            if col_idx == 1:
+                ax.set_title(f"{row['target_col']} | {row['predictor_set']} | R2={row['test_r2_mean']:.2f}")
+
+    fig.suptitle("Figure 4. SHAP dependence panels for top three response models", y=0.995)
+    fig.tight_layout()
+    out = MAIN_DIR / "Figure4_shap_dependence_top3x4.png"
+    fig.savefig(out)
+    plt.close(fig)
+    return out
+
+
+def main() -> None:
+    MAIN_DIR.mkdir(parents=True, exist_ok=True)
+    SUPP_DIR.mkdir(parents=True, exist_ok=True)
+
+    meta = load_dataset()
+    fig1 = generate_figure1_map(meta)
+    fig2 = generate_figure2_ordination(meta, ROOT / "AMF_OTU_table_final.tsv")
+    fig3 = generate_figure3_shap_heatmap()
+    fig4 = generate_figure4_dependence_panels(meta)
+
+    print(f"Wrote {fig1}")
+    print(f"Wrote {fig2}")
+    print(f"Wrote {fig3}")
+    print(f"Wrote {fig4}")
+
+
+if __name__ == "__main__":
+    main()

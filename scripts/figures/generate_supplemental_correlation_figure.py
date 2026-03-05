@@ -22,7 +22,9 @@ def main() -> None:
     root = Path(__file__).resolve().parents[2]
     data_path = root / "Output_AMF_Metadata" / "darkdivnet_amf_merged_metadata.csv"
     out_dir = root / "Output_AMF_analysis_ML" / "Figures_Supplement"
+    out_repo_dir = root / "manuscript" / "figures" / "supplement"
     out_dir.mkdir(parents=True, exist_ok=True)
+    out_repo_dir.mkdir(parents=True, exist_ok=True)
 
     df = pd.read_csv(data_path)
 
@@ -84,9 +86,12 @@ def main() -> None:
     fig.suptitle("Supplementary Predictor Correlation Matrix", y=0.995, fontsize=12)
     fig.tight_layout()
     out_path = out_dir / "supp_predictor_correlation_matrix_scatter_r2.png"
+    out_repo_path = out_repo_dir / "FigureS1_predictor_correlation_matrix_scatter_r2.png"
     fig.savefig(out_path)
+    fig.savefig(out_repo_path)
     plt.close(fig)
     print(f"Wrote {out_path}")
+    print(f"Wrote {out_repo_path}")
 
 
 if __name__ == "__main__":
