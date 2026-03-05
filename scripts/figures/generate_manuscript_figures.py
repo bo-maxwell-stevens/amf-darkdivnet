@@ -200,13 +200,66 @@ def generate_figure2_ordination(meta: pd.DataFrame, otu_path: Path) -> Path:
 
 
 def generate_figure3_shap_heatmap() -> Path:
-    src = ROOT / "Output_AMF_analysis_ML" / "Figures" / "SHAP_OnDemand" / "shap_importance_heatmap_r2_gt_0p1.png"
-    dst = MAIN_DIR / "Figure3_shap_importance_heatmap_r2_gt_0p1.png"
+    src = ROOT / "Output_AMF_analysis_ML" / "Figures" / "r2_heatmap_selected_responses_purple_grey_white.png"
+    dst = MAIN_DIR / "Figure3_model_performance_heatmap_purple_white_grey.png"
     dst.write_bytes(src.read_bytes())
     return dst
 
 
-def generate_figure4_dependence_panels(meta: pd.DataFrame) -> Path:
+def generate_figure4_shap_by_response() -> Path:
+    shap_dir = ROOT / "Output_AMF_analysis_ML" / "Figures" / "SHAP_OnDemand"
+    summary = pd.read_csv(config.TABLES_DIR / "model_comparison_summary.csv")
+    summary = summary[summary["test_r2_mean"] > 0.1].copy()
+
+    records: list[pd.DataFrame] = []
+    for row in summary.itertuples(index=False):
+        p = shap_dir / f"shap_importance_{row.experiment_id}.csv"
+        if not p.exists():
+            continue
+        d = pd.read_csv(p)
+        if d.empty:
+            continue
+        total = float(d["mean_abs_shap"].sum())
+        d["norm_shap"] = 0.0 if total <= 0 else d["mean_abs_shap"] / total
+        d["target_col"] = row.target_col
+        records.append(d[["feature", "target_col", "norm_shap"]])
+
+    if not records:
+        raise RuntimeError("No SHAP importance files available to build Figure 4")
+
+    all_df = pd.concat(records, ignore_index=True)
+    heat = all_df.pivot_table(
+        index="feature",
+        columns="target_col",
+        values="norm_shap",
+        aggfunc="mean",
+        fill_value=0.0,
+    )
+    heat = heat.loc[heat.mean(axis=1).sort_values(ascending=False).index]
+
+    fig_w = max(9, 0.9 * heat.shape[1] + 5)
+    fig_h = max(6, 0.5 * heat.shape[0] + 2)
+    fig, ax = plt.subplots(figsize=(fig_w, fig_h), dpi=220)
+    vmax = np.nanmax(heat.values) if heat.values.size else 1.0
+    im = ax.imshow(heat.values, aspect="auto", cmap="YlGnBu", vmin=0, vmax=vmax)
+    cbar = fig.colorbar(im, ax=ax, fraction=0.03, pad=0.02)
+    cbar.set_label("Mean normalized |SHAP|")
+    ax.set_xticks(np.arange(heat.shape[1]))
+    ax.set_xticklabels(heat.columns, rotation=35, ha="right", fontsize=9)
+    ax.set_yticks(np.arange(heat.shape[0]))
+    ax.set_yticklabels(heat.index, fontsize=9)
+    ax.set_title("Figure 4. SHAP importance averaged by response variable")
+    ax.set_xlabel("Response variable")
+    ax.set_ylabel("Feature")
+    fig.tight_layout()
+
+    out = MAIN_DIR / "Figure4_shap_importance_by_response_r2_gt_0p1.png"
+    fig.savefig(out)
+    plt.close(fig)
+    return out
+
+
+def generate_figure5_dependence_panels(meta: pd.DataFrame) -> Path:
     summary = pd.read_csv(config.TABLES_DIR / "model_comparison_summary.csv")
     target_priority = [
         "plfa_s16_1w5",
@@ -242,9 +295,9 @@ def generate_figure4_dependence_panels(meta: pd.DataFrame) -> Path:
             if col_idx == 1:
                 ax.set_title(f"{row['target_col']} | {row['predictor_set']} | R2={row['test_r2_mean']:.2f}")
 
-    fig.suptitle("Figure 4. SHAP dependence panels for top three response models", y=0.995)
+    fig.suptitle("Figure 5. SHAP dependence panels for top three response models", y=0.995)
     fig.tight_layout()
-    out = MAIN_DIR / "Figure4_shap_dependence_top3x4.png"
+    out = MAIN_DIR / "Figure5_shap_dependence_top3x4.png"
     fig.savefig(out)
     plt.close(fig)
     return out
@@ -258,12 +311,14 @@ def main() -> None:
     fig1 = generate_figure1_map(meta)
     fig2 = generate_figure2_ordination(meta, ROOT / "AMF_OTU_table_final.tsv")
     fig3 = generate_figure3_shap_heatmap()
-    fig4 = generate_figure4_dependence_panels(meta)
+    fig4 = generate_figure4_shap_by_response()
+    fig5 = generate_figure5_dependence_panels(meta)
 
     print(f"Wrote {fig1}")
     print(f"Wrote {fig2}")
     print(f"Wrote {fig3}")
     print(f"Wrote {fig4}")
+    print(f"Wrote {fig5}")
 
 
 if __name__ == "__main__":
