@@ -232,6 +232,16 @@ def compute_kohout_sample_metrics(
                 np.nan,
             )
 
+        log_read_weights = np.log1p(otu_matrix[:, has_trait])
+        log_read_den = log_read_weights.sum(axis=1)
+        cwm_logreads_num = log_read_weights @ log_vals_trait
+        with np.errstate(invalid="ignore", divide="ignore"):
+            df_metrics["amf_cwm_bai_log_logreads"] = np.where(
+                log_read_den > 0,
+                cwm_logreads_num / log_read_den,
+                np.nan,
+            )
+
         hell_trait = hell[:, has_trait]
         hell_den = hell_trait.sum(axis=1)
         cwm_hell_num = hell_trait @ log_vals_trait
@@ -438,6 +448,11 @@ def main() -> None:
         ),
         np.nan,
     )
+    df_otu_summaries["amf_prop_reads_cultured"] = np.where(
+        positive_total,
+        df_otu_summaries["reads_cultured"] / df_otu_summaries["amf_total_reads"],
+        np.nan,
+    )
     df_otu_summaries["amf_log_prop_ancestral"] = np.where(
         positive_total,
         np.log(
@@ -524,6 +539,7 @@ def main() -> None:
         "amf_mean_bai_log_present",
         "amf_cwm_bai_log_hellinger",
         "amf_cwm_bai_log_reads",
+        "amf_cwm_bai_log_logreads",
         "amf_prop_reads_strong_rhizophilic",
         "amf_prop_reads_strong_edaphophilic",
         "amf_prop_reads_rhizophilic_total",
@@ -542,13 +558,19 @@ def main() -> None:
         "amf_prop_reads_strong_edaphophilic",
         "amf_prop_reads_rhizophilic_total",
         "amf_prop_reads_edaphophilic_total",
+        "amf_prop_reads_cultured",
     ]:
         vals = df_merged[col].dropna()
         if ((vals < -1e-9) | (vals > 1 + 1e-9)).any():
             raise AssertionError(f"{col} outside [0,1]")
 
     coverage_positive = df_merged["amf_bai_trait_coverage_reads"] > 0
-    for col in ["amf_mean_bai_log_present", "amf_cwm_bai_log_hellinger", "amf_cwm_bai_log_reads"]:
+    for col in [
+        "amf_mean_bai_log_present",
+        "amf_cwm_bai_log_hellinger",
+        "amf_cwm_bai_log_reads",
+        "amf_cwm_bai_log_logreads",
+    ]:
         if not np.isfinite(df_merged.loc[coverage_positive, col].dropna()).all():
             raise AssertionError(f"Non-finite values found in {col} where trait coverage > 0")
 
@@ -638,8 +660,9 @@ def main() -> None:
             "- `amf_total_reads` is non-negative",
             "- `amf_total_reads >= reads_rhizophilic + reads_edaphophilic + reads_ancestral`",
             "- For samples with `amf_total_reads > 0`, `amf_prop_rhizophilic_abund` is in [0, 1]",
-            "- Added log-proportion responses: `amf_log_prop_cultured`, `amf_log_prop_ancestral`, `amf_log_prop_edaphophilic`, `amf_log_prop_rhizophilic`",
-            "- Added Kohout BAI metrics: unweighted mean(log BAI) across present trait-bearing OTUs, CWM (Hellinger and read-weighted), class-based proportions, and trait coverage",
+            "- Added culturability responses: `amf_prop_reads_cultured` and `amf_log_prop_cultured`",
+            "- Added log-proportion responses: `amf_log_prop_ancestral`, `amf_log_prop_edaphophilic`, `amf_log_prop_rhizophilic`",
+            "- Added Kohout BAI metrics: unweighted mean(log BAI) across present trait-bearing OTUs, CWM (Hellinger, read-weighted, and log(read+1)-weighted), class-based proportions, and trait coverage",
             "",
             "## Outputs",
             f"- Merged table: `{out_merged_path}`",

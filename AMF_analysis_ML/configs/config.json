@@ -2,14 +2,15 @@
   "input_csv": "../Output_AMF_Metadata/darkdivnet_amf_merged_metadata.csv",
   "group_col": "site.id",
   "target_columns": [
-    "amf_mean_bai_log_present",
     "amf_prop_reads_strong_rhizophilic",
     "amf_prop_reads_strong_edaphophilic",
-    "amf_total_reads",
     "plfa_s16_1w5",
     "nlfa_16_1w5",
-    "amf_nlfa_plfa_logratio",
-    "AMF_AMF"
+    "AMF_AMF",
+    "amf_cwm_bai_log_reads",
+    "amf_cwm_bai_log_logreads",
+    "amf_prop_reads_cultured",
+    "amf_log_prop_cultured"
   ],
   "soil_features": [
     "N_pct",
@@ -21,6 +22,7 @@
     "bio12now.100"
   ],
   "diversity_feature_sets": {
+    "baseline_only": [],
     "alpha": [
       "alpha"
     ],
