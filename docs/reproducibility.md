@@ -14,7 +14,6 @@ conda env create -f environment.yml
 
 ```bash
 conda run -n amf-darkdivnet python scripts/check_env.py
-conda run -n amf-darkdivnet Rscript scripts/check_env.R
 ```
 
 ## 3) Local data prep and validation
@@ -27,8 +26,6 @@ This runs:
 
 - metadata build (`build_amf_metadata.py`)
 - metadata validation (`validate_amf_outputs.py`)
-- iNEXT regeneration (`scripts/prep/iNEXT_split_communities_amf_its.R`)
-- iNEXT-vs-existing comparison report (`scripts/prep/compare_inext_with_existing.py`)
 
 ## 4) HPC workflow
 

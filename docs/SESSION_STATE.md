@@ -20,7 +20,6 @@ Last updated: 2026-03-05
 - Added dedicated conda environment spec: `environment.yml` (`amf-darkdivnet`).
 - Added reproducibility scripts:
   - `scripts/check_env.py`
-  - `scripts/check_env.R`
   - `scripts/repro/run_local_prep.sh`
   - `scripts/repro/print_hpc_steps.sh`
 - Added reproducibility docs:
@@ -31,9 +30,9 @@ Last updated: 2026-03-05
 
 - Run updated model suite on HPC with the v2 target set and baseline predictor set.
 - Regenerate model summary tables/figures from updated runs.
+- Keep only current-run outputs and remove legacy run artifacts.
 
 ## Important Paths
 
 - Metadata builder: `build_amf_metadata.py`
 - Model config: `AMF_analysis_ML/configs/config.json`
-- Old iNEXT source script copied from: `~/projects/darkdivnet/Manuscript/Code/iNEXT_split_communities.R`

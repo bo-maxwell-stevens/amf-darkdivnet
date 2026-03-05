@@ -13,7 +13,7 @@ AMF-focused extension of the dark-diversity framework, with reproducible metadat
 - `AMF_analysis_ML/` - model code, Slurm wrappers, config.
 - `build_amf_metadata.py` - merges base metadata + AMF/trait/lipid derived metrics.
 - `validate_amf_outputs.py` - consistency checks for merged metadata.
-- `scripts/prep/` - iNEXT preprocessing utilities and comparison scripts.
+- `scripts/` - reproducibility checks/helpers and figure utilities.
 - `docs/` - run specs, method notes, handoff/session state.
 - root input files (`*.tsv`, `*.xlsx`, `*.csv`) are source inputs required for rebuild.
 
@@ -52,6 +52,6 @@ Detailed run instructions are in `docs/reproducibility.md`.
 ## Notes
 
 - Generated outputs and logs are intentionally git-ignored.
-- Old output folders are retained locally for provenance but not tracked.
+- Local output folders are retained for provenance but not tracked.
 - Session continuity notes are kept in `docs/SESSION_STATE.md`.
 - Input checksums are recorded in `docs/data_manifest.csv`.

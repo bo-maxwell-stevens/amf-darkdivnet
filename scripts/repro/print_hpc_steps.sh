@@ -9,7 +9,6 @@ HPC run sequence (from repo root):
 
 2) Verify environment on HPC
    conda run -n amf-darkdivnet python scripts/check_env.py
-   conda run -n amf-darkdivnet Rscript scripts/check_env.R
 
 3) Ensure metadata file is synced from local
    Required file:

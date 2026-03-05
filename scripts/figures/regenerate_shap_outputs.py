@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+from pathlib import Path
+import shutil
+import sys
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+
+ROOT = Path(__file__).resolve().parents[2]
+ML_DIR = ROOT / "AMF_analysis_ML"
+sys.path.insert(0, str(ML_DIR))
+
+from src import config  # noqa: E402
+from src.data import load_dataset  # noqa: E402
+from src.shap_utils import generate_spatial_decomposition  # noqa: E402
+
+
+def _heatmap_from_shap(summary_df: pd.DataFrame, shap_dir: Path) -> None:
+    recs = []
+    for row in summary_df.itertuples(index=False):
+        p = shap_dir / f"shap_importance_{row.experiment_id}.csv"
+        if not p.exists():
+            continue
+        d = pd.read_csv(p)
+        if d.empty:
+            continue
+        total = float(d["mean_abs_shap"].sum())
+        d["norm_shap"] = 0.0 if total <= 0 else d["mean_abs_shap"] / total
+        d["label"] = f"{row.target_col}|{row.predictor_set}\nR2={row.test_r2_mean:.2f}"
+        recs.append(d[["feature", "label", "norm_shap"]])
+
+    if not recs:
+        return
+
+    all_df = pd.concat(recs, ignore_index=True)
+    heat = all_df.pivot_table(
+        index="feature",
+        columns="label",
+        values="norm_shap",
+        aggfunc="mean",
+        fill_value=0.0,
+    )
+    heat = heat.loc[heat.mean(axis=1).sort_values(ascending=False).index]
+
+    csv_out = shap_dir / "shap_importance_heatmap_r2_gt_0p1_normalized.csv"
+    heat.to_csv(csv_out)
+
+    fig_w = max(14, 0.52 * heat.shape[1] + 6)
+    fig_h = max(6, 0.5 * heat.shape[0] + 2)
+    plt.figure(figsize=(fig_w, fig_h))
+    vmax = np.nanmax(heat.values) if heat.values.size else 1.0
+    im = plt.imshow(heat.values, aspect="auto", cmap="YlGnBu", vmin=0, vmax=vmax)
+    plt.colorbar(im, fraction=0.025, pad=0.02, label="Normalized mean |SHAP| (within model)")
+    plt.xticks(np.arange(heat.shape[1]), heat.columns, rotation=90, fontsize=7)
+    plt.yticks(np.arange(heat.shape[0]), heat.index, fontsize=9)
+    plt.title("SHAP Feature Importance Heatmap (models with test R2 > 0.1)")
+    plt.xlabel("Model (response|predictor set)")
+    plt.ylabel("Feature")
+    plt.tight_layout()
+    fig_out = shap_dir / "shap_importance_heatmap_r2_gt_0p1.png"
+    plt.savefig(fig_out, dpi=220)
+    plt.close()
+
+
+def main() -> None:
+    summary_path = config.TABLES_DIR / "model_comparison_summary.csv"
+    summary = pd.read_csv(summary_path)
+
+    best_idx = summary.groupby("target_col")["test_r2_mean"].idxmax()
+    best_by_target = summary.loc[best_idx].copy()
+    top4 = best_by_target.sort_values("test_r2_mean", ascending=False).head(4)
+    top4_ids = top4["experiment_id"].tolist()
+
+    r2_filtered = summary[summary["test_r2_mean"] > 0.1].copy()
+    r2_ids = r2_filtered["experiment_id"].tolist()
+
+    shap_dir = config.FIGURES_DIR / "SHAP_OnDemand"
+    if shap_dir.exists():
+        shutil.rmtree(shap_dir)
+    shap_dir.mkdir(parents=True, exist_ok=True)
+
+    raw = load_dataset()
+    for exp_id in r2_ids:
+        fig_path = shap_dir / f"shap_spatial_decomposition_{exp_id}.png"
+        imp = generate_spatial_decomposition(df_raw=raw, experiment_id=exp_id, out_path=fig_path)
+        imp.to_csv(shap_dir / f"shap_importance_{exp_id}.csv", index=False)
+
+    _heatmap_from_shap(r2_filtered, shap_dir)
+
+    note_path = shap_dir / "top4_models_for_panels.csv"
+    top4[["experiment_id", "target_col", "predictor_set", "test_r2_mean"]].to_csv(
+        note_path,
+        index=False,
+    )
+
+    print(f"Generated SHAP for {len(r2_ids)} models with test_r2_mean > 0.1")
+    print("Top-4 models (best one per response, then rank by performance):")
+    for exp_id in top4_ids:
+        print(f"- {exp_id}")
+
+
+if __name__ == "__main__":
+    main()
