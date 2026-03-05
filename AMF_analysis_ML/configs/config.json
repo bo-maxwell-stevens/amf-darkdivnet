@@ -1,0 +1,92 @@
+{
+  "input_csv": "../Output_AMF_Metadata/darkdivnet_amf_merged_metadata.csv",
+  "group_col": "site.id",
+  "target_columns": [
+    "amf_mean_bai_log_present",
+    "amf_prop_reads_strong_rhizophilic",
+    "amf_prop_reads_strong_edaphophilic",
+    "amf_total_reads",
+    "plfa_s16_1w5",
+    "nlfa_16_1w5",
+    "amf_nlfa_plfa_logratio",
+    "AMF_AMF"
+  ],
+  "soil_features": [
+    "N_pct",
+    "pH_KCl",
+    "P_Mehlich3_mg_100g",
+    "K_Mehlich3_mg_100g",
+    "hfp.300",
+    "bio1now.100",
+    "bio12now.100"
+  ],
+  "diversity_feature_sets": {
+    "alpha": [
+      "alpha"
+    ],
+    "dark": [
+      "dark"
+    ],
+    "alpha__dark": [
+      "alpha",
+      "dark"
+    ],
+    "pool": [
+      "pool"
+    ],
+    "completeness": [
+      "compl"
+    ],
+    "pool__completeness": [
+      "pool",
+      "compl"
+    ]
+  },
+  "excluded_predictor_patterns": [
+    "^PC[1-4]$",
+    "beta"
+  ],
+  "correlation_prune_threshold": 0.8,
+  "clr_pseudocount": 1e-06,
+  "random_seed": 42,
+  "random_seed_base": 42,
+  "test_size": 0.2,
+  "n_folds": 5,
+  "n_repeats": 10,
+  "n_repeats_eval": 10,
+  "n_iter_randomized_search": 25,
+  "n_perm_repeats": 25,
+  "smoke_n_iter": 5,
+  "smoke_n_perm_repeats": 5,
+  "smoke_n_repeats": 2,
+  "smoke_n_repeats_eval": 2,
+  "min_selected_features": 10,
+  "max_selected_features": 30,
+  "best_model_metric": "test_r2_mean",
+  "rf_param_distributions": {
+    "n_estimators": [
+      250,
+      1400
+    ],
+    "max_depth": [
+      3,
+      20
+    ],
+    "min_samples_split": [
+      2,
+      14
+    ],
+    "min_samples_leaf": [
+      1,
+      8
+    ],
+    "max_features": [
+      "sqrt",
+      0.5,
+      0.8,
+      1.0
+    ]
+  },
+  "slurm_python": "/gpfs/helios/home/stevens/.conda/envs/rf_env/bin/python",
+  "output_root": "../Output_AMF_analysis_ML"
+}

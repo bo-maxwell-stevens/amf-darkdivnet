@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Local environment and editor files
+.DS_Store
+.idea/
+.vscode/
+
+# Generated outputs and logs
+Output_AMF_analysis_ML/
+Output_AMF_Metadata/
+AMF_analysis_ML/logs/
+
+# HPC/model artifacts
+*.joblib
+*.out
+*.err
+
+# Temporary reports and caches
+*.tmp
+*.log
