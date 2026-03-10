@@ -69,17 +69,17 @@ def main() -> None:
             elif i < j:
                 val = _r2(plot_df[x_col], plot_df[y_col])
                 txt = "NA" if np.isnan(val) else f"R²={val:.2f}"
-                ax.text(0.5, 0.5, txt, ha="center", va="center", fontsize=8)
+                ax.text(0.5, 0.5, txt, ha="center", va="center", fontsize=11)
             else:
                 ax.hist(plot_df[x_col].dropna(), bins=20, color="#b7c9c3", edgecolor="#7f9b92")
 
             if i == n - 1:
-                ax.set_xlabel(x_col, fontsize=8, rotation=90)
+                ax.set_xlabel(x_col, fontsize=11, rotation=90)
             else:
                 ax.set_xticks([])
 
             if j == 0:
-                ax.set_ylabel(y_col, fontsize=8)
+                ax.set_ylabel(y_col, fontsize=11)
             else:
                 ax.set_yticks([])
 
