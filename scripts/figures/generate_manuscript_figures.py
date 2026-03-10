@@ -184,12 +184,12 @@ def generate_figure1_map(meta: pd.DataFrame) -> Path:
         "Oceania",
     ]
     colors = {
-        "Africa": "#8c510a",
-        "Asia": "#bf812d",
-        "Europe": "#35978f",
-        "North America": "#01665e",
-        "South America": "#80cdc1",
-        "Oceania": "#5ab4ac",
+        "Africa": "#d73027",
+        "Asia": "#4575b4",
+        "Europe": "#fdae61",
+        "North America": "#542788",
+        "South America": "#1a9850",
+        "Oceania": "#e7298a",
     }
     boundary_segments = _get_country_boundary_segments()
 
