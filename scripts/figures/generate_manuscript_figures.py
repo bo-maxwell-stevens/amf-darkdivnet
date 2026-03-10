@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import struct
 import sys
 
 import joblib
@@ -46,13 +47,69 @@ def _assign_continent(lat: float, lon: float) -> str:
         return "South America"
     if -20 <= lon <= 55 and -35 <= lat <= 37:
         return "Africa"
-    if -10 <= lon <= 40 and 35 <= lat <= 72:
+    if -25 <= lon <= 45 and 35 <= lat <= 85:
         return "Europe"
     if 25 <= lon <= 180 and -10 <= lat <= 80:
         return "Asia"
     if 110 <= lon <= 180 and -50 <= lat <= 0:
         return "Oceania"
     return "Unknown"
+
+
+def _read_shapefile_segments(shp_path: Path) -> list[np.ndarray]:
+    segments: list[np.ndarray] = []
+    with shp_path.open("rb") as fh:
+        header = fh.read(100)
+        if len(header) < 100:
+            return segments
+
+        while True:
+            record_header = fh.read(8)
+            if not record_header:
+                break
+            if len(record_header) < 8:
+                break
+
+            _, content_words = struct.unpack(">2i", record_header)
+            content = fh.read(content_words * 2)
+            if len(content) < 44:
+                continue
+
+            shape_type = struct.unpack("<i", content[:4])[0]
+            if shape_type not in (3, 5):
+                continue
+
+            num_parts, num_points = struct.unpack("<2i", content[36:44])
+            parts_start = 44
+            parts_end = parts_start + num_parts * 4
+            points_start = parts_end
+            points_end = points_start + num_points * 16
+            if len(content) < points_end:
+                continue
+
+            parts = struct.unpack(f"<{num_parts}i", content[parts_start:parts_end])
+            points = np.frombuffer(content[points_start:points_end], dtype="<f8").reshape(-1, 2)
+
+            for idx, start in enumerate(parts):
+                end = parts[idx + 1] if idx + 1 < num_parts else num_points
+                if end - start >= 2:
+                    segments.append(points[start:end].copy())
+    return segments
+
+
+def _get_country_boundary_segments() -> list[np.ndarray]:
+    map_dir = ROOT / "data" / "Maps"
+    candidates = [
+        map_dir / "110m_cultural" / "ne_110m_admin_0_boundary_lines_land.shp",
+        map_dir / "110m_cultural" / "ne_110m_admin_0_countries_lakes.shp",
+        map_dir / "110m_cultural" / "ne_110m_admin_0_countries.shp",
+    ]
+    for shp_path in candidates:
+        if shp_path.exists():
+            segments = _read_shapefile_segments(shp_path)
+            if segments:
+                return segments
+    return []
 
 
 def _pcoa_from_bray_curtis(matrix: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -116,15 +173,54 @@ def generate_figure1_map(meta: pd.DataFrame) -> Path:
     df["continent"] = [
         _assign_continent(float(lat), float(lon)) for lat, lon in zip(df["lat"], df["lon"])
     ]
+    df = df[df["continent"] != "Unknown"].copy()
+
+    order = [
+        "Africa",
+        "Asia",
+        "Europe",
+        "North America",
+        "South America",
+        "Oceania",
+    ]
+    colors = {
+        "Africa": "#8c510a",
+        "Asia": "#bf812d",
+        "Europe": "#35978f",
+        "North America": "#01665e",
+        "South America": "#80cdc1",
+        "Oceania": "#5ab4ac",
+    }
+    boundary_segments = _get_country_boundary_segments()
 
     fig, ax = plt.subplots(figsize=(11, 5.8), dpi=230)
-    for continent, sub in df.groupby("continent"):
-        ax.scatter(sub["lon"], sub["lat"], s=20, alpha=0.75, label=continent, edgecolors="none")
+    for segment in boundary_segments:
+        ax.plot(segment[:, 0], segment[:, 1], color="#b8b8b8", linewidth=0.45, alpha=0.9, zorder=0)
+
+    for continent in order:
+        sub = df[df["continent"] == continent]
+        if sub.empty:
+            continue
+        ax.scatter(
+            sub["lon"],
+            sub["lat"],
+            s=26,
+            alpha=0.9,
+            label=f"{continent} (n = {len(sub)})",
+            edgecolors="white",
+            linewidths=0.35,
+            color=colors[continent],
+            zorder=2,
+        )
+
     ax.set_xlabel("Longitude")
     ax.set_ylabel("Latitude")
     ax.set_title("Figure 1. Global sampling footprint of AMF study sites")
-    ax.grid(alpha=0.2)
-    ax.legend(loc="upper right", fontsize=8, ncol=2)
+    ax.set_xlim(-180, 180)
+    ax.set_ylim(-60, 85)
+    ax.grid(alpha=0.15, linewidth=0.5)
+    ax.set_facecolor("#f7f7f7")
+    ax.legend(loc="upper right", fontsize=8, ncol=2, title=f"Samples (n = {len(df)})")
     out = MAIN_DIR / "Figure1_global_sampling_footprint.png"
     fig.tight_layout()
     fig.savefig(out)
