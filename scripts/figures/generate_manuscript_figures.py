@@ -253,6 +253,14 @@ def generate_figure2_ordination(meta: pd.DataFrame, otu_path: Path) -> Path:
     fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.8), dpi=230)
 
     ph = work["pH_KCl"].to_numpy(dtype=float)
+    ph_valid = np.isfinite(ph)
+    if ph_valid.sum() >= 3:
+        bc_dist = pdist(rel.loc[ph_valid].to_numpy(dtype=float), metric="braycurtis")
+        ph_dist = pdist(ph[ph_valid, None], metric="euclidean")
+        rho, _ = spearmanr(bc_dist, ph_dist, nan_policy="omit")
+    else:
+        rho = np.nan
+
     sc = axes[0].scatter(
         coords[:, 0],
         coords[:, 1],
@@ -264,15 +272,14 @@ def generate_figure2_ordination(meta: pd.DataFrame, otu_path: Path) -> Path:
         edgecolors="none",
     )
     axes[0].set_title("A) Bray-Curtis PCoA colored by soil pH")
-    axes[0].set_xlabel(f"PCoA1 ({var[0] * 100:.1f}% var)")
-    axes[0].set_ylabel(f"PCoA2 ({var[1] * 100:.1f}% var)")
+    axes[0].set_xlabel(f"Axis 1 ({var[0] * 100:.1f}% var)")
+    axes[0].set_ylabel(f"Axis 2 ({var[1] * 100:.1f}% var)")
     cbar = fig.colorbar(sc, ax=axes[0], fraction=0.046, pad=0.02)
     cbar.set_label("pH_KCl")
-    rho, _ = spearmanr(coords[:, 0], ph, nan_policy="omit")
     axes[0].text(
         0.03,
         0.97,
-        f"Spearman rho (PCoA1 vs pH) = {rho:.2f}",
+        f"Spearman rho (Bray-Curtis vs |pH difference|) = {rho:.2f}",
         transform=axes[0].transAxes,
         ha="left",
         va="top",
@@ -296,7 +303,7 @@ def generate_figure2_ordination(meta: pd.DataFrame, otu_path: Path) -> Path:
         xj = np.random.default_rng(42 + i).normal(i, 0.06, size=len(vals))
         axes[1].scatter(xj, vals, s=10, alpha=0.5, color="#4f7f75", edgecolors="none")
     axes[1].set_title("B) AMF richness by continent")
-    axes[1].set_ylabel("AMF Hill number (q = 1; iNEXT coverage-standardized)")
+    axes[1].set_ylabel("AMF Hill number (q = 1)")
     axes[1].tick_params(axis="x", rotation=25)
 
     fig.suptitle("Figure 2. AMF community structure and richness context", y=0.99)
