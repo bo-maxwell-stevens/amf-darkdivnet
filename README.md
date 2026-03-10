@@ -52,6 +52,8 @@ Detailed run instructions are in `docs/reproducibility.md`.
 ## Notes
 
 - Generated outputs and logs are intentionally git-ignored.
+- `data/Maps/` is intentionally kept local and git-ignored; Figure 1 uses local Natural Earth shapefiles rather than tracked map assets.
+- To rebuild the sampling map, place Natural Earth 1:110m admin-0 layers in `data/Maps/110m_cultural/`; the script checks `ne_110m_admin_0_countries_lakes.shp`, then `ne_110m_admin_0_countries.shp`, then `ne_110m_admin_0_boundary_lines_land.shp`.
 - Local output folders are retained for provenance but not tracked.
 - Session continuity notes are kept in `docs/SESSION_STATE.md`.
 - Input checksums are recorded in `docs/data_manifest.csv`.

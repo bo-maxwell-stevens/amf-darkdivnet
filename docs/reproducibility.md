@@ -69,5 +69,18 @@ sha256sum ITS_OTU_table_final.tsv
 
 - Tracked: code, inputs, docs, run specs, and selected manuscript assets.
 - Untracked: generated model outputs and logs (`Output_*`, joblib artifacts, Slurm logs).
+- Untracked local assets: `data/Maps/` Natural Earth shapefiles used for Figure 1.
 
 This keeps the repository lean while preserving full regenerate-from-source capability.
+
+## 7) Local map assets for Figure 1
+
+`scripts/figures/generate_manuscript_figures.py` does not require map data to be versioned in Git, but it does expect local Natural Earth shapefiles in `data/Maps/110m_cultural/` when rebuilding `Figure1_global_sampling_footprint.png`.
+
+Recommended files, in priority order used by the script:
+
+- `ne_110m_admin_0_countries_lakes.shp`
+- `ne_110m_admin_0_countries.shp`
+- `ne_110m_admin_0_boundary_lines_land.shp`
+
+Download the corresponding Natural Earth 1:110m admin-0 vector bundle and keep the full sidecar set together (`.shp`, `.shx`, `.dbf`, `.prj`, and related metadata files) under `data/Maps/110m_cultural/`.
