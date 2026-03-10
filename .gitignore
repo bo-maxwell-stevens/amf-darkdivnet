@@ -13,6 +13,7 @@ Output_AMF_analysis_ML/
 Output_AMF_Metadata/
 AMF_analysis_ML/logs/
 data/derived/
+data/Maps/
 
 # HPC/model artifacts
 *.joblib
