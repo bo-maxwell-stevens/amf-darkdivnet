@@ -22,6 +22,9 @@ from src.data import load_dataset  # noqa: E402
 from src.shap_utils import generate_spatial_decomposition  # noqa: E402
 
 
+FIGURE_EXCLUDED_RESPONSES = {"amf_prop_reads_cultured"}
+
+
 def _heatmap_from_shap(summary_df: pd.DataFrame, shap_dir: Path) -> None:
     recs = []
     for row in summary_df.itertuples(index=False):
@@ -72,6 +75,7 @@ def _heatmap_from_shap(summary_df: pd.DataFrame, shap_dir: Path) -> None:
 def main() -> None:
     summary_path = config.TABLES_DIR / "model_comparison_summary.csv"
     summary = pd.read_csv(summary_path)
+    summary = summary[~summary["target_col"].isin(FIGURE_EXCLUDED_RESPONSES)].copy()
 
     best_idx = summary.groupby("target_col")["test_r2_mean"].idxmax()
     best_by_target = summary.loc[best_idx].copy()

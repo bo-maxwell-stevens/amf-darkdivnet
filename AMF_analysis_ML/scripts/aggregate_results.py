@@ -17,6 +17,9 @@ from src.utils import read_json
 from src.utils import setup_logger
 
 
+FIGURE_EXCLUDED_RESPONSES = {"amf_prop_reads_cultured"}
+
+
 def _write_column_selection_report(df: pd.DataFrame, out_path: Path) -> None:
     selection = resolve_column_sets(df)
     lines = [
@@ -207,7 +210,7 @@ def main() -> None:
     plot_r2_heatmap(
         summary_df=summary_df,
         out_path=heatmap_path,
-        responses=config.TARGET_COLUMNS,
+        responses=[resp for resp in config.TARGET_COLUMNS if resp not in FIGURE_EXCLUDED_RESPONSES],
         predictor_sets=list(config.DIVERSITY_FEATURE_SETS.keys()),
         value_col="test_r2_mean",
     )

@@ -28,6 +28,7 @@ from src.data import select_predictors  # noqa: E402
 
 MAIN_DIR = ROOT / "manuscript" / "figures" / "main"
 SUPP_DIR = ROOT / "manuscript" / "figures" / "supplement"
+FIGURE_EXCLUDED_RESPONSES = {"amf_prop_reads_cultured"}
 
 
 def _clean_ids(series: pd.Series) -> pd.Series:
@@ -325,6 +326,7 @@ def generate_figure4_shap_by_response() -> Path:
     shap_dir = ROOT / "Output_AMF_analysis_ML" / "Figures" / "SHAP_OnDemand"
     summary = pd.read_csv(config.TABLES_DIR / "model_comparison_summary.csv")
     summary = summary[summary["test_r2_mean"] > 0.1].copy()
+    summary = summary[~summary["target_col"].isin(FIGURE_EXCLUDED_RESPONSES)].copy()
 
     records: list[pd.DataFrame] = []
     for row in summary.itertuples(index=False):
