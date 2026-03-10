@@ -16,6 +16,8 @@ conda env create -f environment.yml
 conda run -n amf-darkdivnet python scripts/check_env.py
 ```
 
+This checks both the Python stack and the required `Rscript` + iNEXT packages.
+
 ## 3) Local data prep and validation
 
 ```bash
@@ -66,13 +68,17 @@ PYTHON_BIN="/gpfs/helios/home/stevens/.conda/envs/rf_env/bin/python" bash script
 
 `submit_all.sh` now runs `scripts/preflight_check.py` before cleaning outputs/submitting jobs, so missing target columns are caught early.
 
-For HPC-only model runs, metadata should be built locally and synced to HPC. Ensure this file exists on HPC before submission:
+For HPC-only model runs, local reproducible prep should be run first, and the refreshed metadata should then be synced to HPC. Ensure this file exists on HPC before submission:
 
 - `Output_AMF_Metadata/darkdivnet_amf_merged_metadata.csv`
 
+The tracked iNEXT file is also part of the reproducible record for those diversity columns:
+
+- `data/derived/iNEXT/inext_amf_its_q1_coverage.csv`
+
 ## 5) Input integrity
 
-Input checksums are recorded in `docs/data_manifest.csv`.
+Input and tracked derived-file checksums are recorded in `docs/data_manifest.csv`.
 
 To verify one file:
 

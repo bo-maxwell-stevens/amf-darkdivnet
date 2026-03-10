@@ -165,7 +165,7 @@ if (!file.exists(ITS_META_FP)) stop("Missing ITS metadata: ", ITS_META_FP)
 
 message("Processing AMF and ITS iNEXT (q=1)")
 
-amf_df <- read_tsv(AMF_OTU_FP, show_col_types = FALSE, progress = FALSE)
+amf_df <- read_tsv(AMF_OTU_FP, show_col_types = FALSE, progress = FALSE, name_repair = "minimal")
 amf_ids <- amf_df[[1]]
 amf_mat <- as.data.frame(amf_df[, -1, drop = FALSE], check.names = FALSE)
 rownames(amf_mat) <- make_safe_ids(amf_ids)
@@ -179,13 +179,21 @@ res_amf <- process_group_matrix(
   source_name = basename(AMF_OTU_FP)
 )
 
-its_df <- read_tsv(ITS_OTU_FP, show_col_types = FALSE, progress = FALSE)
+its_df <- read_tsv(ITS_OTU_FP, show_col_types = FALSE, progress = FALSE, name_repair = "minimal")
 its_ids <- its_df[[1]]
 its_mat <- as.data.frame(its_df[, -1, drop = FALSE], check.names = FALSE)
 rownames(its_mat) <- make_safe_ids(its_ids)
 colnames(its_mat) <- make_safe_ids(colnames(its_mat))
 
-its_meta <- read_tsv(ITS_META_FP, show_col_types = FALSE, progress = FALSE)
+its_meta <- read_tsv(
+  ITS_META_FP,
+  col_types = cols_only(
+    SH = col_character(),
+    primary_lifestyle = col_character()
+  ),
+  show_col_types = FALSE,
+  progress = FALSE
+)
 if (!all(c("SH", "primary_lifestyle") %in% colnames(its_meta))) {
   stop("ITS metadata must contain SH and primary_lifestyle columns")
 }
