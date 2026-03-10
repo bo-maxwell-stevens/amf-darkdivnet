@@ -4,6 +4,7 @@ import matplotlib
 import numpy as np
 import pandas as pd
 from matplotlib import colors
+from matplotlib import patches
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -35,13 +36,6 @@ def plot_r2_heatmap(
             heatmap_df.loc[response, predictor_set] = float(row[value_col])
 
     display_df = heatmap_df.copy()
-    if "baseline_only" in display_df.columns:
-        insert_at = list(display_df.columns).index("baseline_only") + 1
-        left = display_df.iloc[:, :insert_at]
-        right = display_df.iloc[:, insert_at:]
-        spacer = pd.DataFrame({" ": np.nan}, index=display_df.index)
-        display_df = pd.concat([left, spacer, right], axis=1)
-
     matrix = display_df.to_numpy(dtype=float)
 
     finite_vals = matrix[np.isfinite(matrix)]
@@ -68,24 +62,76 @@ def plot_r2_heatmap(
     cmap.set_bad(color="#ffffff")
     norm = colors.BoundaryNorm(boundaries, cmap.N)
 
-    plt.figure(figsize=(max(9.5, len(display_df.columns) * 1.15), max(6, len(responses) * 0.55)))
-    im = plt.imshow(np.ma.masked_invalid(matrix), cmap=cmap, norm=norm, aspect="auto")
-    plt.colorbar(im, fraction=0.035, pad=0.02, label=f"{value_col} (negatives in grey)")
+    fig, ax = plt.subplots(figsize=(max(9.5, len(display_df.columns) * 1.2), max(6, len(responses) * 0.55)))
 
-    plt.xticks(np.arange(len(display_df.columns)), display_df.columns, rotation=35, ha="right")
-    plt.yticks(np.arange(len(responses)), responses)
-    plt.xlabel("Predictor set")
-    plt.ylabel("Response variable")
-    plt.title("Selected Responses: Repeated-split test R2 heatmap")
+    gap_width = 0.9 if "baseline_only" in display_df.columns else 0.0
+    x_positions = []
+    x = 0.0
+    for col in display_df.columns:
+        x_positions.append(x)
+        x += 1.0
+        if col == "baseline_only":
+            x += gap_width
+
+    cell_w = 1.0
+    cell_h = 1.0
+    baseline_idx = list(display_df.columns).index("baseline_only") if "baseline_only" in display_df.columns else None
 
     for i in range(len(responses)):
-        for j in range(len(display_df.columns)):
+        y = len(responses) - 1 - i
+        for j, x0 in enumerate(x_positions):
             val = matrix[i, j]
+            facecolor = "#ffffff" if np.isnan(val) else cmap(norm(val))
+            rect = patches.Rectangle((x0 - 0.5, y - 0.5), cell_w, cell_h, facecolor=facecolor, edgecolor="none")
+            ax.add_patch(rect)
             if np.isnan(val):
                 continue
-            text = f"{val:.2f}"
-            plt.text(j, i, text, ha="center", va="center", fontsize=8, color="black")
+            ax.text(x0, y, f"{val:.2f}", ha="center", va="center", fontsize=8, color="black")
 
-    plt.tight_layout()
-    plt.savefig(out_path, dpi=190)
-    plt.close()
+    if baseline_idx is not None:
+        baseline_x = x_positions[baseline_idx] - 0.5
+        ax.add_patch(
+            patches.Rectangle(
+                (baseline_x, -0.5),
+                cell_w,
+                len(responses),
+                fill=False,
+                edgecolor="black",
+                linewidth=1.6,
+            )
+        )
+        if baseline_idx + 1 < len(x_positions):
+            other_x = x_positions[baseline_idx + 1] - 0.5
+            other_w = (x_positions[-1] - x_positions[baseline_idx + 1]) + cell_w
+            ax.add_patch(
+                patches.Rectangle(
+                    (other_x, -0.5),
+                    other_w,
+                    len(responses),
+                    fill=False,
+                    edgecolor="black",
+                    linewidth=1.6,
+                )
+            )
+
+    sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
+    sm.set_array([])
+    fig.colorbar(sm, ax=ax, fraction=0.035, pad=0.02, label=f"{value_col} (negatives in grey)")
+
+    ax.set_xticks(x_positions)
+    ax.set_xticklabels(display_df.columns, rotation=35, ha="right")
+    ax.set_yticks(np.arange(len(responses)))
+    ax.set_yticklabels(list(reversed(responses)))
+    ax.set_xlim(min(x_positions) - 0.6, max(x_positions) + 0.6)
+    ax.set_ylim(-0.6, len(responses) - 0.4)
+    ax.set_xlabel("Predictor set")
+    ax.set_ylabel("Response variable")
+    ax.set_title("Selected Responses: Repeated-split test R2 heatmap")
+
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    ax.tick_params(length=0)
+
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=190)
+    plt.close(fig)
