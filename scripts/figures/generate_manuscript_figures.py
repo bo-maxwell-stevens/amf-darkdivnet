@@ -100,9 +100,9 @@ def _read_shapefile_segments(shp_path: Path) -> list[np.ndarray]:
 def _get_country_boundary_segments() -> list[np.ndarray]:
     map_dir = ROOT / "data" / "Maps"
     candidates = [
-        map_dir / "110m_cultural" / "ne_110m_admin_0_boundary_lines_land.shp",
         map_dir / "110m_cultural" / "ne_110m_admin_0_countries_lakes.shp",
         map_dir / "110m_cultural" / "ne_110m_admin_0_countries.shp",
+        map_dir / "110m_cultural" / "ne_110m_admin_0_boundary_lines_land.shp",
     ]
     for shp_path in candidates:
         if shp_path.exists():
