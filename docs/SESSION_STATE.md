@@ -1,6 +1,6 @@
 # Session State
 
-Last updated: 2026-03-05
+Last updated: 2026-03-10
 
 ## Current Branch
 
@@ -25,12 +25,15 @@ Last updated: 2026-03-05
 - Added reproducibility docs:
   - `docs/reproducibility.md`
   - `docs/data_manifest.csv`
+- Synced updated model outputs from HPC and regenerated tracked manuscript figures.
+- Updated Figure 2 to report a distance-based Spearman annotation rather than `PCoA1 vs pH`.
+- Updated Figure 3 to separate `baseline_only` from plant-diversity-augmented models with real whitespace and separate borders.
+- Excluded `amf_prop_reads_cultured` from the current manuscript figure set while keeping it in the modeled response set.
 
 ## Pending
 
-- Run updated model suite on HPC with the v2 target set and baseline predictor set.
-- Regenerate model summary tables/figures from updated runs.
-- Keep only current-run outputs and remove legacy run artifacts.
+- Review coauthor feedback on the refreshed figure set.
+- Update captions / manuscript text as interpretation decisions settle.
 
 ## Important Paths
 

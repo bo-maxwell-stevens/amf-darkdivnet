@@ -26,6 +26,15 @@
   - use `PYTHON_BIN="/gpfs/helios/home/stevens/.conda/envs/rf_env/bin/python"`
 - Removed iNEXT-specific scripts/docs from repo to keep only active pipeline assets.
 
+## 2026-03-10
+
+- Synced the completed HPC model outputs back into the local repository workspace.
+- Regenerated the tracked report docs under `docs/reports/` from the synced outputs.
+- Regenerated manuscript figures from the synced outputs and refreshed SHAP artifacts.
+- Updated Figure 2 to use a distance-based Spearman annotation (`Bray-Curtis` vs `|pH difference|`).
+- Updated Figure 3 to show `baseline_only` as a separate bordered block, visually separated from plant-diversity-augmented models.
+- Removed `amf_prop_reads_cultured` from the current manuscript figure set while retaining it in the model target set.
+
 ## Pending follow-up
 
-- Run updated model suite on HPC and regenerate result tables/figures.
+- Incorporate coauthor feedback into captions, manuscript framing, and any follow-up figure revisions.
