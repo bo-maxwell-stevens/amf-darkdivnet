@@ -12,6 +12,7 @@ import pandas as pd
 from matplotlib.colors import Normalize
 from scipy.spatial.distance import pdist
 from scipy.spatial.distance import squareform
+from scipy.stats import spearmanr
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -267,6 +268,17 @@ def generate_figure2_ordination(meta: pd.DataFrame, otu_path: Path) -> Path:
     axes[0].set_ylabel(f"PCoA2 ({var[1] * 100:.1f}% var)")
     cbar = fig.colorbar(sc, ax=axes[0], fraction=0.046, pad=0.02)
     cbar.set_label("pH_KCl")
+    rho, _ = spearmanr(coords[:, 0], ph, nan_policy="omit")
+    axes[0].text(
+        0.03,
+        0.97,
+        f"Spearman rho (PCoA1 vs pH) = {rho:.2f}",
+        transform=axes[0].transAxes,
+        ha="left",
+        va="top",
+        fontsize=9,
+        bbox={"boxstyle": "round,pad=0.25", "facecolor": "white", "edgecolor": "none", "alpha": 0.8},
+    )
 
     order = [
         "Africa",
@@ -284,7 +296,7 @@ def generate_figure2_ordination(meta: pd.DataFrame, otu_path: Path) -> Path:
         xj = np.random.default_rng(42 + i).normal(i, 0.06, size=len(vals))
         axes[1].scatter(xj, vals, s=10, alpha=0.5, color="#4f7f75", edgecolors="none")
     axes[1].set_title("B) AMF richness by continent")
-    axes[1].set_ylabel("AMF richness (AMF_AMF)")
+    axes[1].set_ylabel("AMF Hill number (q = 0; AMF_AMF richness)")
     axes[1].tick_params(axis="x", rotation=25)
 
     fig.suptitle("Figure 2. AMF community structure and richness context", y=0.99)
