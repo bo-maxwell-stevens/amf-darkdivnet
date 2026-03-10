@@ -296,7 +296,7 @@ def generate_figure2_ordination(meta: pd.DataFrame, otu_path: Path) -> Path:
         xj = np.random.default_rng(42 + i).normal(i, 0.06, size=len(vals))
         axes[1].scatter(xj, vals, s=10, alpha=0.5, color="#4f7f75", edgecolors="none")
     axes[1].set_title("B) AMF richness by continent")
-    axes[1].set_ylabel("AMF Hill number (q = 0; AMF_AMF richness)")
+    axes[1].set_ylabel("AMF Hill number (q = 1; iNEXT coverage-standardized)")
     axes[1].tick_params(axis="x", rotation=25)
 
     fig.suptitle("Figure 2. AMF community structure and richness context", y=0.99)

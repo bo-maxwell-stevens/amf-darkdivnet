@@ -13,6 +13,11 @@ Output_AMF_analysis_ML/
 Output_AMF_Metadata/
 AMF_analysis_ML/logs/
 data/derived/
+!data/derived/
+data/derived/*
+!data/derived/iNEXT/
+data/derived/iNEXT/*
+!data/derived/iNEXT/inext_amf_its_q1_coverage.csv
 data/Maps/
 
 # HPC/model artifacts

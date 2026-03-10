@@ -12,6 +12,24 @@ import pandas as pd
 
 EPS = 1e-6
 VALID_GUILDS = {"Rhizophilic", "Edaphophilic", "Ancestral"}
+INEXT_ITS_GROUPS = [
+    "animal_parasite",
+    "arbuscular_mycorrhizal",
+    "dung_saprotroph",
+    "ectomycorrhizal",
+    "foliar_endophyte",
+    "lichen_parasite",
+    "lichenized",
+    "litter_saprotroph",
+    "mycoparasite",
+    "nectar_tap_saprotroph",
+    "plant_pathogen",
+    "pollen_saprotroph",
+    "root_endophyte",
+    "soil_saprotroph",
+    "sooty_mold",
+    "wood_saprotroph",
+]
 KOHOUT_REQUIRED_COLS = [
     "sp",
     "ratio_median",
@@ -29,6 +47,73 @@ def compute_shannon(matrix: pd.DataFrame) -> pd.Series:
     shannon = -(proportions_pos * np.log(proportions_pos)).sum(axis=1, skipna=True)
     shannon = shannon.fillna(0.0)
     return shannon
+
+
+def normalize_sample_ids(values: pd.Series) -> pd.Series:
+    normalized = values.astype("string").str.strip().str.replace(".", "", regex=False)
+    normalized = normalized.str.replace(r"[cC]$", "", regex=True)
+    return normalized
+
+
+def load_inext_diversity(path: Path) -> pd.DataFrame:
+    if not path.exists():
+        raise FileNotFoundError(
+            "Missing iNEXT diversity file: "
+            f"{path}. Run scripts/prep/iNEXT_split_communities_amf_its.R first."
+        )
+
+    df = pd.read_csv(path)
+    required_cols = {
+        "Dataset",
+        "GroupType",
+        "GroupName",
+        "SampleID",
+        "q",
+        "TargetCoverage",
+        "Coverage",
+        "Diversity_hat",
+    }
+    missing = sorted(required_cols - set(df.columns))
+    if missing:
+        raise ValueError(f"iNEXT file missing required columns: {missing}")
+
+    df = df.copy()
+    df["canonical_norm"] = normalize_sample_ids(df["SampleID"])
+
+    amf = df[
+        (df["Dataset"] == "AMF")
+        & (df["GroupType"] == "Community")
+        & (df["GroupName"] == "AMF")
+    ][["canonical_norm", "Diversity_hat", "q", "TargetCoverage", "Coverage"]].copy()
+    amf = amf.rename(
+        columns={
+            "Diversity_hat": "AMF_AMF",
+            "q": "AMF_AMF_q",
+            "TargetCoverage": "AMF_AMF_target_coverage",
+            "Coverage": "AMF_AMF_observed_coverage",
+        }
+    )
+
+    its = df[(df["Dataset"] == "ITS") & (df["GroupType"] == "FunctionalGroup")].copy()
+    its["column_name"] = "ITS_" + its["GroupName"].astype(str)
+    its_wide = its.pivot_table(
+        index="canonical_norm",
+        columns="column_name",
+        values="Diversity_hat",
+        aggfunc="first",
+    ).reset_index()
+    its_wide.columns.name = None
+
+    expected_its_cols = [f"ITS_{group}" for group in INEXT_ITS_GROUPS]
+    for col in expected_its_cols:
+        if col not in its_wide.columns:
+            its_wide[col] = np.nan
+
+    merged = amf.merge(its_wide[["canonical_norm", *expected_its_cols]], on="canonical_norm", how="outer")
+    if merged["canonical_norm"].duplicated().any():
+        dupes = merged.loc[merged["canonical_norm"].duplicated(), "canonical_norm"].astype(str).tolist()[:10]
+        raise ValueError(f"Duplicate canonical_norm values in iNEXT output: {dupes}")
+    return merged
 
 
 def parse_traits_file(path: Path) -> tuple[pd.DataFrame, list[str]]:
@@ -349,6 +434,7 @@ def main() -> None:
     traits_path = workdir / "culturable_vt.csv"
     kohout_path = workdir / "Kohout_table.xlsx"
     plfa_path = workdir / "DarkDivNet_PLFA_NLFA.xlsx"
+    inext_path = workdir / "data" / "derived" / "iNEXT" / "inext_amf_its_q1_coverage.csv"
 
     df_base = pd.read_csv(base_path, dtype={"canonical": "string"})
     if "canonical" not in df_base.columns:
@@ -357,6 +443,22 @@ def main() -> None:
         raise AssertionError("Base canonical has null values")
     if not df_base["canonical"].is_unique:
         raise AssertionError("Base canonical must be unique")
+    df_base["canonical_norm"] = normalize_sample_ids(df_base["canonical"])
+
+    df_inext = load_inext_diversity(inext_path)
+
+    overlap_inext = df_base[["canonical", "canonical_norm"]].merge(
+        df_inext,
+        on="canonical_norm",
+        how="left",
+    )
+    for col in ["AMF_AMF", *[f"ITS_{group}" for group in INEXT_ITS_GROUPS]]:
+        if col in overlap_inext.columns:
+            df_base[col] = overlap_inext[col].values
+    for col in ["AMF_AMF_q", "AMF_AMF_target_coverage", "AMF_AMF_observed_coverage"]:
+        if col in overlap_inext.columns:
+            df_base[col] = overlap_inext[col].values
+    df_base = df_base.drop(columns=["canonical_norm"])
 
     df_otu_raw = pd.read_csv(otu_path, sep="\t")
     if df_otu_raw.columns[0] == "Unnamed: 0":
@@ -599,6 +701,7 @@ def main() -> None:
         f"- Trait table: `{traits_path.name}`",
         f"- Kohout BAI table: `{kohout_path.name}`",
         f"- PLFA/NLFA table: `{plfa_path.name}`",
+        f"- iNEXT diversity table: `{inext_path}`",
         "",
         "## Required Assertions",
         f"- Row count preserved: {len(df_merged)} == {len(df_base)}",
@@ -663,6 +766,7 @@ def main() -> None:
             "- Added culturability responses: `amf_prop_reads_cultured` and `amf_log_prop_cultured`",
             "- Added log-proportion responses: `amf_log_prop_ancestral`, `amf_log_prop_edaphophilic`, `amf_log_prop_rhizophilic`",
             "- Added Kohout BAI metrics: unweighted mean(log BAI) across present trait-bearing OTUs, CWM (Hellinger, read-weighted, and log(read+1)-weighted), class-based proportions, and trait coverage",
+            "- Refreshed `AMF_AMF` and `ITS_*` diversity columns from the reproducible iNEXT q=1 coverage-standardized output",
             "",
             "## Outputs",
             f"- Merged table: `{out_merged_path}`",

@@ -24,8 +24,23 @@ bash scripts/repro/run_local_prep.sh
 
 This runs:
 
+- iNEXT diversity regeneration (`scripts/prep/iNEXT_split_communities_amf_its.R`)
 - metadata build (`build_amf_metadata.py`)
 - metadata validation (`validate_amf_outputs.py`)
+
+The iNEXT step regenerates the reproducible q = 1 coverage-standardized diversity table used to populate `AMF_AMF` and the `ITS_*` diversity columns in merged metadata:
+
+- `data/derived/iNEXT/inext_amf_its_q1_coverage.csv`
+
+Required R packages for that step:
+
+- `readr`, `dplyr`, `purrr`, `stringr`, `iNEXT`, `rlang`, `tibble`
+
+If `Rscript` is not on your path, set it explicitly when running local prep:
+
+```bash
+RSCRIPT_BIN=/path/to/Rscript bash scripts/repro/run_local_prep.sh
+```
 
 ## 4) HPC workflow
 
@@ -70,6 +85,7 @@ sha256sum ITS_OTU_table_final.tsv
 - Tracked: code, inputs, docs, run specs, and selected manuscript assets.
 - Untracked: generated model outputs and logs (`Output_*`, joblib artifacts, Slurm logs).
 - Untracked local assets: `data/Maps/` Natural Earth shapefiles used for Figure 1.
+- Tracked derived diversity asset: `data/derived/iNEXT/inext_amf_its_q1_coverage.csv`.
 
 This keeps the repository lean while preserving full regenerate-from-source capability.
 

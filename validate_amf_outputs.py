@@ -14,12 +14,91 @@ EPS = 1e-6
 TOL = 1e-6
 VALID_GUILDS = {"Rhizophilic", "Edaphophilic", "Ancestral"}
 CRITICAL_FAIL_CHECKS = {"1", "3", "5", "7"}
+INEXT_ITS_GROUPS = [
+    "animal_parasite",
+    "arbuscular_mycorrhizal",
+    "dung_saprotroph",
+    "ectomycorrhizal",
+    "foliar_endophyte",
+    "lichen_parasite",
+    "lichenized",
+    "litter_saprotroph",
+    "mycoparasite",
+    "nectar_tap_saprotroph",
+    "plant_pathogen",
+    "pollen_saprotroph",
+    "root_endophyte",
+    "soil_saprotroph",
+    "sooty_mold",
+    "wood_saprotroph",
+]
+INEXT_DERIVED_COLS = [
+    "AMF_AMF",
+    "AMF_AMF_q",
+    "AMF_AMF_target_coverage",
+    "AMF_AMF_observed_coverage",
+    *[f"ITS_{group}" for group in INEXT_ITS_GROUPS],
+]
 
 
 def normalize_plfa_site_ids(site_series: pd.Series) -> pd.Series:
     normalized = site_series.astype(str).str.strip().str.replace(r"[Cab]$", "", regex=True)
     missing_terminal_num = ~normalized.str.match(r"^.*\d$")
     return normalized.where(~missing_terminal_num, normalized + "1")
+
+
+def normalize_sample_ids(values: pd.Series) -> pd.Series:
+    normalized = values.astype("string").str.strip().str.replace(".", "", regex=False)
+    normalized = normalized.str.replace(r"[cC]$", "", regex=True)
+    return normalized
+
+
+def load_inext_diversity(path: Path) -> pd.DataFrame:
+    df = pd.read_csv(path)
+    required_cols = {
+        "Dataset",
+        "GroupType",
+        "GroupName",
+        "SampleID",
+        "q",
+        "TargetCoverage",
+        "Coverage",
+        "Diversity_hat",
+    }
+    missing = sorted(required_cols - set(df.columns))
+    if missing:
+        raise ValueError(f"iNEXT file missing required columns: {missing}")
+
+    df = df.copy()
+    df["canonical_norm"] = normalize_sample_ids(df["SampleID"])
+
+    amf = df[
+        (df["Dataset"] == "AMF")
+        & (df["GroupType"] == "Community")
+        & (df["GroupName"] == "AMF")
+    ][["canonical_norm", "Diversity_hat", "q", "TargetCoverage", "Coverage"]].copy()
+    amf = amf.rename(
+        columns={
+            "Diversity_hat": "AMF_AMF_expected",
+            "q": "AMF_AMF_q_expected",
+            "TargetCoverage": "AMF_AMF_target_coverage_expected",
+            "Coverage": "AMF_AMF_observed_coverage_expected",
+        }
+    )
+
+    its = df[(df["Dataset"] == "ITS") & (df["GroupType"] == "FunctionalGroup")].copy()
+    its["column_name"] = "ITS_" + its["GroupName"].astype(str)
+    its_wide = its.pivot_table(
+        index="canonical_norm",
+        columns="column_name",
+        values="Diversity_hat",
+        aggfunc="first",
+    ).reset_index()
+    its_wide.columns.name = None
+    its_wide = its_wide.rename(columns={col: f"{col}_expected" for col in its_wide.columns if col != "canonical_norm"})
+
+    merged = amf.merge(its_wide, on="canonical_norm", how="outer")
+    return merged
 
 
 def parse_traits_file(path: Path) -> tuple[pd.DataFrame, list[str]]:
@@ -133,6 +212,7 @@ def main() -> None:
     plfa_path = workdir / "DarkDivNet_PLFA_NLFA.xlsx"
     merged_path = out_dir / "darkdivnet_amf_merged_metadata.csv"
     map_path = out_dir / "amf_otu_to_trait_mapping_long.csv"
+    inext_path = workdir / "data" / "derived" / "iNEXT" / "inext_amf_its_q1_coverage.csv"
 
     summary_rows: list[dict[str, object]] = []
     diagnostics_rows: list[dict[str, object]] = []
@@ -153,6 +233,7 @@ def main() -> None:
 
     df_merged = pd.read_csv(merged_path)
     df_merged["canonical"] = df_merged["canonical"].astype("string").str.strip()
+    df_inext = load_inext_diversity(inext_path)
 
     df_plfa = pd.read_excel(plfa_path, sheet_name="Sheet1")
 
@@ -164,7 +245,7 @@ def main() -> None:
         0,
         (
             f"base={len(df_base)}, otu={len(df_otu)}, traits={len(df_traits)}, "
-            f"map={len(df_map)}, merged={len(df_merged)}, plfa={len(df_plfa)}"
+            f"map={len(df_map)}, merged={len(df_merged)}, plfa={len(df_plfa)}, inext={len(df_inext)}"
         ),
     )
 
@@ -191,6 +272,8 @@ def main() -> None:
         merged_sorted = df_merged.sort_values("canonical").reset_index(drop=True)
 
         for col in df_base.columns:
+            if col in INEXT_DERIVED_COLS:
+                continue
             left = base_sorted[col]
             right = merged_sorted[col]
             left_na = left.isna()
@@ -260,6 +343,11 @@ def main() -> None:
 
     # 2) Presence of required derived columns
     required_cols = [
+        "AMF_AMF",
+        "AMF_AMF_q",
+        "AMF_AMF_target_coverage",
+        "AMF_AMF_observed_coverage",
+        *[f"ITS_{group}" for group in INEXT_ITS_GROUPS],
         "amf_total_reads",
         "reads_rhizophilic",
         "reads_edaphophilic",
@@ -286,6 +374,58 @@ def main() -> None:
         "PASS" if not missing_required else "FAIL",
         len(missing_required),
         f"missing={missing_required or 'None'}",
+    )
+
+    # 2b) iNEXT-derived diversity columns match reproducible source
+    merged_inext = df_merged[["canonical", *[col for col in INEXT_DERIVED_COLS if col in df_merged.columns]]].copy()
+    merged_inext["canonical_norm"] = normalize_sample_ids(merged_inext["canonical"])
+    cmp_inext = merged_inext.merge(df_inext, on="canonical_norm", how="left")
+
+    inext_pairs = [
+        ("AMF_AMF", "AMF_AMF_expected"),
+        ("AMF_AMF_q", "AMF_AMF_q_expected"),
+        ("AMF_AMF_target_coverage", "AMF_AMF_target_coverage_expected"),
+        ("AMF_AMF_observed_coverage", "AMF_AMF_observed_coverage_expected"),
+        *[(f"ITS_{group}", f"ITS_{group}_expected") for group in INEXT_ITS_GROUPS],
+    ]
+
+    inext_mismatches = 0
+    inext_details: list[str] = []
+    for observed_col, expected_col in inext_pairs:
+        if observed_col not in cmp_inext.columns:
+            continue
+        expected = cmp_inext[expected_col] if expected_col in cmp_inext.columns else pd.Series(np.nan, index=cmp_inext.index)
+        mism_mask = compare_numeric(expected, cmp_inext[observed_col], TOL)
+        n_mism = int(mism_mask.sum())
+        inext_mismatches += n_mism
+        max_diff = max_abs_diff(expected, cmp_inext[observed_col])
+        inext_details.append(f"{observed_col}:n={n_mism},max_diff={max_diff:.6g}")
+        if n_mism > 0:
+            for _, row in cmp_inext.loc[mism_mask, ["canonical", observed_col, expected_col]].head(30).iterrows():
+                diagnostics_rows.append(
+                    {
+                        "check_id": "2b",
+                        "issue_type": "inext_diversity_mismatch",
+                        "canonical": row["canonical"],
+                        "field": observed_col,
+                        "expected": row.get(expected_col, np.nan),
+                        "observed": row[observed_col],
+                        "abs_diff": (
+                            ""
+                            if pd.isna(row[observed_col]) or pd.isna(row.get(expected_col, np.nan))
+                            else abs(float(row[observed_col] - row[expected_col]))
+                        ),
+                        "notes": "Compared against reproducible iNEXT q=1 coverage-standardized output",
+                    }
+                )
+
+    add_check(
+        summary_rows,
+        "2b",
+        "iNEXT diversity columns match reproducible source",
+        "PASS" if inext_mismatches == 0 else "FAIL",
+        inext_mismatches,
+        "; ".join(inext_details),
     )
 
     # 3) AMF OTU join coverage and amf_total_reads correctness
