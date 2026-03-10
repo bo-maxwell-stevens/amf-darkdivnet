@@ -34,7 +34,15 @@ def plot_r2_heatmap(
         if response in heatmap_df.index and predictor_set in heatmap_df.columns:
             heatmap_df.loc[response, predictor_set] = float(row[value_col])
 
-    matrix = heatmap_df.to_numpy(dtype=float)
+    display_df = heatmap_df.copy()
+    if "baseline_only" in display_df.columns:
+        insert_at = list(display_df.columns).index("baseline_only") + 1
+        left = display_df.iloc[:, :insert_at]
+        right = display_df.iloc[:, insert_at:]
+        spacer = pd.DataFrame({" ": np.nan}, index=display_df.index)
+        display_df = pd.concat([left, spacer, right], axis=1)
+
+    matrix = display_df.to_numpy(dtype=float)
 
     finite_vals = matrix[np.isfinite(matrix)]
     max_pos = float(np.nanmax(finite_vals[finite_vals > 0])) if np.any(finite_vals > 0) else 0.0
@@ -57,22 +65,25 @@ def plot_r2_heatmap(
     )
     positive_colors = positive_ramp(np.linspace(0, 1, max(1, len(boundaries) - 2)))
     cmap = colors.ListedColormap(np.vstack((np.array([[0.70, 0.70, 0.70, 1.0]]), positive_colors)))
+    cmap.set_bad(color="#ffffff")
     norm = colors.BoundaryNorm(boundaries, cmap.N)
 
-    plt.figure(figsize=(max(9, len(predictor_sets) * 1.2), max(6, len(responses) * 0.55)))
-    im = plt.imshow(matrix, cmap=cmap, norm=norm, aspect="auto")
+    plt.figure(figsize=(max(9.5, len(display_df.columns) * 1.15), max(6, len(responses) * 0.55)))
+    im = plt.imshow(np.ma.masked_invalid(matrix), cmap=cmap, norm=norm, aspect="auto")
     plt.colorbar(im, fraction=0.035, pad=0.02, label=f"{value_col} (negatives in grey)")
 
-    plt.xticks(np.arange(len(predictor_sets)), predictor_sets, rotation=35, ha="right")
+    plt.xticks(np.arange(len(display_df.columns)), display_df.columns, rotation=35, ha="right")
     plt.yticks(np.arange(len(responses)), responses)
     plt.xlabel("Predictor set")
     plt.ylabel("Response variable")
     plt.title("Selected Responses: Repeated-split test R2 heatmap")
 
     for i in range(len(responses)):
-        for j in range(len(predictor_sets)):
+        for j in range(len(display_df.columns)):
             val = matrix[i, j]
-            text = "NA" if np.isnan(val) else f"{val:.2f}"
+            if np.isnan(val):
+                continue
+            text = f"{val:.2f}"
             plt.text(j, i, text, ha="center", va="center", fontsize=8, color="black")
 
     plt.tight_layout()
