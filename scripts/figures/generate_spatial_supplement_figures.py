@@ -9,7 +9,6 @@ import joblib
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from sklearn.cluster import KMeans
 from sklearn.metrics import mean_absolute_error
 from sklearn.metrics import mean_squared_error
 from sklearn.metrics import r2_score
@@ -48,9 +47,18 @@ FIGURE_RESPONSES = [
     "nlfa_16_1w5",
     "plfa_s16_1w5",
 ]
-N_SPATIAL_BLOCKS = 5
 K_NEIGHBORS = 8
 N_MORAN_PERMUTATIONS = 499
+
+CONTINENT_COLORS = {
+    "Europe": "#355c7d",
+    "Asia": "#6c8f47",
+    "Africa": "#bc6c25",
+    "North America": "#7f5539",
+    "South America": "#b56576",
+    "Oceania": "#6d597a",
+    "Unknown": "#7b8f8a",
+}
 
 RESPONSE_LABELS = {
     "AMF_AMF": "AMF richness",
@@ -85,15 +93,6 @@ def assign_continent(lat: float, lon: float) -> str:
     if lat >= 66 and -25 <= lon <= 45:
         return "Europe"
     return "Unknown"
-
-
-def latlon_to_xyz(lat: pd.Series, lon: pd.Series) -> np.ndarray:
-    lat_rad = np.deg2rad(lat.to_numpy(dtype=float))
-    lon_rad = np.deg2rad(lon.to_numpy(dtype=float))
-    x = np.cos(lat_rad) * np.cos(lon_rad)
-    y = np.cos(lat_rad) * np.sin(lon_rad)
-    z = np.sin(lat_rad)
-    return np.column_stack([x, y, z])
 
 
 def haversine_km(lat: np.ndarray, lon: np.ndarray) -> np.ndarray:
@@ -163,12 +162,8 @@ def summarize(values: pd.Series, prefix: str) -> dict[str, float]:
     }
 
 
-def build_spatial_blocks(meta: pd.DataFrame) -> pd.DataFrame:
-    coords = latlon_to_xyz(meta["lat"], meta["lon"])
-    km = KMeans(n_clusters=N_SPATIAL_BLOCKS, random_state=config.RANDOM_SEED_BASE, n_init=20)
-    labels = km.fit_predict(coords)
+def build_continent_lookup(meta: pd.DataFrame) -> pd.DataFrame:
     out = meta[["canonical", "lat", "lon", "continent"]].copy()
-    out["spatial_block"] = [f"block_{idx + 1}" for idx in labels]
     return out
 
 
@@ -217,7 +212,7 @@ def compute_residual_diagnostics(best_models: pd.DataFrame, meta: pd.DataFrame) 
     return pd.DataFrame(rows).sort_values("response_label").reset_index(drop=True)
 
 
-def fit_spatial_block_cv(best_models: pd.DataFrame, df_raw: pd.DataFrame, block_lookup: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+def fit_continent_holdout_cv(best_models: pd.DataFrame, df_raw: pd.DataFrame, continent_lookup: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     summary_rows: list[dict[str, object]] = []
     fold_rows: list[dict[str, object]] = []
 
@@ -228,15 +223,16 @@ def fit_spatial_block_cv(best_models: pd.DataFrame, df_raw: pd.DataFrame, block_
 
         df = df_raw.copy()
         df = df[df[row.target_col].notna()].copy()
-        df = df.merge(block_lookup[["canonical", "spatial_block"]], on="canonical", how="inner")
+        df = df.merge(continent_lookup[["canonical", "continent"]], on="canonical", how="inner")
+        df = df[df["continent"] != "Unknown"].copy()
 
         x_all, _, micro_cols, _ = select_predictors(df=df, predictor_set=row.predictor_set)
         y = pd.to_numeric(df[row.target_col], errors="coerce").astype(float)
-        block_groups = df["spatial_block"].astype(str)
+        block_groups = df["continent"].astype(str)
 
         n_blocks = int(block_groups.nunique())
         if n_blocks < 3:
-            raise ValueError(f"Need at least 3 spatial blocks for {row.experiment_id}; found {n_blocks}")
+            raise ValueError(f"Need at least 3 continents for {row.experiment_id}; found {n_blocks}")
 
         splitter = GroupKFold(n_splits=n_blocks)
         response_fold_rows: list[dict[str, object]] = []
@@ -286,15 +282,15 @@ def fit_spatial_block_cv(best_models: pd.DataFrame, df_raw: pd.DataFrame, block_
                 "experiment_id": row.experiment_id,
                 "predictor_set": row.predictor_set,
                 "fold": int(fold_id),
-                "test_block": str(block_groups.iloc[test_idx].iloc[0]),
+                "test_continent": str(block_groups.iloc[test_idx].iloc[0]),
                 "n_train": int(len(train_idx)),
                 "n_test": int(len(test_idx)),
                 "n_features": int(len(use_features)),
                 "n_corr_dropped": int(len(corr_dropped)),
-                "spatial_test_r2": float(r2_score(y_test, y_pred)),
-                "spatial_test_rmse": float(np.sqrt(mean_squared_error(y_test, y_pred))),
-                "spatial_test_mae": float(mean_absolute_error(y_test, y_pred)),
-                "spatial_test_spearman": float(rho),
+                "continent_test_r2": float(r2_score(y_test, y_pred)),
+                "continent_test_rmse": float(np.sqrt(mean_squared_error(y_test, y_pred))),
+                "continent_test_mae": float(mean_absolute_error(y_test, y_pred)),
+                "continent_test_spearman": float(rho),
             }
             response_fold_rows.append(fold_row)
             fold_rows.append(fold_row)
@@ -307,17 +303,17 @@ def fit_spatial_block_cv(best_models: pd.DataFrame, df_raw: pd.DataFrame, block_
                 "experiment_id": row.experiment_id,
                 "predictor_set": row.predictor_set,
                 "n_sites": int(len(df)),
-                "n_spatial_blocks": int(n_blocks),
+                "n_continents": int(n_blocks),
                 "baseline_test_r2_mean": float(row.test_r2_mean),
                 "baseline_test_rmse_mean": float(row.test_rmse_mean),
                 "baseline_test_mae_mean": float(row.test_mae_mean),
-                **summarize(response_df["spatial_test_r2"], "spatial_test_r2"),
-                **summarize(response_df["spatial_test_rmse"], "spatial_test_rmse"),
-                **summarize(response_df["spatial_test_mae"], "spatial_test_mae"),
-                **summarize(response_df["spatial_test_spearman"], "spatial_test_spearman"),
-                "delta_r2_mean": float(response_df["spatial_test_r2"].mean() - row.test_r2_mean),
-                "delta_rmse_mean": float(response_df["spatial_test_rmse"].mean() - row.test_rmse_mean),
-                "delta_mae_mean": float(response_df["spatial_test_mae"].mean() - row.test_mae_mean),
+                **summarize(response_df["continent_test_r2"], "continent_test_r2"),
+                **summarize(response_df["continent_test_rmse"], "continent_test_rmse"),
+                **summarize(response_df["continent_test_mae"], "continent_test_mae"),
+                **summarize(response_df["continent_test_spearman"], "continent_test_spearman"),
+                "delta_r2_mean": float(response_df["continent_test_r2"].mean() - row.test_r2_mean),
+                "delta_rmse_mean": float(response_df["continent_test_rmse"].mean() - row.test_rmse_mean),
+                "delta_mae_mean": float(response_df["continent_test_mae"].mean() - row.test_mae_mean),
             }
         )
 
@@ -327,26 +323,29 @@ def fit_spatial_block_cv(best_models: pd.DataFrame, df_raw: pd.DataFrame, block_
     )
 
 
-def plot_sampling_summary(block_lookup: pd.DataFrame) -> Path:
+def plot_sampling_summary(continent_lookup: pd.DataFrame) -> Path:
     continent_order = ["Europe", "Asia", "Africa", "North America", "South America", "Oceania", "Unknown"]
     continent_counts = (
-        block_lookup["continent"].value_counts().reindex(continent_order).dropna().astype(int)
+        continent_lookup["continent"].value_counts().reindex(continent_order).dropna().astype(int)
     )
     fig, axes = plt.subplots(1, 2, figsize=(12, 5), dpi=220)
 
-    axes[0].scatter(
-        block_lookup["lon"],
-        block_lookup["lat"],
-        c=block_lookup["spatial_block"].str.extract(r"(\d+)").astype(int)[0],
-        cmap="tab10",
-        s=45,
-        edgecolor="black",
-        linewidth=0.4,
-        alpha=0.9,
-    )
+    for continent in continent_counts.index:
+        sub = continent_lookup[continent_lookup["continent"] == continent]
+        axes[0].scatter(
+            sub["lon"],
+            sub["lat"],
+            s=45,
+            edgecolor="black",
+            linewidth=0.4,
+            alpha=0.9,
+            color=CONTINENT_COLORS.get(continent, "#7b8f8a"),
+            label=f"{continent} (n={len(sub)})",
+        )
     axes[0].set_xlabel("Longitude")
     axes[0].set_ylabel("Latitude")
-    axes[0].set_title("A) Spatial blocks for supplementary CV")
+    axes[0].set_title("A) Continents used for leave-one-continent-out CV")
+    axes[0].legend(frameon=False, fontsize=7, loc="lower left")
 
     axes[1].barh(continent_counts.index, continent_counts.values, color="#668f80")
     for idx, value in enumerate(continent_counts.values):
@@ -385,13 +384,13 @@ def plot_spatial_cv(summary_df: pd.DataFrame) -> Path:
 
     fig, ax = plt.subplots(figsize=(9, 4.8), dpi=220)
     y = np.arange(len(plot_df))
-    ax.hlines(y, plot_df["spatial_test_r2_mean"], plot_df["baseline_test_r2_mean"], color="#a4b8b1", linewidth=2)
+    ax.hlines(y, plot_df["continent_test_r2_mean"], plot_df["baseline_test_r2_mean"], color="#a4b8b1", linewidth=2)
     ax.scatter(plot_df["baseline_test_r2_mean"], y, color="#2c6e63", label="Current repeated random split", s=42)
-    ax.scatter(plot_df["spatial_test_r2_mean"], y, color="#c76b50", label="Supplementary spatial-block CV", s=42)
+    ax.scatter(plot_df["continent_test_r2_mean"], y, color="#c76b50", label="Leave-one-continent-out CV", s=42)
     ax.set_yticks(y)
     ax.set_yticklabels(plot_df["response_label"])
     ax.set_xlabel("Mean held-out R2")
-    ax.set_title("Performance under ordinary vs spatial-block validation")
+    ax.set_title("Performance under ordinary vs continent-held-out validation")
     ax.legend(frameon=False, loc="lower right")
     fig.tight_layout()
     out_path = SUPP_DIR / "FigureS5_spatial_block_cv_comparison.png"
@@ -414,6 +413,7 @@ def write_summary_json(residual_df: pd.DataFrame, spatial_df: pd.DataFrame) -> P
         "mean_delta_r2": float(spatial_df["delta_r2_mean"].mean()),
         "median_delta_r2": float(spatial_df["delta_r2_mean"].median()),
         "responses_with_r2_drop_gt_0p1": spatial_df.loc[spatial_df["delta_r2_mean"] < -0.1, "response"].tolist(),
+        "responses_with_continent_r2_below_zero": spatial_df.loc[spatial_df["continent_test_r2_mean"] < 0, "response"].tolist(),
     }
     out_path = TABLES_DIR / "spatial_supplement_summary.json"
     out_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
@@ -435,18 +435,18 @@ def main() -> None:
     best_models = pd.read_csv(BEST_MODELS_PATH)
     best_models = best_models[best_models["target_col"].isin(FIGURE_RESPONSES)].copy()
 
-    block_lookup = build_spatial_blocks(meta)
-    residual_df = compute_residual_diagnostics(best_models=best_models, meta=block_lookup)
-    spatial_summary_df, spatial_fold_df = fit_spatial_block_cv(best_models=best_models, df_raw=df_raw, block_lookup=block_lookup)
+    continent_lookup = build_continent_lookup(meta)
+    residual_df = compute_residual_diagnostics(best_models=best_models, meta=continent_lookup)
+    spatial_summary_df, spatial_fold_df = fit_continent_holdout_cv(best_models=best_models, df_raw=df_raw, continent_lookup=continent_lookup)
 
-    block_lookup.to_csv(TABLES_DIR / "spatial_block_assignments.csv", index=False)
+    continent_lookup.to_csv(TABLES_DIR / "spatial_block_assignments.csv", index=False)
     residual_df.to_csv(TABLES_DIR / "spatial_residual_diagnostics.csv", index=False)
     spatial_summary_df.to_csv(TABLES_DIR / "spatial_block_cv_summary.csv", index=False)
     spatial_fold_df.to_csv(TABLES_DIR / "spatial_block_cv_folds.csv", index=False)
     write_summary_json(residual_df=residual_df, spatial_df=spatial_summary_df)
 
     paths = [
-        plot_sampling_summary(block_lookup),
+        plot_sampling_summary(continent_lookup),
         plot_residual_diagnostics(residual_df),
         plot_spatial_cv(spatial_summary_df),
     ]
