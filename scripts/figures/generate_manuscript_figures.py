@@ -345,10 +345,9 @@ def generate_figure1_map_atlas(meta: pd.DataFrame) -> Path:
 
 
 def generate_figure2_correlation_panels(meta: pd.DataFrame) -> Path:
-    boundary_segments = _get_country_boundary_segments()
     summary = pd.read_csv(config.TABLES_DIR / "model_comparison_summary.csv")
     top_models = _best_models_overall(summary, n_models=4)
-    fig, axes = plt.subplots(2, 2, figsize=(13.5, 10.5), dpi=220)
+    fig, axes = plt.subplots(2, 2, figsize=(12.2, 9.1), dpi=220)
 
     for idx, row in enumerate(top_models.itertuples(index=False)):
         ax = axes.flat[idx]
@@ -361,7 +360,7 @@ def generate_figure2_correlation_panels(meta: pd.DataFrame) -> Path:
         work[feature] = pd.to_numeric(work[feature], errors="coerce")
         work = work.dropna(subset=[str(row.target_col), feature])
 
-        ax.scatter(work[feature], work[str(row.target_col)], s=18, alpha=0.55, color="#2f6f62", edgecolors="none")
+        ax.scatter(work[feature], work[str(row.target_col)], s=20, alpha=0.58, color="#2f6f62", edgecolors="none")
         rho, pval = pearsonr(work[feature], work[str(row.target_col)]) if len(work) >= 3 else (float("nan"), float("nan"))
         coeffs = np.polyfit(work[feature], work[str(row.target_col)], deg=1)
         xx = np.linspace(work[feature].min(), work[feature].max(), 100)
@@ -379,27 +378,11 @@ def generate_figure2_correlation_panels(meta: pd.DataFrame) -> Path:
             fontsize=8,
             bbox={"boxstyle": "round,pad=0.22", "facecolor": "white", "edgecolor": "none", "alpha": 0.85},
         )
+        ax.grid(alpha=0.16, linewidth=0.55)
 
-        inset = inset_axes(ax, width="33%", height="30%", loc="lower right", borderpad=0.9)
-        _draw_basemap(inset, boundary_segments)
-        response_map = meta[["lon", "lat", str(row.target_col)]].copy()
-        response_map[str(row.target_col)] = pd.to_numeric(response_map[str(row.target_col)], errors="coerce")
-        response_map = response_map.dropna()
-        inset.scatter(
-            response_map["lon"],
-            response_map["lat"],
-            c=response_map[str(row.target_col)],
-            cmap="viridis",
-            s=8,
-            alpha=0.8,
-            linewidths=0,
-            zorder=2,
-        )
-        inset.set_title("map", fontsize=6)
-
-    fig.suptitle("Figure 2. Cleanest predictor-response relationships in the top-performing models", y=0.99)
+    fig.suptitle("Figure 2. Selected predictor-response relationships from the top-performing models", y=0.99)
     fig.tight_layout()
-    out = MAIN_DIR / "Figure2_ordination_and_richness.png"
+    out = MAIN_DIR / "Figure2_predictor_response_relationships.png"
     fig.savefig(out)
     plt.close(fig)
     return out
