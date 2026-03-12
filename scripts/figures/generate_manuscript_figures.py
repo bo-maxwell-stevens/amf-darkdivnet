@@ -10,7 +10,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from mpl_toolkits.axes_grid1.inset_locator import inset_axes
-from scipy.interpolate import UnivariateSpline
 from scipy.stats import pearsonr
 
 
@@ -303,16 +302,25 @@ def _plot_dependence(ax: plt.Axes, x_df: pd.DataFrame, shap_df: pd.DataFrame, fe
     ax.scatter(xvals, svals, s=13, alpha=0.45, color="#2f6f62", edgecolors="none")
     ax.axhline(0.0, color="black", linewidth=0.8, alpha=0.55)
     if len(xvals) >= 6 and xvals.nunique() >= 5:
-        order = np.argsort(xvals.to_numpy())
-        xs = xvals.to_numpy()[order]
-        ys = svals.to_numpy()[order]
-        xs_unique, inverse = np.unique(xs, return_inverse=True)
-        ys_unique = np.bincount(inverse, weights=ys) / np.bincount(inverse)
-        if len(xs_unique) >= 5:
-            smooth_factor = len(xs_unique) * np.var(ys_unique) * 0.12
-            spline = UnivariateSpline(xs_unique, ys_unique, s=smooth_factor)
-            xx = np.linspace(xs_unique.min(), xs_unique.max(), 160)
-            ax.plot(xx, spline(xx), color="#b4543a", linewidth=1.5, alpha=0.92)
+        trend_df = pd.DataFrame({"x": xvals.to_numpy(), "y": svals.to_numpy()}).sort_values("x")
+        n_bins = int(min(12, max(5, len(trend_df) // 8)))
+        trend_df["bin"] = pd.qcut(trend_df["x"], q=n_bins, duplicates="drop")
+        binned = (
+            trend_df.groupby("bin", observed=False)
+            .agg(x_mid=("x", "median"), y_mid=("y", "median"), n=("y", "size"))
+            .reset_index(drop=True)
+        )
+        binned = binned[binned["n"] >= 3].copy()
+        if len(binned) >= 4:
+            ax.plot(
+                binned["x_mid"],
+                binned["y_mid"],
+                color="#b4543a",
+                linewidth=1.5,
+                alpha=0.92,
+                marker="o",
+                markersize=2.8,
+            )
 
     prefix = f"#{rank} " if rank is not None else ""
     ax.set_title(f"{prefix}{feature}  |SHAP|={mean_abs_shap:.3f}", fontsize=9)
