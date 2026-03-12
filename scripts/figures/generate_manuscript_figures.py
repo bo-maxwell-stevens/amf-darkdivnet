@@ -156,12 +156,12 @@ def _compute_shap_for_experiment(df_raw: pd.DataFrame, experiment_id: str) -> tu
 
 def _draw_basemap(ax: plt.Axes, boundary_segments: list[np.ndarray]) -> None:
     for segment in boundary_segments:
-        ax.plot(segment[:, 0], segment[:, 1], color="#b7bbb7", linewidth=0.4, alpha=0.8, zorder=0)
+        ax.plot(segment[:, 0], segment[:, 1], color="#8f948f", linewidth=0.45, alpha=0.9, zorder=0)
     ax.set_xlim(-180, 180)
     ax.set_ylim(-60, 85)
     ax.set_xticks([])
     ax.set_yticks([])
-    ax.set_facecolor("#f7f7f4")
+    ax.set_facecolor("#fcfcfa")
     for spine in ax.spines.values():
         spine.set_visible(False)
 
@@ -331,12 +331,12 @@ def generate_figure1_map_atlas(meta: pd.DataFrame) -> Path:
         "D) Completeness",
     ] + [f"{chr(69 + idx)}) {feature}" for idx, feature in enumerate(bottom_features)]
 
-    fig, axes = plt.subplots(2, 4, figsize=(18.5, 8.6), dpi=220)
+    fig, axes = plt.subplots(2, 4, figsize=(18.5, 6.0), dpi=220)
     for ax, feature, title in zip(axes.flatten(), features, titles):
-        cmap = "YlGn" if feature in TOP_DIVERSITY_FEATURES else "cividis"
+        cmap = "viridis" if feature in TOP_DIVERSITY_FEATURES else "cividis"
         _map_panel(ax=ax, df=meta, feature=feature, title=title, boundary_segments=boundary_segments, cmap=cmap)
     fig.suptitle("Figure 1. Spatial distribution of biodiversity metrics and key environmental predictors", y=0.99)
-    fig.tight_layout()
+    fig.tight_layout(pad=0.8, w_pad=0.7, h_pad=0.7)
 
     out = MAIN_DIR / "Figure1_global_sampling_footprint.png"
     fig.savefig(out)
