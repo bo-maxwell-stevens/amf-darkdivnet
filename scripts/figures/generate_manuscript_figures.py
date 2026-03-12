@@ -9,10 +9,8 @@ import joblib
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib.colors import Normalize
-from scipy.spatial.distance import pdist
-from scipy.spatial.distance import squareform
-from scipy.stats import spearmanr
+from mpl_toolkits.axes_grid1.inset_locator import inset_axes
+from scipy.stats import pearsonr
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -28,7 +26,11 @@ from src.data import select_predictors  # noqa: E402
 
 MAIN_DIR = config.SHAREABLE_MAIN_DIR
 SUPP_DIR = config.SHAREABLE_SUPPLEMENT_DIR
+DESCRIPTIVE_CORR_DIR = config.SHAREABLE_DESCRIPTIVE_DIR / "correlations"
+DESCRIPTIVE_MAPS_DIR = config.SHAREABLE_DESCRIPTIVE_DIR / "maps"
 FIGURE_EXCLUDED_RESPONSES = {"amf_prop_reads_cultured"}
+TOP_DIVERSITY_FEATURES = ["alpha", "dark", "pool", "compl"]
+TOP_PREDICTOR_EXCLUSIONS = {"pool", "compl"}
 
 
 def _clean_ids(series: pd.Series) -> pd.Series:
@@ -55,6 +57,8 @@ def _assign_continent(lat: float, lon: float) -> str:
         return "Asia"
     if 110 <= lon <= 180 and -50 <= lat <= 0:
         return "Oceania"
+    if lat >= 66 and -25 <= lon <= 45:
+        return "Europe"
     return "Unknown"
 
 
@@ -67,9 +71,7 @@ def _read_shapefile_segments(shp_path: Path) -> list[np.ndarray]:
 
         while True:
             record_header = fh.read(8)
-            if not record_header:
-                break
-            if len(record_header) < 8:
+            if not record_header or len(record_header) < 8:
                 break
 
             _, content_words = struct.unpack(">2i", record_header)
@@ -114,23 +116,6 @@ def _get_country_boundary_segments() -> list[np.ndarray]:
     return []
 
 
-def _pcoa_from_bray_curtis(matrix: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    dist = squareform(pdist(matrix, metric="braycurtis"))
-    n = dist.shape[0]
-    h = np.eye(n) - np.ones((n, n)) / n
-    b = -0.5 * h @ (dist ** 2) @ h
-    eigvals, eigvecs = np.linalg.eigh(b)
-    order = np.argsort(eigvals)[::-1]
-    eigvals = eigvals[order]
-    eigvecs = eigvecs[:, order]
-    positive = eigvals > 1e-12
-    eigvals = eigvals[positive]
-    eigvecs = eigvecs[:, positive]
-    coords = eigvecs * np.sqrt(eigvals)
-    var = eigvals / eigvals.sum()
-    return coords[:, :2], var[:2]
-
-
 def _compute_shap_for_experiment(df_raw: pd.DataFrame, experiment_id: str) -> tuple[pd.DataFrame, pd.DataFrame]:
     bundle_path = config.MODELS_ROOT / experiment_id / "model_bundle.joblib"
     bundle = joblib.load(bundle_path)
@@ -154,7 +139,7 @@ def _compute_shap_for_experiment(df_raw: pd.DataFrame, experiment_id: str) -> tu
     x_trans = np.asarray(x_trans)
 
     out_names = pre.get_feature_names_out()
-    feat_names = [str(v).split("__", 1)[-1] for v in out_names]
+    feat_names = [str(value).split("__", 1)[-1] for value in out_names]
 
     import shap
 
@@ -169,145 +154,225 @@ def _compute_shap_for_experiment(df_raw: pd.DataFrame, experiment_id: str) -> tu
     return x_df, shap_df
 
 
-def generate_figure1_map(meta: pd.DataFrame) -> Path:
-    df = meta[["lat", "lon"]].copy()
-    df = df.dropna()
-    df["continent"] = [
-        _assign_continent(float(lat), float(lon)) for lat, lon in zip(df["lat"], df["lon"])
-    ]
-    df = df[df["continent"] != "Unknown"].copy()
-
-    order = [
-        "Africa",
-        "Asia",
-        "Europe",
-        "North America",
-        "South America",
-        "Oceania",
-    ]
-    colors = {
-        "Africa": "#d73027",
-        "Asia": "#4575b4",
-        "Europe": "#fdae61",
-        "North America": "#542788",
-        "South America": "#1a9850",
-        "Oceania": "#e7298a",
-    }
-    boundary_segments = _get_country_boundary_segments()
-
-    fig, ax = plt.subplots(figsize=(11, 5.8), dpi=230)
+def _draw_basemap(ax: plt.Axes, boundary_segments: list[np.ndarray]) -> None:
     for segment in boundary_segments:
-        ax.plot(segment[:, 0], segment[:, 1], color="#b8b8b8", linewidth=0.45, alpha=0.9, zorder=0)
-
-    for continent in order:
-        sub = df[df["continent"] == continent]
-        if sub.empty:
-            continue
-        ax.scatter(
-            sub["lon"],
-            sub["lat"],
-            s=26,
-            alpha=0.9,
-            label=f"{continent} (n = {len(sub)})",
-            edgecolors="white",
-            linewidths=0.35,
-            color=colors[continent],
-            zorder=2,
-        )
-
-    ax.set_xlabel("Longitude")
-    ax.set_ylabel("Latitude")
-    ax.set_title("Figure 1. Global sampling footprint of AMF study sites")
+        ax.plot(segment[:, 0], segment[:, 1], color="#b7bbb7", linewidth=0.4, alpha=0.8, zorder=0)
     ax.set_xlim(-180, 180)
     ax.set_ylim(-60, 85)
-    ax.grid(alpha=0.15, linewidth=0.5)
-    ax.set_facecolor("#f7f7f7")
-    ax.legend(loc="upper right", fontsize=8, ncol=2, title=f"Samples (n = {len(df)})")
-    out = MAIN_DIR / "Figure1_global_sampling_footprint.png"
+    ax.set_xticks([])
+    ax.set_yticks([])
+    ax.set_facecolor("#f7f7f4")
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+
+
+def _map_panel(ax: plt.Axes, df: pd.DataFrame, feature: str, title: str, boundary_segments: list[np.ndarray], cmap: str = "YlGnBu") -> None:
+    _draw_basemap(ax, boundary_segments)
+    vals = pd.to_numeric(df[feature], errors="coerce")
+    valid = vals.notna() & df["lat"].notna() & df["lon"].notna()
+    sub = df.loc[valid, ["lon", "lat"]].copy()
+    sub[feature] = vals.loc[valid].to_numpy(dtype=float)
+    if sub.empty:
+        ax.text(0.5, 0.5, "No data", transform=ax.transAxes, ha="center", va="center")
+        ax.set_title(title)
+        return
+    sc = ax.scatter(
+        sub["lon"],
+        sub["lat"],
+        c=sub[feature],
+        cmap=cmap,
+        s=28,
+        alpha=0.88,
+        edgecolors="white",
+        linewidths=0.3,
+        zorder=2,
+    )
+    ax.set_title(title, fontsize=10)
+    cax = inset_axes(ax, width="46%", height="6%", loc="lower left", borderpad=0.8)
+    cbar = plt.colorbar(sc, cax=cax, orientation="horizontal")
+    cbar.ax.tick_params(labelsize=6, length=2)
+
+
+def _best_models_overall(summary: pd.DataFrame, n_models: int = 4) -> pd.DataFrame:
+    return summary.sort_values("test_r2_mean", ascending=False).head(n_models).copy().reset_index(drop=True)
+
+
+def _best_non_diversity_predictors(summary: pd.DataFrame, n_features: int = 4) -> list[str]:
+    scores: dict[str, float] = {}
+    top_models = _best_models_overall(summary, n_models=4)
+    for row in top_models.itertuples(index=False):
+        shap_path = config.SHAP_DATA_DIR / f"shap_importance_{row.experiment_id}.csv"
+        if not shap_path.exists():
+            continue
+        shap_df = pd.read_csv(shap_path)
+        if shap_df.empty:
+            continue
+        total = float(shap_df["mean_abs_shap"].sum())
+        shap_df["norm_shap"] = 0.0 if total <= 0 else shap_df["mean_abs_shap"] / total
+        for item in shap_df.itertuples(index=False):
+            feature = str(item.feature)
+            if feature in TOP_DIVERSITY_FEATURES:
+                continue
+            scores[feature] = max(scores.get(feature, float("-inf")), float(item.norm_shap))
+    ranked = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
+    return [name for name, _ in ranked[:n_features]]
+
+
+def _top_model_feature_panels(meta: pd.DataFrame, summary: pd.DataFrame) -> list[dict[str, object]]:
+    panels: list[dict[str, object]] = []
+    for row in _best_models_overall(summary, n_models=4).itertuples(index=False):
+        x_df, shap_df = _compute_shap_for_experiment(meta, str(row.experiment_id))
+        mean_abs = shap_df.abs().mean(axis=0).sort_values(ascending=False)
+        top_features = [feature for feature in mean_abs.index if feature not in TOP_PREDICTOR_EXCLUSIONS]
+        top_features = top_features[:2]
+        while len(top_features) < 2:
+            top_features.append(f"placeholder_{len(top_features) + 1}")
+        features = top_features + ["pool", "compl"]
+        feature_meta = []
+        for idx, feature in enumerate(features):
+            in_model = feature in x_df.columns and feature in shap_df.columns
+            mean_shap = float(shap_df[feature].abs().mean()) if in_model else float("nan")
+            feature_meta.append(
+                {
+                    "feature": feature,
+                    "rank": idx + 1 if idx < 2 else None,
+                    "mean_abs_shap": mean_shap,
+                    "in_model": in_model,
+                }
+            )
+        panels.append(
+            {
+                "experiment_id": str(row.experiment_id),
+                "target_col": str(row.target_col),
+                "predictor_set": str(row.predictor_set),
+                "test_r2_mean": float(row.test_r2_mean),
+                "x_df": x_df,
+                "shap_df": shap_df,
+                "features": feature_meta,
+            }
+        )
+    return panels
+
+
+def _plot_dependence(ax: plt.Axes, x_df: pd.DataFrame, shap_df: pd.DataFrame, feature_info: dict[str, object], row_label: str) -> None:
+    feature = str(feature_info["feature"])
+    mean_abs_shap = feature_info["mean_abs_shap"]
+    in_model = bool(feature_info["in_model"])
+    rank = feature_info["rank"]
+
+    if not in_model:
+        ax.text(0.5, 0.55, f"{feature}\nnot in model", ha="center", va="center", transform=ax.transAxes, fontsize=9)
+        ax.set_xticks([])
+        ax.set_yticks([])
+        ax.set_frame_on(False)
+        return
+
+    xvals = pd.to_numeric(x_df[feature], errors="coerce")
+    svals = pd.to_numeric(shap_df[feature], errors="coerce")
+    valid = xvals.notna() & svals.notna()
+    xvals = xvals.loc[valid]
+    svals = svals.loc[valid]
+
+    ax.scatter(xvals, svals, s=13, alpha=0.45, color="#2f6f62", edgecolors="none")
+    ax.axhline(0.0, color="black", linewidth=0.8, alpha=0.55)
+    if len(xvals) >= 3:
+        order = np.argsort(xvals.to_numpy())
+        xs = xvals.to_numpy()[order]
+        ys = svals.to_numpy()[order]
+        coeffs = np.polyfit(xs, ys, deg=1)
+        trend = np.poly1d(coeffs)
+        xx = np.linspace(xs.min(), xs.max(), 100)
+        ax.plot(xx, trend(xx), color="#b4543a", linewidth=1.3, alpha=0.9)
+
+    prefix = f"#{rank} " if rank is not None else ""
+    ax.set_title(f"{prefix}{feature}  |SHAP|={mean_abs_shap:.3f}", fontsize=9)
+    ax.set_xlabel(feature, fontsize=8)
+    if row_label:
+        ax.set_ylabel(f"SHAP value\n{row_label}", fontsize=8)
+    else:
+        ax.set_ylabel("SHAP value", fontsize=8)
+    ax.tick_params(labelsize=7)
+
+
+def generate_figure1_map_atlas(meta: pd.DataFrame) -> Path:
+    boundary_segments = _get_country_boundary_segments()
+    summary = pd.read_csv(config.TABLES_DIR / "model_comparison_summary.csv")
+    bottom_features = _best_non_diversity_predictors(summary=summary, n_features=4)
+    features = TOP_DIVERSITY_FEATURES + bottom_features
+    titles = [
+        "A) Alpha diversity",
+        "B) Dark diversity",
+        "C) Species pool",
+        "D) Completeness",
+    ] + [f"{chr(69 + idx)}) {feature}" for idx, feature in enumerate(bottom_features)]
+
+    fig, axes = plt.subplots(2, 4, figsize=(18.5, 8.6), dpi=220)
+    for ax, feature, title in zip(axes.flatten(), features, titles):
+        cmap = "YlGn" if feature in TOP_DIVERSITY_FEATURES else "cividis"
+        _map_panel(ax=ax, df=meta, feature=feature, title=title, boundary_segments=boundary_segments, cmap=cmap)
+    fig.suptitle("Figure 1. Spatial distribution of biodiversity metrics and key environmental predictors", y=0.99)
     fig.tight_layout()
+
+    out = MAIN_DIR / "Figure1_global_sampling_footprint.png"
     fig.savefig(out)
     plt.close(fig)
     return out
 
 
-def generate_figure2_ordination(meta: pd.DataFrame, otu_path: Path) -> Path:
-    otu = pd.read_csv(otu_path, sep="\t")
-    sample_col = otu.columns[0]
-    ids = _clean_ids(otu[sample_col])
-    counts = otu.drop(columns=[sample_col]).apply(pd.to_numeric, errors="coerce").fillna(0.0)
-    counts.index = ids
+def generate_figure2_correlation_panels(meta: pd.DataFrame) -> Path:
+    boundary_segments = _get_country_boundary_segments()
+    summary = pd.read_csv(config.TABLES_DIR / "model_comparison_summary.csv")
+    top_models = _best_models_overall(summary, n_models=4)
+    fig, axes = plt.subplots(2, 2, figsize=(13.5, 10.5), dpi=220)
 
-    work = meta[["canonical", "pH_KCl", "AMF_AMF", "lat", "lon"]].copy()
-    work["canonical_norm"] = _clean_ids(work["canonical"])
-    work["continent"] = [
-        _assign_continent(float(lat), float(lon)) for lat, lon in zip(work["lat"], work["lon"])
-    ]
-    work = work.dropna(subset=["canonical_norm"]).set_index("canonical_norm")
+    for idx, row in enumerate(top_models.itertuples(index=False)):
+        ax = axes.flat[idx]
+        x_df, shap_df = _compute_shap_for_experiment(meta, str(row.experiment_id))
+        mean_abs = shap_df.abs().mean(axis=0).sort_values(ascending=False)
+        feature = next((item for item in mean_abs.index if item not in TOP_PREDICTOR_EXCLUSIONS), mean_abs.index[0])
 
-    common = counts.index.intersection(work.index)
-    counts = counts.loc[common]
-    work = work.loc[common]
+        work = meta[[str(row.target_col), feature, "lat", "lon"]].copy()
+        work[str(row.target_col)] = pd.to_numeric(work[str(row.target_col)], errors="coerce")
+        work[feature] = pd.to_numeric(work[feature], errors="coerce")
+        work = work.dropna(subset=[str(row.target_col), feature])
 
-    rel = counts.div(counts.sum(axis=1).replace(0, np.nan), axis=0).fillna(0.0)
-    coords, var = _pcoa_from_bray_curtis(rel.to_numpy(dtype=float))
+        ax.scatter(work[feature], work[str(row.target_col)], s=18, alpha=0.55, color="#2f6f62", edgecolors="none")
+        rho, pval = pearsonr(work[feature], work[str(row.target_col)]) if len(work) >= 3 else (float("nan"), float("nan"))
+        coeffs = np.polyfit(work[feature], work[str(row.target_col)], deg=1)
+        xx = np.linspace(work[feature].min(), work[feature].max(), 100)
+        ax.plot(xx, np.poly1d(coeffs)(xx), color="#c76b50", linewidth=1.4)
+        ax.set_title(f"{chr(65 + idx)}) {row.target_col} vs {feature}", fontsize=10)
+        ax.set_xlabel(feature)
+        ax.set_ylabel(str(row.target_col))
+        ax.text(
+            0.03,
+            0.97,
+            f"Pearson r={rho:.2f}, R²={rho * rho:.2f}\np={pval:.3f}",
+            transform=ax.transAxes,
+            ha="left",
+            va="top",
+            fontsize=8,
+            bbox={"boxstyle": "round,pad=0.22", "facecolor": "white", "edgecolor": "none", "alpha": 0.85},
+        )
 
-    fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.8), dpi=230)
+        inset = inset_axes(ax, width="33%", height="30%", loc="lower right", borderpad=0.9)
+        _draw_basemap(inset, boundary_segments)
+        response_map = meta[["lon", "lat", str(row.target_col)]].copy()
+        response_map[str(row.target_col)] = pd.to_numeric(response_map[str(row.target_col)], errors="coerce")
+        response_map = response_map.dropna()
+        inset.scatter(
+            response_map["lon"],
+            response_map["lat"],
+            c=response_map[str(row.target_col)],
+            cmap="viridis",
+            s=8,
+            alpha=0.8,
+            linewidths=0,
+            zorder=2,
+        )
+        inset.set_title("map", fontsize=6)
 
-    ph = work["pH_KCl"].to_numpy(dtype=float)
-    ph_valid = np.isfinite(ph)
-    if ph_valid.sum() >= 3:
-        bc_dist = pdist(rel.loc[ph_valid].to_numpy(dtype=float), metric="braycurtis")
-        ph_dist = pdist(ph[ph_valid, None], metric="euclidean")
-        rho, _ = spearmanr(bc_dist, ph_dist, nan_policy="omit")
-    else:
-        rho = np.nan
-
-    sc = axes[0].scatter(
-        coords[:, 0],
-        coords[:, 1],
-        c=ph,
-        cmap="viridis",
-        norm=Normalize(vmin=np.nanmin(ph), vmax=np.nanmax(ph)),
-        s=24,
-        alpha=0.8,
-        edgecolors="none",
-    )
-    axes[0].set_title("A) Bray-Curtis PCoA colored by soil pH")
-    axes[0].set_xlabel(f"Axis 1 ({var[0] * 100:.1f}% var)")
-    axes[0].set_ylabel(f"Axis 2 ({var[1] * 100:.1f}% var)")
-    cbar = fig.colorbar(sc, ax=axes[0], fraction=0.046, pad=0.02)
-    cbar.set_label("pH_KCl")
-    axes[0].text(
-        0.03,
-        0.97,
-        f"Spearman rho (Bray-Curtis vs |pH difference|) = {rho:.2f}",
-        transform=axes[0].transAxes,
-        ha="left",
-        va="top",
-        fontsize=9,
-        bbox={"boxstyle": "round,pad=0.25", "facecolor": "white", "edgecolor": "none", "alpha": 0.8},
-    )
-
-    order = [
-        "Africa",
-        "Asia",
-        "Europe",
-        "North America",
-        "South America",
-        "Oceania",
-        "Unknown",
-    ]
-    groups = [work.loc[work["continent"] == c, "AMF_AMF"].dropna() for c in order if (work["continent"] == c).any()]
-    labels = [c for c in order if (work["continent"] == c).any()]
-    axes[1].boxplot(groups, labels=labels, patch_artist=True)
-    for i, vals in enumerate(groups, start=1):
-        xj = np.random.default_rng(42 + i).normal(i, 0.06, size=len(vals))
-        axes[1].scatter(xj, vals, s=10, alpha=0.5, color="#4f7f75", edgecolors="none")
-    axes[1].set_title("B) AMF richness by continent")
-    axes[1].set_ylabel("AMF Hill number (q = 1)")
-    axes[1].tick_params(axis="x", rotation=25)
-
-    fig.suptitle("Figure 2. AMF community structure and richness context", y=0.99)
+    fig.suptitle("Figure 2. Cleanest predictor-response relationships in the top-performing models", y=0.99)
     fig.tight_layout()
     out = MAIN_DIR / "Figure2_ordination_and_richness.png"
     fig.savefig(out)
@@ -324,7 +389,7 @@ def generate_figure3_shap_heatmap() -> Path:
     return out
 
 
-def generate_figure4_shap_by_response() -> Path:
+def generate_supplementary_shap_by_response() -> Path:
     shap_dir = config.SHAP_DATA_DIR
     summary = pd.read_csv(config.TABLES_DIR / "model_comparison_summary.csv")
     summary = summary[summary["test_r2_mean"] > 0.1].copy()
@@ -332,19 +397,19 @@ def generate_figure4_shap_by_response() -> Path:
 
     records: list[pd.DataFrame] = []
     for row in summary.itertuples(index=False):
-        p = shap_dir / f"shap_importance_{row.experiment_id}.csv"
-        if not p.exists():
+        path = shap_dir / f"shap_importance_{row.experiment_id}.csv"
+        if not path.exists():
             continue
-        d = pd.read_csv(p)
-        if d.empty:
+        data = pd.read_csv(path)
+        if data.empty:
             continue
-        total = float(d["mean_abs_shap"].sum())
-        d["norm_shap"] = 0.0 if total <= 0 else d["mean_abs_shap"] / total
-        d["target_col"] = row.target_col
-        records.append(d[["feature", "target_col", "norm_shap"]])
+        total = float(data["mean_abs_shap"].sum())
+        data["norm_shap"] = 0.0 if total <= 0 else data["mean_abs_shap"] / total
+        data["target_col"] = row.target_col
+        records.append(data[["feature", "target_col", "norm_shap"]])
 
     if not records:
-        raise RuntimeError("No SHAP importance files available to build Figure 4")
+        raise RuntimeError("No SHAP importance files available to build supplementary response heatmap")
 
     all_df = pd.concat(records, ignore_index=True)
     heat = all_df.pivot_table(
@@ -359,20 +424,21 @@ def generate_figure4_shap_by_response() -> Path:
     fig_w = max(9, 0.9 * heat.shape[1] + 5)
     fig_h = max(6, 0.5 * heat.shape[0] + 2)
     fig, ax = plt.subplots(figsize=(fig_w, fig_h), dpi=220)
-    vmax = np.nanmax(heat.values) if heat.values.size else 1.0
-    im = ax.imshow(heat.values, aspect="auto", cmap="YlGnBu", vmin=0, vmax=vmax)
+    vmax = float(np.nanquantile(heat.values, 0.95)) if heat.values.size else 1.0
+    vmax = max(vmax, float(np.nanmax(heat.values)) * 0.55 if heat.values.size else 1.0)
+    im = ax.imshow(heat.values, aspect="auto", cmap="YlGn", vmin=0, vmax=vmax)
     cbar = fig.colorbar(im, ax=ax, fraction=0.03, pad=0.02)
     cbar.set_label("Mean normalized |SHAP|")
     ax.set_xticks(np.arange(heat.shape[1]))
     ax.set_xticklabels(heat.columns, rotation=35, ha="right", fontsize=9)
     ax.set_yticks(np.arange(heat.shape[0]))
     ax.set_yticklabels(heat.index, fontsize=9)
-    ax.set_title("Figure 4. SHAP importance averaged by response variable")
+    ax.set_title("Supplementary SHAP importance averaged by response variable")
     ax.set_xlabel("Response variable")
     ax.set_ylabel("Feature")
     fig.tight_layout()
 
-    out = MAIN_DIR / "Figure4_shap_importance_by_response_r2_gt_0p1.png"
+    out = SUPP_DIR / "FigureS7_shap_importance_by_response_r2_gt_0p1.png"
     fig.savefig(out)
     plt.close(fig)
     return out
@@ -380,41 +446,24 @@ def generate_figure4_shap_by_response() -> Path:
 
 def generate_figure5_dependence_panels(meta: pd.DataFrame) -> Path:
     summary = pd.read_csv(config.TABLES_DIR / "model_comparison_summary.csv")
-    target_priority = [
-        "plfa_s16_1w5",
-        "amf_prop_reads_strong_rhizophilic",
-        "AMF_AMF",
-    ]
+    panels = _top_model_feature_panels(meta=meta, summary=summary)
+    fig, axes = plt.subplots(len(panels), 4, figsize=(16.5, 13.0), dpi=220)
 
-    selected = []
-    for target in target_priority:
-        sub = summary[summary["target_col"] == target]
-        if sub.empty:
-            continue
-        selected.append(sub.sort_values("test_r2_mean", ascending=False).iloc[0])
+    for row_idx, panel in enumerate(panels):
+        row_label = f"{panel['target_col']}\n{panel['predictor_set']}\nR²={panel['test_r2_mean']:.2f}"
+        for col_idx, feature_info in enumerate(panel["features"]):
+            _plot_dependence(
+                ax=axes[row_idx, col_idx],
+                x_df=panel["x_df"],
+                shap_df=panel["shap_df"],
+                feature_info=feature_info,
+                row_label=row_label if col_idx == 0 else "",
+            )
 
-    fig, axes = plt.subplots(3, 4, figsize=(15.5, 11.2), dpi=220)
-
-    for row_idx, row in enumerate(selected):
-        exp_id = str(row["experiment_id"])
-        x_df, shap_df = _compute_shap_for_experiment(meta, exp_id)
-        top_features = shap_df.abs().mean(axis=0).sort_values(ascending=False).head(4).index.tolist()
-
-        for col_idx in range(4):
-            ax = axes[row_idx, col_idx]
-            feature = top_features[col_idx]
-            xvals = x_df[feature]
-            svals = shap_df[feature]
-            ax.scatter(xvals, svals, s=10, alpha=0.45, color="#2f6f62", edgecolors="none")
-            ax.axhline(0.0, color="black", linewidth=0.8, alpha=0.5)
-            ax.set_xlabel(feature, fontsize=8)
-            if col_idx == 0:
-                ax.set_ylabel(f"SHAP value\n{row['target_col']}")
-            ax.tick_params(labelsize=7)
-            if col_idx == 1:
-                ax.set_title(f"{row['target_col']} | {row['predictor_set']} | R2={row['test_r2_mean']:.2f}")
-
-    fig.suptitle("Figure 5. SHAP dependence panels for top three response models", y=0.995)
+    fig.suptitle(
+        "Figure 5. SHAP dependence panels for the top four models: top two non-pool predictors plus pool and completeness",
+        y=0.995,
+    )
     fig.tight_layout()
     out = MAIN_DIR / "Figure5_shap_dependence_top3x4.png"
     fig.savefig(out)
@@ -425,18 +474,20 @@ def generate_figure5_dependence_panels(meta: pd.DataFrame) -> Path:
 def main() -> None:
     MAIN_DIR.mkdir(parents=True, exist_ok=True)
     SUPP_DIR.mkdir(parents=True, exist_ok=True)
+    DESCRIPTIVE_CORR_DIR.mkdir(parents=True, exist_ok=True)
+    DESCRIPTIVE_MAPS_DIR.mkdir(parents=True, exist_ok=True)
 
     meta = load_dataset()
-    fig1 = generate_figure1_map(meta)
-    fig2 = generate_figure2_ordination(meta, ROOT / "AMF_OTU_table_final.tsv")
+    fig1 = generate_figure1_map_atlas(meta)
+    fig2 = generate_figure2_correlation_panels(meta)
     fig3 = generate_figure3_shap_heatmap()
-    fig4 = generate_figure4_shap_by_response()
+    supp_fig4 = generate_supplementary_shap_by_response()
     fig5 = generate_figure5_dependence_panels(meta)
 
     print(f"Wrote {fig1}")
     print(f"Wrote {fig2}")
     print(f"Wrote {fig3}")
-    print(f"Wrote {fig4}")
+    print(f"Wrote {supp_fig4}")
     print(f"Wrote {fig5}")
 
 

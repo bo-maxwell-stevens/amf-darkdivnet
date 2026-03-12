@@ -59,8 +59,8 @@ def plot_r2_heatmap(
     boundaries = np.concatenate(([min_bound, 0.0], pos_boundaries[1:]))
 
     positive_ramp = colors.LinearSegmentedColormap.from_list(
-        "white_to_purple",
-        ["#ffffff", "#4a1486"],
+        "white_to_soft_teal",
+        ["#ffffff", "#d9efe8", "#6f9f92"],
         N=max(2, len(boundaries) - 1),
     )
     positive_colors = positive_ramp(np.linspace(0, 1, max(1, len(boundaries) - 2)))

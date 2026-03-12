@@ -59,7 +59,9 @@ def _heatmap_from_shap(summary_df: pd.DataFrame, shap_data_dir: Path, out_path: 
     fig_h = max(6, 0.5 * heat.shape[0] + 2)
     plt.figure(figsize=(fig_w, fig_h))
     vmax = np.nanmax(heat.values) if heat.values.size else 1.0
-    im = plt.imshow(heat.values, aspect="auto", cmap="YlGnBu", vmin=0, vmax=vmax)
+    vmax = float(np.nanquantile(heat.values, 0.95)) if heat.values.size else vmax
+    vmax = max(vmax, float(np.nanmax(heat.values)) * 0.55 if heat.values.size else 1.0)
+    im = plt.imshow(heat.values, aspect="auto", cmap="YlGn", vmin=0, vmax=vmax)
     plt.colorbar(im, fraction=0.025, pad=0.02, label="Normalized mean |SHAP| (within model)")
     plt.xticks(np.arange(heat.shape[1]), heat.columns, rotation=90, fontsize=7)
     plt.yticks(np.arange(heat.shape[0]), heat.index, fontsize=9)

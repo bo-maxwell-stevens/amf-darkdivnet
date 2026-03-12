@@ -14,6 +14,11 @@ Use this tree when manually syncing figures to Google Drive or browsing outputs 
 - `methods/` - workflow or methods-explanation figures.
 - `archive/` - older but still useful figure outputs kept for reference.
 
+Common descriptive subfolders:
+
+- `descriptive/correlations/` - broader correlation atlases and supplemental framing plots.
+- `descriptive/maps/` - map-based descriptive figure suites.
+
 ## Notes
 
 - `main/` and `supplement/` are the manuscript-oriented destinations.
