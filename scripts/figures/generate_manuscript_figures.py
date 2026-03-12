@@ -252,7 +252,7 @@ def _top_model_feature_panels(meta: pd.DataFrame, summary: pd.DataFrame) -> list
         top_features = top_features[:2]
         while len(top_features) < 2:
             top_features.append(f"placeholder_{len(top_features) + 1}")
-        features = top_features + ["pool", "compl"]
+        features = ["pool", "compl"] + top_features
         feature_meta = []
         for idx, feature in enumerate(features):
             in_model = feature in x_df.columns and feature in shap_df.columns
@@ -260,7 +260,7 @@ def _top_model_feature_panels(meta: pd.DataFrame, summary: pd.DataFrame) -> list
             feature_meta.append(
                 {
                     "feature": feature,
-                    "rank": idx + 1 if idx < 2 else None,
+                    "rank": idx + 1,
                     "mean_abs_shap": mean_shap,
                     "in_model": in_model,
                 }
