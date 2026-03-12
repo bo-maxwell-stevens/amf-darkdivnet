@@ -10,6 +10,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from mpl_toolkits.axes_grid1.inset_locator import inset_axes
+from scipy.interpolate import UnivariateSpline
 from scipy.stats import pearsonr
 
 
@@ -301,14 +302,17 @@ def _plot_dependence(ax: plt.Axes, x_df: pd.DataFrame, shap_df: pd.DataFrame, fe
 
     ax.scatter(xvals, svals, s=13, alpha=0.45, color="#2f6f62", edgecolors="none")
     ax.axhline(0.0, color="black", linewidth=0.8, alpha=0.55)
-    if len(xvals) >= 3:
+    if len(xvals) >= 6 and xvals.nunique() >= 5:
         order = np.argsort(xvals.to_numpy())
         xs = xvals.to_numpy()[order]
         ys = svals.to_numpy()[order]
-        coeffs = np.polyfit(xs, ys, deg=1)
-        trend = np.poly1d(coeffs)
-        xx = np.linspace(xs.min(), xs.max(), 100)
-        ax.plot(xx, trend(xx), color="#b4543a", linewidth=1.3, alpha=0.9)
+        xs_unique, inverse = np.unique(xs, return_inverse=True)
+        ys_unique = np.bincount(inverse, weights=ys) / np.bincount(inverse)
+        if len(xs_unique) >= 5:
+            smooth_factor = len(xs_unique) * np.var(ys_unique) * 0.12
+            spline = UnivariateSpline(xs_unique, ys_unique, s=smooth_factor)
+            xx = np.linspace(xs_unique.min(), xs_unique.max(), 160)
+            ax.plot(xx, spline(xx), color="#b4543a", linewidth=1.5, alpha=0.92)
 
     prefix = f"#{rank} " if rank is not None else ""
     ax.set_title(f"{prefix}{feature}  |SHAP|={mean_abs_shap:.3f}", fontsize=9)
