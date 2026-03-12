@@ -5,7 +5,6 @@
 - Initialized git repo in `AMF_analysis` and pushed `main` to GitHub.
 - Added `.gitignore` to avoid tracking generated outputs and HPC artifacts.
 - Updated metadata generation to include:
-  - `amf_cwm_bai_log_logreads`
   - `amf_prop_reads_cultured`
 - Updated model target set and added `baseline_only` predictor set.
 - Rebuilt metadata with `bash run_build.sh`.

@@ -10,7 +10,6 @@ Included:
 - `nlfa_16_1w5`
 - `AMF_AMF`
 - `amf_cwm_bai_log_reads`
-- `amf_cwm_bai_log_logreads`
 - `amf_prop_reads_cultured`
 - `amf_log_prop_cultured`
 
@@ -31,7 +30,6 @@ Removed from v1 target set:
 
 ## Added/Adjusted Derived Metrics
 
-- `amf_cwm_bai_log_logreads`: BAI CWM weighted by `log1p(read_count)` within sample.
 - `amf_prop_reads_cultured`: cultured read proportion of total AMF reads.
 - `amf_log_prop_cultured` retained as log-scaled cultured proportion response.
 

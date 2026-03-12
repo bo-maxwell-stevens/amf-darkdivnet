@@ -3,15 +3,14 @@
 ## Shape
 
 - Old rows/cols: 99 / 128
-- New rows/cols: 99 / 130
+- New rows/cols: 99 / 129
 - Shared columns: 128
-- New-only columns: 2
+- New-only columns: 1
 - Old-only columns: 0
 
 ## New Columns
 
 - `amf_prop_reads_cultured`
-- `amf_cwm_bai_log_logreads`
 
 ## Regression checks on unchanged columns
 
@@ -26,6 +25,5 @@
 
 | column | non-null count |
 |---|---:|
-| amf_cwm_bai_log_logreads | 89 |
 | amf_prop_reads_cultured | 89 |
 | amf_log_prop_cultured | 89 |

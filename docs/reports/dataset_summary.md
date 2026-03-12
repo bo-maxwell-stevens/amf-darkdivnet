@@ -50,7 +50,6 @@ Diversity covariates (predictor-set dependent):
 - `nlfa_16_1w5`
 - `AMF_AMF`
 - `amf_cwm_bai_log_reads`
-- `amf_cwm_bai_log_logreads`
 - `amf_prop_reads_cultured`
 - `amf_log_prop_cultured`
 
@@ -61,7 +60,7 @@ Detected `AMF_`/`amf_` prefixed fields include (not exhaustive functional groupi
 - `amf_log_prop_cultured`, `amf_prop_reads_cultured`
 - `amf_log_prop_ancestral`, `amf_log_prop_edaphophilic`, `amf_log_prop_rhizophilic`
 - `amf_bai_trait_coverage_reads`, `amf_bai_trait_coverage_otus`, `amf_mean_bai_log_present`
-- `amf_cwm_bai_log_reads`, `amf_cwm_bai_log_logreads`, `amf_cwm_bai_log_hellinger`
+- `amf_cwm_bai_log_reads`, `amf_cwm_bai_log_hellinger`
 - `amf_prop_reads_strong_rhizophilic`, `amf_prop_reads_strong_edaphophilic`
 - `amf_prop_reads_rhizophilic_total`, `amf_prop_reads_edaphophilic_total`
 - `amf_nlfa_plfa_logratio`

@@ -317,16 +317,6 @@ def compute_kohout_sample_metrics(
                 np.nan,
             )
 
-        log_read_weights = np.log1p(otu_matrix[:, has_trait])
-        log_read_den = log_read_weights.sum(axis=1)
-        cwm_logreads_num = log_read_weights @ log_vals_trait
-        with np.errstate(invalid="ignore", divide="ignore"):
-            df_metrics["amf_cwm_bai_log_logreads"] = np.where(
-                log_read_den > 0,
-                cwm_logreads_num / log_read_den,
-                np.nan,
-            )
-
         hell_trait = hell[:, has_trait]
         hell_den = hell_trait.sum(axis=1)
         cwm_hell_num = hell_trait @ log_vals_trait
@@ -641,7 +631,6 @@ def main() -> None:
         "amf_mean_bai_log_present",
         "amf_cwm_bai_log_hellinger",
         "amf_cwm_bai_log_reads",
-        "amf_cwm_bai_log_logreads",
         "amf_prop_reads_strong_rhizophilic",
         "amf_prop_reads_strong_edaphophilic",
         "amf_prop_reads_rhizophilic_total",
@@ -671,7 +660,6 @@ def main() -> None:
         "amf_mean_bai_log_present",
         "amf_cwm_bai_log_hellinger",
         "amf_cwm_bai_log_reads",
-        "amf_cwm_bai_log_logreads",
     ]:
         if not np.isfinite(df_merged.loc[coverage_positive, col].dropna()).all():
             raise AssertionError(f"Non-finite values found in {col} where trait coverage > 0")
