@@ -459,7 +459,7 @@ def generate_supplementary_shap_by_response() -> Path:
     ax.set_ylabel("Feature")
     fig.tight_layout()
 
-    out = SUPP_DIR / "FigureS7_shap_importance_by_response_r2_gt_0p1.png"
+    out = SUPP_DIR / "FigureS6_shap_importance_by_response_r2_gt_0p1.png"
     fig.savefig(out)
     plt.close(fig)
     return out

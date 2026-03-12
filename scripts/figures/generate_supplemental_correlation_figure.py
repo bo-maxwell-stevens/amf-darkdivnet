@@ -154,7 +154,7 @@ def main() -> None:
         df=df,
         columns=response_cols,
         title="Supplementary Response Correlation Matrix",
-        out_path=SUPP_DIR / "FigureS5_response_correlation_matrix_scatter_r2.png",
+        out_path=SUPP_DIR / "FigureS2_response_correlation_matrix_scatter_r2.png",
     )
     _predictor_response_heatmap(
         df=df,
@@ -164,7 +164,7 @@ def main() -> None:
     )
 
     print(f"Wrote {SUPP_DIR / 'FigureS1_predictor_correlation_matrix_scatter_r2.png'}")
-    print(f"Wrote {SUPP_DIR / 'FigureS5_response_correlation_matrix_scatter_r2.png'}")
+    print(f"Wrote {SUPP_DIR / 'FigureS2_response_correlation_matrix_scatter_r2.png'}")
     print(f"Wrote {DESC_CORR_DIR / 'predictor_response_correlation_atlas.png'}")
 
 

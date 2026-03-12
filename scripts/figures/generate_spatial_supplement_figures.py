@@ -355,7 +355,7 @@ def plot_sampling_summary(block_lookup: pd.DataFrame) -> Path:
     axes[1].set_title("B) Site distribution by continent")
 
     fig.tight_layout()
-    out_path = SUPP_DIR / "FigureS2_spatial_blocks_and_site_distribution.png"
+    out_path = SUPP_DIR / "FigureS3_spatial_blocks_and_site_distribution.png"
     fig.savefig(out_path)
     plt.close(fig)
     return out_path
@@ -374,7 +374,7 @@ def plot_residual_diagnostics(residual_df: pd.DataFrame) -> Path:
     ax.set_xlabel("Moran's I of mean held-out residuals")
     ax.set_title("Residual spatial autocorrelation by response")
     fig.tight_layout()
-    out_path = SUPP_DIR / "FigureS3_residual_spatial_autocorrelation.png"
+    out_path = SUPP_DIR / "FigureS4_residual_spatial_autocorrelation.png"
     fig.savefig(out_path)
     plt.close(fig)
     return out_path
@@ -394,7 +394,7 @@ def plot_spatial_cv(summary_df: pd.DataFrame) -> Path:
     ax.set_title("Performance under ordinary vs spatial-block validation")
     ax.legend(frameon=False, loc="lower right")
     fig.tight_layout()
-    out_path = SUPP_DIR / "FigureS4_spatial_block_cv_comparison.png"
+    out_path = SUPP_DIR / "FigureS5_spatial_block_cv_comparison.png"
     fig.savefig(out_path)
     plt.close(fig)
     return out_path
