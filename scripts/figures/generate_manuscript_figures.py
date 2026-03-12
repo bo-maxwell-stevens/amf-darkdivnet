@@ -197,6 +197,30 @@ def _best_models_overall(summary: pd.DataFrame, n_models: int = 4) -> pd.DataFra
     return summary.sort_values("test_r2_mean", ascending=False).head(n_models).copy().reset_index(drop=True)
 
 
+def _best_models_with_pool_compl(meta: pd.DataFrame, summary: pd.DataFrame, n_models: int = 4) -> list[dict[str, object]]:
+    selected: list[dict[str, object]] = []
+    ranked = summary.sort_values("test_r2_mean", ascending=False).copy()
+    for row in ranked.itertuples(index=False):
+        x_df, shap_df = _compute_shap_for_experiment(meta, str(row.experiment_id))
+        if not ({"pool", "compl"} <= set(x_df.columns) and {"pool", "compl"} <= set(shap_df.columns)):
+            continue
+        selected.append(
+            {
+                "experiment_id": str(row.experiment_id),
+                "target_col": str(row.target_col),
+                "predictor_set": str(row.predictor_set),
+                "test_r2_mean": float(row.test_r2_mean),
+                "x_df": x_df,
+                "shap_df": shap_df,
+            }
+        )
+        if len(selected) >= n_models:
+            break
+    if len(selected) < n_models:
+        raise RuntimeError(f"Found only {len(selected)} models with both pool and compl available")
+    return selected
+
+
 def _best_non_diversity_predictors(summary: pd.DataFrame, n_features: int = 4) -> list[str]:
     scores: dict[str, float] = {}
     top_models = _best_models_overall(summary, n_models=4)
@@ -220,8 +244,9 @@ def _best_non_diversity_predictors(summary: pd.DataFrame, n_features: int = 4) -
 
 def _top_model_feature_panels(meta: pd.DataFrame, summary: pd.DataFrame) -> list[dict[str, object]]:
     panels: list[dict[str, object]] = []
-    for row in _best_models_overall(summary, n_models=4).itertuples(index=False):
-        x_df, shap_df = _compute_shap_for_experiment(meta, str(row.experiment_id))
+    for item in _best_models_with_pool_compl(meta=meta, summary=summary, n_models=4):
+        x_df = item["x_df"]
+        shap_df = item["shap_df"]
         mean_abs = shap_df.abs().mean(axis=0).sort_values(ascending=False)
         top_features = [feature for feature in mean_abs.index if feature not in TOP_PREDICTOR_EXCLUSIONS]
         top_features = top_features[:2]
@@ -242,10 +267,10 @@ def _top_model_feature_panels(meta: pd.DataFrame, summary: pd.DataFrame) -> list
             )
         panels.append(
             {
-                "experiment_id": str(row.experiment_id),
-                "target_col": str(row.target_col),
-                "predictor_set": str(row.predictor_set),
-                "test_r2_mean": float(row.test_r2_mean),
+                "experiment_id": str(item["experiment_id"]),
+                "target_col": str(item["target_col"]),
+                "predictor_set": str(item["predictor_set"]),
+                "test_r2_mean": float(item["test_r2_mean"]),
                 "x_df": x_df,
                 "shap_df": shap_df,
                 "features": feature_meta,
