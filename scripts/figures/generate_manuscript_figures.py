@@ -243,9 +243,9 @@ def _best_non_diversity_predictors(summary: pd.DataFrame, n_features: int = 4) -
     return [name for name, _ in ranked[:n_features]]
 
 
-def _top_model_feature_panels(meta: pd.DataFrame, summary: pd.DataFrame) -> list[dict[str, object]]:
+def _top_model_feature_panels(meta: pd.DataFrame, summary: pd.DataFrame, n_models: int = 4) -> list[dict[str, object]]:
     panels: list[dict[str, object]] = []
-    for item in _best_models_with_pool_compl(meta=meta, summary=summary, n_models=4):
+    for item in _best_models_with_pool_compl(meta=meta, summary=summary, n_models=n_models):
         x_df = item["x_df"]
         shap_df = item["shap_df"]
         mean_abs = shap_df.abs().mean(axis=0).sort_values(ascending=False)
@@ -459,7 +459,7 @@ def generate_supplementary_shap_by_response() -> Path:
 
 def generate_figure5_dependence_panels(meta: pd.DataFrame) -> Path:
     summary = pd.read_csv(config.TABLES_DIR / "model_comparison_summary.csv")
-    panels = _top_model_feature_panels(meta=meta, summary=summary)
+    panels = _top_model_feature_panels(meta=meta, summary=summary, n_models=3)
     fig, axes = plt.subplots(len(panels), 4, figsize=(16.5, 13.0), dpi=220)
 
     for row_idx, panel in enumerate(panels):
