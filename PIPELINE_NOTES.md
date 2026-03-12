@@ -111,7 +111,7 @@ Main summary outputs:
 
 - `Output_AMF_analysis_ML/Tables/model_comparison_summary.csv`
 - `Output_AMF_analysis_ML/Tables/best_models_by_response.csv`
-- `Output_AMF_analysis_ML/Figures/r2_heatmap_selected_responses_purple_grey_white.png`
+- `figures_for_sharing/main/Figure3_model_performance_heatmap_purple_white_grey.png`
 
 ## 5) Current Model Target Set
 
@@ -158,7 +158,7 @@ A curated heatmap style is being used:
 
 Latest selected-response heatmap file:
 
-- `Output_AMF_analysis_ML/Figures/r2_heatmap_selected_responses_purple_grey_white.png`
+- `figures_for_sharing/main/Figure3_model_performance_heatmap_purple_white_grey.png`
 
 Selected responses used in that curated figure:
 

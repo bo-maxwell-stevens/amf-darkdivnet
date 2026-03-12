@@ -22,7 +22,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--n_samples_background", type=int, default=None)
     parser.add_argument(
         "--output_dir",
-        default=str(config.FIGURES_DIR / "SHAP_OnDemand"),
+        default=None,
+    )
+    parser.add_argument(
+        "--csv_dir",
+        default=str(config.SHAP_DATA_DIR),
     )
     args = parser.parse_args()
 
@@ -57,9 +61,14 @@ def main() -> None:
             f"Model bundle not found for experiment_id={experiment_id}: {model_bundle_path}"
         )
 
-    output_dir = ensure_dir(Path(args.output_dir))
+    response = config.get_experiment_by_id(experiment_id)["response"]
+    if args.output_dir is None:
+        output_dir = ensure_dir(config.get_shareable_interaction_dir(response))
+    else:
+        output_dir = ensure_dir(Path(args.output_dir))
+    csv_dir = ensure_dir(Path(args.csv_dir))
     fig_path = output_dir / f"shap_spatial_decomposition_{experiment_id}.png"
-    csv_path = output_dir / f"shap_importance_{experiment_id}.csv"
+    csv_path = csv_dir / f"shap_importance_{experiment_id}.csv"
 
     df_raw = load_dataset()
     shap_imp = generate_spatial_decomposition(

@@ -81,6 +81,7 @@ def main() -> None:
     model_dir = ensure_dir(config.MODELS_ROOT / args.experiment_id)
     ensure_dir(config.FIGURES_DIR)
     ensure_dir(config.TABLES_DIR)
+    response_figure_dir = ensure_dir(config.get_shareable_response_dir(target_col))
 
     for legacy_name in LEGACY_ARTIFACTS:
         legacy_path = model_dir / legacy_name
@@ -107,7 +108,7 @@ def main() -> None:
     plot_top10_permutation(
         perm_df=perm_df,
         model_name=args.experiment_id,
-        out_path=config.FIGURES_DIR / f"top10_features_repeated_{args.experiment_id}.png",
+        out_path=response_figure_dir / f"top10_features_repeated_{args.experiment_id}.png",
     )
     plot_top10_permutation(
         perm_df=perm_df,

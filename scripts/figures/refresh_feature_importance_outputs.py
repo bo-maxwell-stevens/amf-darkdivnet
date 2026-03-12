@@ -26,8 +26,12 @@ def main() -> None:
 
     for p in config.TABLES_DIR.glob("top_features_repeated_*.csv"):
         p.unlink()
-    for p in config.FIGURES_DIR.glob("top10_features_repeated_*.png"):
-        p.unlink()
+    for response in config.TARGET_COLUMNS:
+        response_dir = config.get_shareable_response_dir(response)
+        if not response_dir.exists():
+            continue
+        for p in response_dir.glob("top10_features_repeated_*.png"):
+            p.unlink()
 
     written = 0
     for exp_id in sorted(valid_ids):
@@ -41,7 +45,8 @@ def main() -> None:
         top_path = config.TABLES_DIR / f"top_features_repeated_{exp_id}.csv"
         perm_df.head(30).to_csv(top_path, index=False)
 
-        fig_path = config.FIGURES_DIR / f"top10_features_repeated_{exp_id}.png"
+        response = config.get_experiment_by_id(exp_id)["response"]
+        fig_path = config.get_shareable_response_dir(response) / f"top10_features_repeated_{exp_id}.png"
         plot_top10_permutation(perm_df=perm_df, model_name=exp_id, out_path=fig_path)
         written += 1
 

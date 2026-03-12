@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 import matplotlib
 import numpy as np
 import pandas as pd
@@ -11,6 +13,8 @@ import matplotlib.pyplot as plt
 
 
 def plot_top10_permutation(perm_df: pd.DataFrame, model_name: str, out_path) -> None:
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     top_df = perm_df.head(10).copy().sort_values("perm_importance_mean", ascending=True)
     plt.figure(figsize=(8.0, 5.2))
     plt.barh(top_df["feature"], top_df["perm_importance_mean"], color="#386cb0")
@@ -28,6 +32,8 @@ def plot_r2_heatmap(
     predictor_sets: list[str],
     value_col: str = "R2_test",
 ) -> None:
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     heatmap_df = pd.DataFrame(index=responses, columns=predictor_sets, dtype=float)
     for _, row in summary_df.iterrows():
         response = str(row["target_col"])

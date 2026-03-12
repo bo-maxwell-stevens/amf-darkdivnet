@@ -25,10 +25,10 @@ from src.shap_utils import generate_spatial_decomposition  # noqa: E402
 FIGURE_EXCLUDED_RESPONSES = {"amf_prop_reads_cultured"}
 
 
-def _heatmap_from_shap(summary_df: pd.DataFrame, shap_dir: Path) -> None:
+def _heatmap_from_shap(summary_df: pd.DataFrame, shap_data_dir: Path, out_path: Path) -> None:
     recs = []
     for row in summary_df.itertuples(index=False):
-        p = shap_dir / f"shap_importance_{row.experiment_id}.csv"
+        p = shap_data_dir / f"shap_importance_{row.experiment_id}.csv"
         if not p.exists():
             continue
         d = pd.read_csv(p)
@@ -52,7 +52,7 @@ def _heatmap_from_shap(summary_df: pd.DataFrame, shap_dir: Path) -> None:
     )
     heat = heat.loc[heat.mean(axis=1).sort_values(ascending=False).index]
 
-    csv_out = shap_dir / "shap_importance_heatmap_r2_gt_0p1_normalized.csv"
+    csv_out = shap_data_dir / "shap_importance_heatmap_r2_gt_0p1_normalized.csv"
     heat.to_csv(csv_out)
 
     fig_w = max(14, 0.52 * heat.shape[1] + 6)
@@ -67,8 +67,8 @@ def _heatmap_from_shap(summary_df: pd.DataFrame, shap_dir: Path) -> None:
     plt.xlabel("Model (response|predictor set)")
     plt.ylabel("Feature")
     plt.tight_layout()
-    fig_out = shap_dir / "shap_importance_heatmap_r2_gt_0p1.png"
-    plt.savefig(fig_out, dpi=220)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    plt.savefig(out_path, dpi=220)
     plt.close()
 
 
@@ -85,20 +85,31 @@ def main() -> None:
     r2_filtered = summary[summary["test_r2_mean"] > 0.1].copy()
     r2_ids = r2_filtered["experiment_id"].tolist()
 
-    shap_dir = config.FIGURES_DIR / "SHAP_OnDemand"
-    if shap_dir.exists():
-        shutil.rmtree(shap_dir)
-    shap_dir.mkdir(parents=True, exist_ok=True)
+    shap_data_dir = config.SHAP_DATA_DIR
+    if shap_data_dir.exists():
+        shutil.rmtree(shap_data_dir)
+    shap_data_dir.mkdir(parents=True, exist_ok=True)
+
+    for response in config.TARGET_COLUMNS:
+        interaction_dir = config.get_shareable_interaction_dir(response)
+        if interaction_dir.exists():
+            for path in interaction_dir.glob("shap_spatial_decomposition_*.png"):
+                path.unlink()
 
     raw = load_dataset()
     for exp_id in r2_ids:
-        fig_path = shap_dir / f"shap_spatial_decomposition_{exp_id}.png"
+        response = config.get_experiment_by_id(exp_id)["response"]
+        fig_path = config.get_shareable_interaction_dir(response) / f"shap_spatial_decomposition_{exp_id}.png"
         imp = generate_spatial_decomposition(df_raw=raw, experiment_id=exp_id, out_path=fig_path)
-        imp.to_csv(shap_dir / f"shap_importance_{exp_id}.csv", index=False)
+        imp.to_csv(shap_data_dir / f"shap_importance_{exp_id}.csv", index=False)
 
-    _heatmap_from_shap(r2_filtered, shap_dir)
+    _heatmap_from_shap(
+        r2_filtered,
+        shap_data_dir,
+        config.SHAREABLE_DESCRIPTIVE_DIR / "shap_importance_heatmap_r2_gt_0p1.png",
+    )
 
-    note_path = shap_dir / "top4_models_for_panels.csv"
+    note_path = shap_data_dir / "top4_models_for_panels.csv"
     top4[["experiment_id", "target_col", "predictor_set", "test_r2_mean"]].to_csv(
         note_path,
         index=False,

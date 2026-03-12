@@ -55,6 +55,7 @@ def main() -> None:
 
     ensure_dir(config.TABLES_DIR)
     ensure_dir(config.FIGURES_DIR)
+    ensure_dir(config.SHAREABLE_MAIN_DIR)
 
     deprecated_tables = [
         config.TABLES_DIR / "average_train_test_split_results.csv",
@@ -206,7 +207,7 @@ def main() -> None:
         if missing_path.exists():
             missing_path.unlink()
 
-    heatmap_path = config.FIGURES_DIR / "r2_heatmap_selected_responses_purple_grey_white.png"
+    heatmap_path = config.SHAREABLE_MAIN_DIR / "Figure3_model_performance_heatmap_purple_white_grey.png"
     plot_r2_heatmap(
         summary_df=summary_df,
         out_path=heatmap_path,

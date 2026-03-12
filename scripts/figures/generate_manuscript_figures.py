@@ -26,8 +26,8 @@ from src.data import load_dataset  # noqa: E402
 from src.data import select_predictors  # noqa: E402
 
 
-MAIN_DIR = ROOT / "manuscript" / "figures" / "main"
-SUPP_DIR = ROOT / "manuscript" / "figures" / "supplement"
+MAIN_DIR = config.SHAREABLE_MAIN_DIR
+SUPP_DIR = config.SHAREABLE_SUPPLEMENT_DIR
 FIGURE_EXCLUDED_RESPONSES = {"amf_prop_reads_cultured"}
 
 
@@ -316,14 +316,16 @@ def generate_figure2_ordination(meta: pd.DataFrame, otu_path: Path) -> Path:
 
 
 def generate_figure3_shap_heatmap() -> Path:
-    src = ROOT / "Output_AMF_analysis_ML" / "Figures" / "r2_heatmap_selected_responses_purple_grey_white.png"
-    dst = MAIN_DIR / "Figure3_model_performance_heatmap_purple_white_grey.png"
-    dst.write_bytes(src.read_bytes())
-    return dst
+    out = MAIN_DIR / "Figure3_model_performance_heatmap_purple_white_grey.png"
+    if not out.exists():
+        raise FileNotFoundError(
+            f"Missing Figure 3 heatmap: {out}. Run AMF_analysis_ML/scripts/aggregate_results.py first."
+        )
+    return out
 
 
 def generate_figure4_shap_by_response() -> Path:
-    shap_dir = ROOT / "Output_AMF_analysis_ML" / "Figures" / "SHAP_OnDemand"
+    shap_dir = config.SHAP_DATA_DIR
     summary = pd.read_csv(config.TABLES_DIR / "model_comparison_summary.csv")
     summary = summary[summary["test_r2_mean"] > 0.1].copy()
     summary = summary[~summary["target_col"].isin(FIGURE_EXCLUDED_RESPONSES)].copy()

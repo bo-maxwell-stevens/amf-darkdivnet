@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src import config
 from src.data import load_dataset
 from src.shap_utils import generate_spatial_decomposition
+from src.utils import ensure_dir
 from src.utils import setup_logger
 
 
@@ -35,8 +36,8 @@ def main() -> None:
     for _, row in df_best.iterrows():
         experiment_id = str(row["experiment_id"])
         response = str(row["target_col"])
-        predictor_set = str(row["predictor_set"])
-        out_path = config.FIGURES_DIR / f"shap_spatial_decomposition_{response}__{predictor_set}.png"
+        out_dir = ensure_dir(config.get_shareable_interaction_dir(response))
+        out_path = out_dir / f"shap_spatial_decomposition_{experiment_id}.png"
         logger.info("Generating SHAP decomposition for %s", experiment_id)
         generate_spatial_decomposition(df_raw=df_raw, experiment_id=experiment_id, out_path=out_path)
         logger.info("Wrote SHAP figure: %s", out_path)

@@ -5,6 +5,7 @@ from pathlib import Path
 
 
 BASE_DIR = Path(__file__).resolve().parents[1]
+REPO_ROOT = BASE_DIR.parent
 CONFIG_PATH = BASE_DIR / "configs" / "config.json"
 
 with CONFIG_PATH.open("r", encoding="utf-8") as handle:
@@ -49,6 +50,24 @@ FIGURES_DIR = OUTPUT_ROOT / "Figures"
 TABLES_DIR = OUTPUT_ROOT / "Tables"
 MODELS_ROOT = OUTPUT_ROOT / "Models"
 LOGS_DIR = BASE_DIR / "logs"
+
+SHAREABLE_FIGURES_ROOT = REPO_ROOT / "figures_for_sharing"
+SHAREABLE_MAIN_DIR = SHAREABLE_FIGURES_ROOT / "main"
+SHAREABLE_SUPPLEMENT_DIR = SHAREABLE_FIGURES_ROOT / "supplement"
+SHAREABLE_RESPONSES_DIR = SHAREABLE_FIGURES_ROOT / "responses"
+SHAREABLE_INTERACTIONS_DIR = SHAREABLE_FIGURES_ROOT / "interactions"
+SHAREABLE_DESCRIPTIVE_DIR = SHAREABLE_FIGURES_ROOT / "descriptive"
+SHAREABLE_METHODS_DIR = SHAREABLE_FIGURES_ROOT / "methods"
+SHAREABLE_ARCHIVE_DIR = SHAREABLE_FIGURES_ROOT / "archive"
+SHAP_DATA_DIR = TABLES_DIR / "SHAP_OnDemand"
+
+
+def get_shareable_response_dir(response: str) -> Path:
+    return SHAREABLE_RESPONSES_DIR / str(response)
+
+
+def get_shareable_interaction_dir(response: str) -> Path:
+    return SHAREABLE_INTERACTIONS_DIR / str(response)
 
 
 def get_experiments() -> list[dict[str, str]]:
