@@ -254,13 +254,14 @@ def _top_model_feature_panels(meta: pd.DataFrame, summary: pd.DataFrame) -> list
             top_features.append(f"placeholder_{len(top_features) + 1}")
         features = ["pool", "compl"] + top_features
         feature_meta = []
-        for idx, feature in enumerate(features):
+        for feature in features:
             in_model = feature in x_df.columns and feature in shap_df.columns
             mean_shap = float(shap_df[feature].abs().mean()) if in_model else float("nan")
+            rank = int(mean_abs.index.get_loc(feature) + 1) if in_model and feature in mean_abs.index else None
             feature_meta.append(
                 {
                     "feature": feature,
-                    "rank": idx + 1,
+                    "rank": rank,
                     "mean_abs_shap": mean_shap,
                     "in_model": in_model,
                 }
