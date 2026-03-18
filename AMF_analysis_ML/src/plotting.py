@@ -45,29 +45,14 @@ def plot_r2_heatmap(
     display_df = heatmap_df.copy()
     matrix = display_df.to_numpy(dtype=float)
 
-    finite_vals = matrix[np.isfinite(matrix)]
-    max_pos = float(np.nanmax(finite_vals[finite_vals > 0])) if np.any(finite_vals > 0) else 0.0
-
-    if max_pos > 0:
-        pos_boundaries = np.linspace(0.0, max_pos, 256)
-    else:
-        pos_boundaries = np.array([0.0, 1.0])
-
-    min_bound = float(np.nanmin(finite_vals)) if finite_vals.size else -1.0
-    if min_bound >= 0:
-        min_bound = -1e-9
-
-    boundaries = np.concatenate(([min_bound, 0.0], pos_boundaries[1:]))
+    positive_legend_max = 0.5
 
     positive_ramp = colors.LinearSegmentedColormap.from_list(
         "white_to_sage",
         ["#ffffff", "#f4f6f2", "#e3ece4", "#c8dacc", "#92b2a4"],
-        N=max(2, len(boundaries) - 1),
+        N=256,
     )
-    positive_colors = positive_ramp(np.linspace(0, 1, max(1, len(boundaries) - 2)))
-    cmap = colors.ListedColormap(np.vstack((np.array([[0.74, 0.74, 0.74, 1.0]]), positive_colors)))
-    cmap.set_bad(color="#ffffff")
-    norm = colors.BoundaryNorm(boundaries, cmap.N)
+    positive_norm = colors.Normalize(vmin=0.0, vmax=positive_legend_max, clip=True)
 
     fig, ax = plt.subplots(figsize=(max(9.5, len(display_df.columns) * 1.2), max(6, len(responses) * 0.55)))
 
@@ -88,7 +73,12 @@ def plot_r2_heatmap(
         y = len(responses) - 1 - i
         for j, x0 in enumerate(x_positions):
             val = matrix[i, j]
-            facecolor = "#ffffff" if np.isnan(val) else cmap(norm(val))
+            if np.isnan(val):
+                facecolor = "#ffffff"
+            elif val < 0:
+                facecolor = "#bdbdbd"
+            else:
+                facecolor = positive_ramp(positive_norm(val))
             rect = patches.Rectangle((x0 - 0.5, y - 0.5), cell_w, cell_h, facecolor=facecolor, edgecolor="none")
             ax.add_patch(rect)
             if np.isnan(val):
@@ -121,9 +111,9 @@ def plot_r2_heatmap(
                 )
             )
 
-    sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
+    sm = plt.cm.ScalarMappable(cmap=positive_ramp, norm=positive_norm)
     sm.set_array([])
-    cbar = fig.colorbar(sm, ax=ax, fraction=0.035, pad=0.02, label=f"{value_col} (negatives in grey)")
+    cbar = fig.colorbar(sm, ax=ax, fraction=0.035, pad=0.02, label=f"{value_col} (cells < 0 shown in grey)")
     cbar.minorticks_off()
     cbar.set_ticks([0.1, 0.2, 0.3, 0.4, 0.5])
     cbar.ax.yaxis.set_major_formatter(FormatStrFormatter("%.2f"))
