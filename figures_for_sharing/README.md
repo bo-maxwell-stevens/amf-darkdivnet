@@ -11,6 +11,11 @@ Use this tree when manually syncing figures to Google Drive or browsing outputs 
 - `interactions/` - SHAP spatial decomposition figures, grouped by response.
 - `descriptive/` - descriptive figures that currently include the SHAP importance heatmap plus the broader predictor-response correlation atlas.
 
+Folder-specific figure descriptions:
+
+- `main/README.md` - short descriptions and take-home points for the main manuscript figures.
+- `supplement/README.md` - short descriptions and take-home points for the supplementary figures.
+
 Current descriptive subfolders:
 
 - `descriptive/correlations/` - broader correlation atlases and supplemental framing plots.
