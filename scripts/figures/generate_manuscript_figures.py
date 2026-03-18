@@ -45,7 +45,15 @@ FEATURE_LABELS = {
     "dark": "Dark diversity",
     "pool": "Species pool",
     "compl": "Completeness",
+    "pH_KCl": "pH_KCl",
+    "N_pct": "N_pct",
 }
+FIGURE2_PANELS = [
+    {"response": "AMF_AMF", "predictor": "pool"},
+    {"response": "AMF_AMF", "predictor": "pH_KCl"},
+    {"response": "plfa_s16_1w5", "predictor": "N_pct"},
+    {"response": "plfa_s16_1w5", "predictor": "pool"},
+]
 
 
 def _clean_ids(series: pd.Series) -> pd.Series:
@@ -67,21 +75,6 @@ def _format_p_value(pval: float) -> str:
     if pval < 1e-3:
         return f"p={pval:.1e}"
     return f"p={pval:.3f}"
-
-
-def _figure2_rows(summary: pd.DataFrame, n_models: int = 4) -> pd.DataFrame:
-    ranked = summary.sort_values("test_r2_mean", ascending=False).copy()
-    selected_frames: list[pd.DataFrame] = []
-
-    amf_rows = ranked[ranked["target_col"] == "AMF_AMF"].head(1)
-    if not amf_rows.empty:
-        selected_frames.append(amf_rows)
-        ranked = ranked[ranked["experiment_id"] != amf_rows.iloc[0]["experiment_id"]].copy()
-
-    if n_models - sum(len(frame) for frame in selected_frames) > 0:
-        selected_frames.append(ranked.head(n_models - sum(len(frame) for frame in selected_frames)))
-
-    return pd.concat(selected_frames, ignore_index=True).head(n_models)
 
 
 def _assign_continent(lat: float, lon: float) -> str:
@@ -400,17 +393,12 @@ def generate_figure1_map_atlas(meta: pd.DataFrame) -> Path:
 
 
 def generate_figure2_correlation_panels(meta: pd.DataFrame) -> Path:
-    summary = pd.read_csv(config.TABLES_DIR / "model_comparison_summary.csv")
-    top_models = _figure2_rows(summary, n_models=4)
     fig, axes = plt.subplots(2, 2, figsize=(12.2, 9.1), dpi=220)
 
-    for idx, row in enumerate(top_models.itertuples(index=False)):
+    for idx, panel in enumerate(FIGURE2_PANELS):
         ax = axes.flat[idx]
-        x_df, shap_df = _compute_shap_for_experiment(meta, str(row.experiment_id))
-        mean_abs = shap_df.abs().mean(axis=0).sort_values(ascending=False)
-        feature = next((item for item in mean_abs.index if item not in TOP_PREDICTOR_EXCLUSIONS), mean_abs.index[0])
-
-        target_col = str(row.target_col)
+        target_col = str(panel["response"])
+        feature = str(panel["predictor"])
         work = meta[[target_col, feature, "lat", "lon"]].copy()
         work[target_col] = pd.to_numeric(work[target_col], errors="coerce")
         work[feature] = pd.to_numeric(work[feature], errors="coerce")
