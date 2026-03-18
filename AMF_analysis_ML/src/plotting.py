@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 from matplotlib import colors
 from matplotlib import patches
+from matplotlib.ticker import FormatStrFormatter
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -122,7 +123,9 @@ def plot_r2_heatmap(
 
     sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
     sm.set_array([])
-    fig.colorbar(sm, ax=ax, fraction=0.035, pad=0.02, label=f"{value_col} (negatives in grey)")
+    cbar = fig.colorbar(sm, ax=ax, fraction=0.035, pad=0.02, label=f"{value_col} (negatives in grey)")
+    cbar.minorticks_off()
+    cbar.ax.yaxis.set_major_formatter(FormatStrFormatter("%.2f"))
 
     ax.set_xticks(x_positions)
     ax.set_xticklabels(display_df.columns, rotation=35, ha="right")
