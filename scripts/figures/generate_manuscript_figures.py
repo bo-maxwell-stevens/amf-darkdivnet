@@ -73,7 +73,7 @@ def _format_p_value(pval: float) -> str:
     if np.isnan(pval):
         return "p=NA"
     if pval < 1e-3:
-        return f"p={pval:.1e}"
+        return "p < 0.001"
     return f"p={pval:.3f}"
 
 
