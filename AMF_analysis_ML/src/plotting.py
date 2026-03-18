@@ -125,6 +125,7 @@ def plot_r2_heatmap(
     sm.set_array([])
     cbar = fig.colorbar(sm, ax=ax, fraction=0.035, pad=0.02, label=f"{value_col} (negatives in grey)")
     cbar.minorticks_off()
+    cbar.set_ticks([0.1, 0.2, 0.3, 0.4, 0.5])
     cbar.ax.yaxis.set_major_formatter(FormatStrFormatter("%.2f"))
 
     ax.set_xticks(x_positions)
