@@ -40,5 +40,5 @@ Removed from v1 target set:
 ## Current Manuscript Figure Scope
 
 - The modeled response set still includes `amf_prop_reads_cultured`.
-- The current manuscript figure set excludes `amf_prop_reads_cultured` from the Figure 3 performance heatmap and Figure 4 SHAP-by-response heatmap.
+- The current manuscript figure set excludes `amf_prop_reads_cultured` from the Figure 3 performance heatmap and the supplementary SHAP-by-response heatmap.
 - Figure 3 also displays `baseline_only` as a separate visual block to emphasize comparison against plant-diversity-augmented predictor sets.

@@ -465,7 +465,7 @@ def generate_supplementary_shap_by_response() -> Path:
     return out
 
 
-def generate_figure5_dependence_panels(meta: pd.DataFrame) -> Path:
+def generate_figure4_dependence_panels(meta: pd.DataFrame) -> Path:
     summary = pd.read_csv(config.TABLES_DIR / "model_comparison_summary.csv")
     panels = _top_model_feature_panels(meta=meta, summary=summary, n_models=3)
     fig, axes = plt.subplots(len(panels), 4, figsize=(16.5, 13.0), dpi=220)
@@ -482,11 +482,11 @@ def generate_figure5_dependence_panels(meta: pd.DataFrame) -> Path:
             )
 
     fig.suptitle(
-        "Figure 5. SHAP dependence panels for the top four models: top two non-pool predictors plus pool and completeness",
+        "Figure 4. SHAP dependence panels for the top three models: top two non-pool predictors plus pool and completeness",
         y=0.995,
     )
     fig.tight_layout()
-    out = MAIN_DIR / "Figure5_shap_dependence_top3x4.png"
+    out = MAIN_DIR / "Figure4_shap_dependence_top3x4.png"
     fig.savefig(out)
     plt.close(fig)
     return out
@@ -503,13 +503,13 @@ def main() -> None:
     fig2 = generate_figure2_correlation_panels(meta)
     fig3 = generate_figure3_shap_heatmap()
     supp_fig4 = generate_supplementary_shap_by_response()
-    fig5 = generate_figure5_dependence_panels(meta)
+    fig4 = generate_figure4_dependence_panels(meta)
 
     print(f"Wrote {fig1}")
     print(f"Wrote {fig2}")
     print(f"Wrote {fig3}")
     print(f"Wrote {supp_fig4}")
-    print(f"Wrote {fig5}")
+    print(f"Wrote {fig4}")
 
 
 if __name__ == "__main__":

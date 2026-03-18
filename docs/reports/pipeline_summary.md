@@ -70,7 +70,7 @@ Configured targets (`target_columns`):
 
 Total experiments: 8 responses x 7 predictor sets = 56.
 
-For the current manuscript figure set, `amf_prop_reads_cultured` remains part of the modeled target grid but is omitted from the Figure 3 performance heatmap and the Figure 4 response-level SHAP heatmap.
+For the current manuscript figure set, `amf_prop_reads_cultured` remains part of the modeled target grid but is omitted from the Figure 3 performance heatmap and the supplementary SHAP-by-response heatmap.
 
 ## 6) Preprocessing and Feature Engineering
 - Rows retained per experiment require:
