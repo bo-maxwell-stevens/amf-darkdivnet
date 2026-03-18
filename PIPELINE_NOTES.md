@@ -154,7 +154,7 @@ python AMF_analysis_ML/scripts/dry_run_design.py
 A curated heatmap style is being used:
 
 - Negative values: grey
-- Positive values: white to purple ramp
+- Positive values: white to light sage ramp, capped at `0.50` on the colorbar
 
 Latest selected-response heatmap file:
 
@@ -162,11 +162,24 @@ Latest selected-response heatmap file:
 
 Selected responses used in that curated figure:
 
-- `amf_mean_bai_log_present`
+- `AMF_AMF`
+- `amf_cwm_bai_log_reads`
+- `amf_log_prop_cultured`
 - `amf_prop_reads_strong_rhizophilic`
 - `amf_prop_reads_strong_edaphophilic`
-- `amf_total_reads`
-- `plfa_s16_1w5`
 - `nlfa_16_1w5`
-- `amf_nlfa_plfa_logratio`
-- `AMF_AMF`
+- `plfa_s16_1w5`
+
+Current main manuscript figures under `figures_for_sharing/main/`:
+
+- `Figure1_global_sampling_footprint.png`
+- `Figure2_predictor_response_relationships.png`
+- `Figure3_model_performance_heatmap_purple_white_grey.png`
+- `Figure4_shap_dependence_top3x4.png`
+
+Current Figure 2 panels are manually curated to emphasize the plant-diversity story:
+
+- `AMF diversity (Hill q=1)` vs `Species pool`
+- `AMF diversity (Hill q=1)` vs `pH_KCl`
+- `PLFA 16:1w5` vs `N_pct`
+- `PLFA 16:1w5` vs `Species pool`

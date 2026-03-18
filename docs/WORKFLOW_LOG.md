@@ -30,9 +30,17 @@
 - Synced the completed HPC model outputs back into the local repository workspace.
 - Regenerated the tracked report docs under `docs/reports/` from the synced outputs.
 - Regenerated manuscript figures from the synced outputs and refreshed SHAP artifacts.
-- Updated Figure 2 to use a distance-based Spearman annotation (`Bray-Curtis` vs `|pH difference|`).
+- Updated Figure 2 to use curated Pearson scatter panels focused on AMF Hill diversity and PLFA 16:1w5.
 - Updated Figure 3 to show `baseline_only` as a separate bordered block, visually separated from plant-diversity-augmented models.
 - Removed `amf_prop_reads_cultured` from the current manuscript figure set while retaining it in the model target set.
+
+## 2026-03-18
+
+- Renumbered the main SHAP dependence grid as `Figure 4` and refreshed the shareable figure tree.
+- Updated Figure 3 to use a grey-for-negative and white-to-light-sage positive heatmap ramp.
+- Fixed the Figure 3 colorbar to use evenly spaced positive ticks and a capped `0.50` legend scale.
+- Simplified Figure 2 p-value labels to show `p < 0.001` for very small values.
+- Customized Figure 2 panel pairings to highlight `AMF diversity (Hill q=1)` vs `Species pool` / `pH_KCl` and `PLFA 16:1w5` vs `N_pct` / `Species pool`.
 
 ## Pending follow-up
 

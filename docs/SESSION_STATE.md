@@ -1,6 +1,6 @@
 # Session State
 
-Last updated: 2026-03-10
+Last updated: 2026-03-18
 
 ## Current Branch
 
@@ -25,8 +25,15 @@ Last updated: 2026-03-10
   - `docs/reproducibility.md`
   - `docs/data_manifest.csv`
 - Synced updated model outputs from HPC and regenerated tracked manuscript figures.
-- Updated Figure 2 to report a distance-based Spearman annotation rather than `PCoA1 vs pH`.
+- Updated Figure 2 to use curated Pearson panels focused on the plant-diversity story:
+  - `AMF diversity (Hill q=1)` vs `Species pool`
+  - `AMF diversity (Hill q=1)` vs `pH_KCl`
+  - `PLFA 16:1w5` vs `N_pct`
+  - `PLFA 16:1w5` vs `Species pool`
+- Updated Figure 2 p-value labels to display `p < 0.001` for very small values.
 - Updated Figure 3 to separate `baseline_only` from plant-diversity-augmented models with real whitespace and separate borders.
+- Updated Figure 3 to use a grey-for-negative and white-to-light-sage positive ramp with a fixed `0.00-0.50` colorbar.
+- Renumbered the SHAP dependence grid as `Figure 4`.
 - Excluded `amf_prop_reads_cultured` from the current manuscript figure set while keeping it in the modeled response set.
 
 ## Pending
