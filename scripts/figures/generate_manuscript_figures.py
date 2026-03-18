@@ -31,6 +31,21 @@ DESCRIPTIVE_MAPS_DIR = config.SHAREABLE_DESCRIPTIVE_DIR / "maps"
 FIGURE_EXCLUDED_RESPONSES = {"amf_prop_reads_cultured"}
 TOP_DIVERSITY_FEATURES = ["alpha", "dark", "pool", "compl"]
 TOP_PREDICTOR_EXCLUSIONS = {"pool", "compl"}
+RESPONSE_LABELS = {
+    "AMF_AMF": "AMF diversity (Hill q=1)",
+    "amf_cwm_bai_log_reads": "BAI CWM",
+    "amf_log_prop_cultured": "Log cultured reads",
+    "amf_prop_reads_strong_edaphophilic": "Strong edaphophilic",
+    "amf_prop_reads_strong_rhizophilic": "Strong rhizophilic",
+    "nlfa_16_1w5": "NLFA 16:1w5",
+    "plfa_s16_1w5": "PLFA 16:1w5",
+}
+FEATURE_LABELS = {
+    "alpha": "Alpha diversity",
+    "dark": "Dark diversity",
+    "pool": "Species pool",
+    "compl": "Completeness",
+}
 
 
 def _clean_ids(series: pd.Series) -> pd.Series:
@@ -40,6 +55,33 @@ def _clean_ids(series: pd.Series) -> pd.Series:
         .str.replace(".", "", regex=False)
         .str.replace(r"[cC]$", "", regex=True)
     )
+
+
+def _display_label(name: str) -> str:
+    return RESPONSE_LABELS.get(name, FEATURE_LABELS.get(name, name))
+
+
+def _format_p_value(pval: float) -> str:
+    if np.isnan(pval):
+        return "p=NA"
+    if pval < 1e-3:
+        return f"p={pval:.1e}"
+    return f"p={pval:.3f}"
+
+
+def _figure2_rows(summary: pd.DataFrame, n_models: int = 4) -> pd.DataFrame:
+    ranked = summary.sort_values("test_r2_mean", ascending=False).copy()
+    selected_frames: list[pd.DataFrame] = []
+
+    amf_rows = ranked[ranked["target_col"] == "AMF_AMF"].head(1)
+    if not amf_rows.empty:
+        selected_frames.append(amf_rows)
+        ranked = ranked[ranked["experiment_id"] != amf_rows.iloc[0]["experiment_id"]].copy()
+
+    if n_models - sum(len(frame) for frame in selected_frames) > 0:
+        selected_frames.append(ranked.head(n_models - sum(len(frame) for frame in selected_frames)))
+
+    return pd.concat(selected_frames, ignore_index=True).head(n_models)
 
 
 def _assign_continent(lat: float, lon: float) -> str:
@@ -359,7 +401,7 @@ def generate_figure1_map_atlas(meta: pd.DataFrame) -> Path:
 
 def generate_figure2_correlation_panels(meta: pd.DataFrame) -> Path:
     summary = pd.read_csv(config.TABLES_DIR / "model_comparison_summary.csv")
-    top_models = _best_models_overall(summary, n_models=4)
+    top_models = _figure2_rows(summary, n_models=4)
     fig, axes = plt.subplots(2, 2, figsize=(12.2, 9.1), dpi=220)
 
     for idx, row in enumerate(top_models.itertuples(index=False)):
@@ -368,23 +410,31 @@ def generate_figure2_correlation_panels(meta: pd.DataFrame) -> Path:
         mean_abs = shap_df.abs().mean(axis=0).sort_values(ascending=False)
         feature = next((item for item in mean_abs.index if item not in TOP_PREDICTOR_EXCLUSIONS), mean_abs.index[0])
 
-        work = meta[[str(row.target_col), feature, "lat", "lon"]].copy()
-        work[str(row.target_col)] = pd.to_numeric(work[str(row.target_col)], errors="coerce")
+        target_col = str(row.target_col)
+        work = meta[[target_col, feature, "lat", "lon"]].copy()
+        work[target_col] = pd.to_numeric(work[target_col], errors="coerce")
         work[feature] = pd.to_numeric(work[feature], errors="coerce")
-        work = work.dropna(subset=[str(row.target_col), feature])
+        work = work.dropna(subset=[target_col, feature])
 
-        ax.scatter(work[feature], work[str(row.target_col)], s=20, alpha=0.58, color="#2f6f62", edgecolors="none")
-        rho, pval = pearsonr(work[feature], work[str(row.target_col)]) if len(work) >= 3 else (float("nan"), float("nan"))
-        coeffs = np.polyfit(work[feature], work[str(row.target_col)], deg=1)
+        ax.scatter(work[feature], work[target_col], s=20, alpha=0.58, color="#2f6f62", edgecolors="none")
+        if len(work) >= 3 and work[feature].nunique() > 1 and work[target_col].nunique() > 1:
+            rho, pval = pearsonr(work[feature], work[target_col])
+            coeffs = np.polyfit(work[feature], work[target_col], deg=1)
+        else:
+            rho, pval = float("nan"), float("nan")
+            coeffs = np.array([0.0, float(work[target_col].mean()) if len(work) else 0.0])
         xx = np.linspace(work[feature].min(), work[feature].max(), 100)
         ax.plot(xx, np.poly1d(coeffs)(xx), color="#c76b50", linewidth=1.4)
-        ax.set_title(f"{chr(65 + idx)}) {row.target_col} vs {feature}", fontsize=10)
-        ax.set_xlabel(feature)
-        ax.set_ylabel(str(row.target_col))
+        ax.set_title(
+            f"{chr(65 + idx)}) {_display_label(target_col)} vs {_display_label(feature)}",
+            fontsize=10,
+        )
+        ax.set_xlabel(_display_label(feature))
+        ax.set_ylabel(_display_label(target_col))
         ax.text(
             0.03,
             0.97,
-            f"Pearson r={rho:.2f}, R²={rho * rho:.2f}\np={pval:.3f}",
+            f"Pearson r={rho:.2f}, R²={rho * rho:.2f}\n{_format_p_value(pval)}",
             transform=ax.transAxes,
             ha="left",
             va="top",
