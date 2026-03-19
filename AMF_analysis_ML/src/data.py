@@ -30,6 +30,7 @@ class PreparedExperimentData:
     n_rows_complete_cases: int
     n_rows_dropped_missing_predictors: int
     missing_predictor_counts: dict[str, int]
+    its_missing_filled_to_zero_counts: dict[str, int]
 
 
 def load_dataset() -> pd.DataFrame:
@@ -189,6 +190,14 @@ def prepare_experiment_data(
     df = df_raw.loc[valid_index].copy()
     x_all, predictors, micro_cols, selection = select_predictors(df, predictor_set=predictor_set)
 
+    its_missing_filled_to_zero_counts = {
+        col: int(x_all[col].isna().sum())
+        for col in micro_cols
+        if col in x_all.columns and int(x_all[col].isna().sum()) > 0
+    }
+    if its_missing_filled_to_zero_counts:
+        x_all.loc[:, micro_cols] = x_all.loc[:, micro_cols].apply(pd.to_numeric, errors="coerce").fillna(0.0)
+
     missing_predictor_counts = {
         col: int(x_all[col].isna().sum())
         for col in x_all.columns
@@ -199,7 +208,7 @@ def prepare_experiment_data(
 
     if not complete_case_mask.any():
         raise ValueError(
-            "No complete-case rows remain after dropping rows with missing predictor values for "
+            "No usable rows remain after ITS zero-fill and remaining missing-predictor filtering for "
             f"target={target_col}, predictor_set={predictor_set}."
         )
 
@@ -220,6 +229,7 @@ def prepare_experiment_data(
         n_rows_complete_cases=int(len(y_complete)),
         n_rows_dropped_missing_predictors=dropped_rows,
         missing_predictor_counts=missing_predictor_counts,
+        its_missing_filled_to_zero_counts=its_missing_filled_to_zero_counts,
     )
 
 
@@ -228,17 +238,7 @@ def apply_clr(df_x: pd.DataFrame, micro_cols: list[str], pseudocount: float) -> 
         return df_x.copy()
 
     output = df_x.copy()
-    micro_df = output[micro_cols].apply(pd.to_numeric, errors="coerce")
-    missing_counts = {
-        col: int(micro_df[col].isna().sum())
-        for col in micro_cols
-        if int(micro_df[col].isna().sum()) > 0
-    }
-    if missing_counts:
-        raise ValueError(
-            "CLR preprocessing received missing microbiome predictor values; complete-case filtering "
-            f"should remove these rows first. Missing counts: {missing_counts}"
-        )
+    micro_df = output[micro_cols].apply(pd.to_numeric, errors="coerce").fillna(0.0)
     if (micro_df < 0).any().any():
         raise ValueError("CLR preprocessing received negative microbiome predictor values.")
     micro_vals = np.clip(micro_df.to_numpy(dtype=float), a_min=0.0, a_max=None)

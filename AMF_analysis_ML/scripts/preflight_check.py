@@ -60,12 +60,12 @@ def main() -> int:
 
         if prepared.n_rows_complete_cases < 20:
             warnings.append(
-                "Experiment has low complete-case rows "
-                f"({prepared.n_rows_complete_cases}) after dropping missing predictors: {exp['experiment_id']}"
+                "Experiment has low rows after ITS zero-fill and remaining missing-predictor filtering "
+                f"({prepared.n_rows_complete_cases}): {exp['experiment_id']}"
             )
         if prepared.groups.nunique() < 2:
             errors.append(
-                "Experiment has fewer than 2 groups after dropping missing predictors: "
+                "Experiment has fewer than 2 groups after ITS zero-fill and remaining missing-predictor filtering: "
                 f"{exp['experiment_id']}"
             )
 

@@ -83,12 +83,12 @@ For the current manuscript figure set, `amf_prop_reads_cultured` remains part of
   - no missing numeric predictors are filled before correlation estimation.
 - CLR transform applied to microbiome functional-group predictors (`ITS_*` selected in the model) using pseudocount `1e-6`.
 - Missing predictor handling:
-  - rows with any missing predictor value are dropped before correlation pruning, CLR preprocessing, tuning, fitting, and SHAP,
-  - missing `ITS_*` values are not converted to zero during CLR preprocessing,
-  - no numeric or categorical predictor imputation is used in the modeling pipeline.
+  - missing `ITS_*` predictor values are set to `0.0` before CLR preprocessing,
+  - rows are dropped only if non-ITS predictors remain missing after that zero-fill step,
+  - no median or most-frequent sklearn imputation is used in the modeling pipeline.
 - Modeling preprocessor:
   - numeric: passthrough,
-  - categorical (if present): one-hot encoding (`handle_unknown='ignore'`) after complete-case filtering.
+  - categorical (if present): one-hot encoding (`handle_unknown='ignore'`) after any remaining missing-predictor filtering.
 - Group reweighting in model fitting:
   - sample weights are inverse group frequency, then normalized to mean 1.
 - Feature selection within each repeat:
@@ -98,7 +98,7 @@ For the current manuscript figure set, `amf_prop_reads_cultured` remains part of
 
 ## 7) Data Filtering Rules
 - Mandatory columns checked at preflight: group column, all target columns, predictor-set resolvability.
-- Experiments can have different effective sample sizes because target-specific missing values are dropped first, then rows with any missing predictor are removed on a per-experiment complete-case basis.
+- Experiments can have different effective sample sizes because target-specific missing values are dropped first, then `ITS_*` predictors are zero-filled, and only rows with remaining non-ITS missing predictors are removed.
 - `excluded_predictor_patterns` exists in config (`^PC[1-4]$`, `beta`) but no active code path applies these patterns in current `src` modules.
 
 ## 8) Performance Metrics and Outputs
