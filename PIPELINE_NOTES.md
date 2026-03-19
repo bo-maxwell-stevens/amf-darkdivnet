@@ -11,6 +11,7 @@ This file captures the current metadata + ML workflow so we can resume quickly.
 - Legacy trait source: `culturable_vt.csv` (still used; not removed)
 - New trait source: `Kohout_table.xlsx` (AMF-BAI VT-level ratios)
 - Lipid source: `DarkDivNet_PLFA_NLFA.xlsx`
+- The manuscript reference PDF formerly kept alongside the Kohout table is not required for rebuilds and is no longer tracked.
 
 Merged metadata output used by ML:
 

@@ -16,7 +16,7 @@ AMF-focused extension of the dark-diversity framework, with reproducible metadat
 - `validate_amf_outputs.py` - consistency checks for merged metadata.
 - `scripts/` - reproducibility checks/helpers and figure utilities.
 - `docs/` - run specs, method notes, handoff/session state.
-- root input files (`*.tsv`, `*.xlsx`, `*.csv`) are source inputs required for rebuild.
+- root input files (`*.tsv`, `*.xlsx`, `*.csv`) are source inputs required for rebuild; the tracked Kohout trait input is `Kohout_table.xlsx`.
 
 ## Environment Setup
 
