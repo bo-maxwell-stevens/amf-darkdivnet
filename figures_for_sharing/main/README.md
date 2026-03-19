@@ -15,7 +15,7 @@ Shows four selected predictor-response relationships emphasized in the manuscrip
 Why it matters: these panels provide intuitive examples of the positive relationships between key plant-diversity predictors and AMF-related responses, alongside an important edaphic relationship.
 
 ## Figure 3
-`Figure3_model_performance_heatmap_purple_white_grey.png`
+`Figure3_model_performance_heatmap.png`
 
 Shows repeated-split test R2 values for each response variable across predictor sets, with cells below zero shown in grey and positive values shown on a capped light color scale.
 

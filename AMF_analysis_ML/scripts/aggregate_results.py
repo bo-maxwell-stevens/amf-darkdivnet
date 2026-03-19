@@ -207,7 +207,7 @@ def main() -> None:
         if missing_path.exists():
             missing_path.unlink()
 
-    heatmap_path = config.SHAREABLE_MAIN_DIR / "Figure3_model_performance_heatmap_purple_white_grey.png"
+    heatmap_path = config.SHAREABLE_MAIN_DIR / "Figure3_model_performance_heatmap.png"
     plot_r2_heatmap(
         summary_df=summary_df,
         out_path=heatmap_path,

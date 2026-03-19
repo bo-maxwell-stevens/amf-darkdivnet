@@ -440,7 +440,7 @@ def generate_figure2_correlation_panels(meta: pd.DataFrame) -> Path:
 
 
 def generate_figure3_shap_heatmap() -> Path:
-    out = MAIN_DIR / "Figure3_model_performance_heatmap_purple_white_grey.png"
+    out = MAIN_DIR / "Figure3_model_performance_heatmap.png"
     if not out.exists():
         raise FileNotFoundError(
             f"Missing Figure 3 heatmap: {out}. Run AMF_analysis_ML/scripts/aggregate_results.py first."
