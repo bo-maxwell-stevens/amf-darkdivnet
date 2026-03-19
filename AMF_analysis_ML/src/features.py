@@ -14,7 +14,6 @@ def correlation_prune_train_only(
         return x_train.copy(), x_test.copy(), []
 
     numeric_train = x_train[numeric_cols].apply(pd.to_numeric, errors="coerce")
-    numeric_train = numeric_train.fillna(numeric_train.median(numeric_only=True))
     corr = numeric_train.corr().abs()
 
     upper = corr.where(np.triu(np.ones(corr.shape), k=1).astype(bool))

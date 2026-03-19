@@ -4,12 +4,11 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-import pandas as pd
-
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src import config
 from src.data import load_dataset
+from src.data import prepare_experiment_data
 from src.data import select_predictors
 
 
@@ -46,6 +45,28 @@ def main() -> int:
         if missing_predictors:
             errors.append(
                 f"Predictor set '{predictor_set}' missing columns: {missing_predictors}"
+            )
+
+    for exp in config.EXPERIMENTS:
+        try:
+            prepared = prepare_experiment_data(
+                df_raw=df,
+                target_col=exp["response"],
+                predictor_set=exp["predictor_set"],
+            )
+        except Exception as exc:  # pragma: no cover
+            errors.append(f"Experiment prep failed for {exp['experiment_id']}: {exc}")
+            continue
+
+        if prepared.n_rows_complete_cases < 20:
+            warnings.append(
+                "Experiment has low complete-case rows "
+                f"({prepared.n_rows_complete_cases}) after dropping missing predictors: {exp['experiment_id']}"
+            )
+        if prepared.groups.nunique() < 2:
+            errors.append(
+                "Experiment has fewer than 2 groups after dropping missing predictors: "
+                f"{exp['experiment_id']}"
             )
 
     if warnings:

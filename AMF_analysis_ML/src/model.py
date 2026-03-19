@@ -12,7 +12,6 @@ from scipy.stats import randint
 from scipy.stats import spearmanr
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import RandomForestRegressor
-from sklearn.impute import SimpleImputer
 from sklearn.inspection import permutation_importance
 from sklearn.metrics import mean_absolute_error
 from sklearn.metrics import mean_squared_error
@@ -24,9 +23,8 @@ from sklearn.pipeline import Pipeline
 
 from src import config
 from src.data import apply_clr
-from src.data import build_target_and_groups
+from src.data import prepare_experiment_data
 from src.data import group_weights
-from src.data import select_predictors
 from src.features import correlation_prune_train_only
 from src.utils import loky_backend
 from src.utils import write_json
@@ -43,7 +41,10 @@ class TrainingOptions:
 def build_preprocessor(x_frame: pd.DataFrame) -> ColumnTransformer:
     numeric_cols = x_frame.select_dtypes(include=["number"]).columns.tolist()
     categorical_cols = [col for col in x_frame.columns if col not in numeric_cols]
-    transformers = [("num", SimpleImputer(strategy="median"), numeric_cols)]
+    transformers: list[tuple[str, object, list[str]]] = []
+
+    if numeric_cols:
+        transformers.append(("num", "passthrough", numeric_cols))
 
     if categorical_cols:
         from sklearn.preprocessing import OneHotEncoder
@@ -52,18 +53,10 @@ def build_preprocessor(x_frame: pd.DataFrame) -> ColumnTransformer:
             ohe = OneHotEncoder(handle_unknown="ignore", sparse_output=False)
         except TypeError:
             ohe = OneHotEncoder(handle_unknown="ignore", sparse=False)
-        transformers.append(
-            (
-                "cat",
-                Pipeline(
-                    [
-                        ("imputer", SimpleImputer(strategy="most_frequent")),
-                        ("onehot", ohe),
-                    ]
-                ),
-                categorical_cols,
-            )
-        )
+        transformers.append(("cat", ohe, categorical_cols))
+
+    if not transformers:
+        raise ValueError("No predictors available to build the preprocessing pipeline.")
 
     return ColumnTransformer(transformers)
 
@@ -251,9 +244,17 @@ def run_model_pipeline(
     options: TrainingOptions,
     persist_artifacts: bool = True,
 ) -> dict[str, object]:
-    y, groups, valid_index = build_target_and_groups(df_raw, target_col=target_col)
-    df = df_raw.loc[valid_index].copy()
-    x_all, predictors, micro_cols, _ = select_predictors(df, predictor_set=predictor_set)
+    prepared = prepare_experiment_data(
+        df_raw=df_raw,
+        target_col=target_col,
+        predictor_set=predictor_set,
+    )
+    df = prepared.df
+    y = prepared.y
+    groups = prepared.groups
+    x_all = prepared.x
+    predictors = prepared.predictors
+    micro_cols = prepared.micro_cols
 
     split_rows: list[dict[str, object]] = []
     pred_frames: list[pd.DataFrame] = []
@@ -457,7 +458,10 @@ def run_model_pipeline(
         "experiment_id": experiment_id,
         "target_col": target_col,
         "predictor_set": predictor_set,
+        "n_rows_after_target_group_filter": int(prepared.n_rows_after_target_group_filter),
+        "n_rows_dropped_missing_predictors": int(prepared.n_rows_dropped_missing_predictors),
         "n_rows": int(len(y)),
+        "n_rows_complete_cases": int(prepared.n_rows_complete_cases),
         "n_groups": int(groups.nunique()),
         "n_repeats": int(options.n_repeats),
         "test_size": float(config.TEST_SIZE),
@@ -479,6 +483,8 @@ def run_model_pipeline(
             key: (int(value) if isinstance(value, np.integer) else value)
             for key, value in search_full.best_params_.items()
         },
+        "missing_predictor_counts": prepared.missing_predictor_counts,
+        "complete_case_rule": "Drop rows with any missing predictor value before correlation pruning, CLR preprocessing, tuning, and model fitting.",
         "smoke_test": bool(options.smoke_test),
     }
 
@@ -501,6 +507,11 @@ def run_model_pipeline(
             "corr_dropped": corr_dropped_full,
             "micro_cols_after_corr": micro_after_corr_full,
             "best_params": search_full.best_params_,
+            "n_rows_after_target_group_filter": int(prepared.n_rows_after_target_group_filter),
+            "n_rows_dropped_missing_predictors": int(prepared.n_rows_dropped_missing_predictors),
+            "n_rows_complete_cases": int(prepared.n_rows_complete_cases),
+            "missing_predictor_counts": prepared.missing_predictor_counts,
+            "complete_case_rule": metrics_repeated["complete_case_rule"],
             "group_col": config.GROUP_COL,
             "soil_features": config.SOIL_FEATURES,
             "corr_threshold": config.CORR_THRESHOLD,

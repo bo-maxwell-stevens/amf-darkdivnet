@@ -17,6 +17,21 @@ class ColumnSelectionResult:
     ambiguous_notes: list[str]
 
 
+@dataclass
+class PreparedExperimentData:
+    df: pd.DataFrame
+    y: pd.Series
+    groups: pd.Series
+    x: pd.DataFrame
+    predictors: list[str]
+    micro_cols: list[str]
+    selection: ColumnSelectionResult
+    n_rows_after_target_group_filter: int
+    n_rows_complete_cases: int
+    n_rows_dropped_missing_predictors: int
+    missing_predictor_counts: dict[str, int]
+
+
 def load_dataset() -> pd.DataFrame:
     if not config.DATA_PATH.exists():
         raise FileNotFoundError(f"Dataset not found: {config.DATA_PATH}")
@@ -165,12 +180,67 @@ def build_target_and_groups(df: pd.DataFrame, target_col: str) -> tuple[pd.Serie
     return y, groups, df.index[valid]
 
 
+def prepare_experiment_data(
+    df_raw: pd.DataFrame,
+    target_col: str,
+    predictor_set: str,
+) -> PreparedExperimentData:
+    y, groups, valid_index = build_target_and_groups(df_raw, target_col=target_col)
+    df = df_raw.loc[valid_index].copy()
+    x_all, predictors, micro_cols, selection = select_predictors(df, predictor_set=predictor_set)
+
+    missing_predictor_counts = {
+        col: int(x_all[col].isna().sum())
+        for col in x_all.columns
+        if int(x_all[col].isna().sum()) > 0
+    }
+    complete_case_mask = ~x_all.isna().any(axis=1)
+    dropped_rows = int((~complete_case_mask).sum())
+
+    if not complete_case_mask.any():
+        raise ValueError(
+            "No complete-case rows remain after dropping rows with missing predictor values for "
+            f"target={target_col}, predictor_set={predictor_set}."
+        )
+
+    df_complete = df.loc[complete_case_mask].copy()
+    y_complete = y.loc[complete_case_mask].copy()
+    groups_complete = groups.loc[complete_case_mask].copy()
+    x_complete = x_all.loc[complete_case_mask].copy()
+
+    return PreparedExperimentData(
+        df=df_complete,
+        y=y_complete,
+        groups=groups_complete,
+        x=x_complete,
+        predictors=predictors,
+        micro_cols=micro_cols,
+        selection=selection,
+        n_rows_after_target_group_filter=int(len(y)),
+        n_rows_complete_cases=int(len(y_complete)),
+        n_rows_dropped_missing_predictors=dropped_rows,
+        missing_predictor_counts=missing_predictor_counts,
+    )
+
+
 def apply_clr(df_x: pd.DataFrame, micro_cols: list[str], pseudocount: float) -> pd.DataFrame:
     if not micro_cols:
         return df_x.copy()
 
     output = df_x.copy()
-    micro_df = output[micro_cols].apply(pd.to_numeric, errors="coerce").fillna(0.0)
+    micro_df = output[micro_cols].apply(pd.to_numeric, errors="coerce")
+    missing_counts = {
+        col: int(micro_df[col].isna().sum())
+        for col in micro_cols
+        if int(micro_df[col].isna().sum()) > 0
+    }
+    if missing_counts:
+        raise ValueError(
+            "CLR preprocessing received missing microbiome predictor values; complete-case filtering "
+            f"should remove these rows first. Missing counts: {missing_counts}"
+        )
+    if (micro_df < 0).any().any():
+        raise ValueError("CLR preprocessing received negative microbiome predictor values.")
     micro_vals = np.clip(micro_df.to_numpy(dtype=float), a_min=0.0, a_max=None)
     log_vals = np.log(micro_vals + pseudocount)
     clr_vals = log_vals - log_vals.mean(axis=1, keepdims=True)

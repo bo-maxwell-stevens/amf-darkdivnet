@@ -9,10 +9,9 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src import config
-from src.data import build_target_and_groups
 from src.data import load_dataset
+from src.data import prepare_experiment_data
 from src.data import resolve_column_sets
-from src.data import select_predictors
 
 
 def main() -> None:
@@ -34,16 +33,17 @@ def main() -> None:
 
     rows = []
     for response in config.TARGET_COLUMNS:
-        y, _, idx = build_target_and_groups(df, target_col=response)
-        df_valid = df.loc[idx].copy()
         for set_name in config.DIVERSITY_FEATURE_SETS:
-            _, predictors, _, _ = select_predictors(df_valid, predictor_set=set_name)
+            prepared = prepare_experiment_data(df_raw=df, target_col=response, predictor_set=set_name)
             rows.append(
                 {
                     "response": response,
                     "predictor_set": set_name,
-                    "n_samples_after_target_dropna": len(y),
-                    "n_predictors": len(predictors),
+                    "n_samples_after_target_group_filter": prepared.n_rows_after_target_group_filter,
+                    "n_samples_dropped_missing_predictors": prepared.n_rows_dropped_missing_predictors,
+                    "n_samples_complete_cases": prepared.n_rows_complete_cases,
+                    "n_predictors": len(prepared.predictors),
+                    "missing_predictor_counts": prepared.missing_predictor_counts,
                 }
             )
 

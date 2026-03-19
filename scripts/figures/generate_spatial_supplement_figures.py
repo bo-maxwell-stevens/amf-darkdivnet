@@ -24,7 +24,7 @@ sys.path.insert(0, str(ML_DIR))
 from src import config  # noqa: E402
 from src.data import apply_clr  # noqa: E402
 from src.data import load_dataset  # noqa: E402
-from src.data import select_predictors  # noqa: E402
+from src.data import prepare_experiment_data  # noqa: E402
 from src.features import correlation_prune_train_only  # noqa: E402
 from src.model import build_preprocessor  # noqa: E402
 from src.model import build_rf  # noqa: E402
@@ -226,8 +226,15 @@ def fit_continent_holdout_cv(best_models: pd.DataFrame, df_raw: pd.DataFrame, co
         df = df.merge(continent_lookup[["canonical", "continent"]], on="canonical", how="inner")
         df = df[df["continent"] != "Unknown"].copy()
 
-        x_all, _, micro_cols, _ = select_predictors(df=df, predictor_set=row.predictor_set)
-        y = pd.to_numeric(df[row.target_col], errors="coerce").astype(float)
+        prepared = prepare_experiment_data(
+            df_raw=df,
+            target_col=row.target_col,
+            predictor_set=row.predictor_set,
+        )
+        df = prepared.df
+        x_all = prepared.x
+        micro_cols = prepared.micro_cols
+        y = prepared.y
         block_groups = df["continent"].astype(str)
 
         n_blocks = int(block_groups.nunique())

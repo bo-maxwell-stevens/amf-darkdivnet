@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src import config
 from src.data import load_dataset
-from src.data import select_predictors
+from src.data import prepare_experiment_data
 from src.model import TrainingOptions
 from src.model import run_model_pipeline
 from src.plotting import plot_top10_permutation
@@ -73,10 +73,18 @@ def main() -> None:
         options.n_repeats = int(args.n_repeats)
 
     df = load_dataset()
-    _, predictors, _, selection = select_predictors(df=df, predictor_set=predictor_set)
-    logger.info("Predictor count=%s", len(predictors))
-    logger.info("Predictors: %s", predictors)
-    logger.info("Microbiome columns used: %s", selection.microbiome_cols)
+    prepared = prepare_experiment_data(df_raw=df, target_col=target_col, predictor_set=predictor_set)
+    logger.info("Predictor count=%s", len(prepared.predictors))
+    logger.info("Predictors: %s", prepared.predictors)
+    logger.info("Microbiome columns used: %s", prepared.selection.microbiome_cols)
+    logger.info(
+        "Rows after target/group filter=%s | dropped for missing predictors=%s | complete cases used=%s",
+        prepared.n_rows_after_target_group_filter,
+        prepared.n_rows_dropped_missing_predictors,
+        prepared.n_rows_complete_cases,
+    )
+    if prepared.missing_predictor_counts:
+        logger.info("Predictor missingness counts before complete-case drop: %s", prepared.missing_predictor_counts)
 
     model_dir = ensure_dir(config.MODELS_ROOT / args.experiment_id)
     ensure_dir(config.FIGURES_DIR)

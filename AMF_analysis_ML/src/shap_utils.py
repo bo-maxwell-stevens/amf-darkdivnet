@@ -16,8 +16,7 @@ from scipy.stats import spearmanr
 
 from src import config
 from src.data import apply_clr
-from src.data import build_target_and_groups
-from src.data import select_predictors
+from src.data import prepare_experiment_data
 
 
 def _beeswarm_offsets(x: np.ndarray, nbins: int = 60, max_swarm: float = 0.33) -> np.ndarray:
@@ -63,9 +62,13 @@ def generate_spatial_decomposition(
     target_col = str(bundle["target_col"])
     predictor_set = str(bundle["predictor_set"])
 
-    y, _, valid_index = build_target_and_groups(df_raw, target_col=target_col)
-    df = df_raw.loc[valid_index].copy()
-    x_all, _, _, _ = select_predictors(df, predictor_set=predictor_set)
+    prepared = prepare_experiment_data(
+        df_raw=df_raw,
+        target_col=target_col,
+        predictor_set=predictor_set,
+    )
+    df = prepared.df
+    x_all = prepared.x
 
     x_pruned = x_all.drop(columns=bundle["corr_dropped"], errors="ignore")
     micro_cols = [col for col in bundle["micro_cols_after_corr"] if col in x_pruned.columns]

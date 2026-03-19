@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src import config
 from src.data import load_dataset
+from src.data import prepare_experiment_data
 from src.data import resolve_column_sets
 from src.plotting import plot_r2_heatmap
 from src.utils import ensure_dir
@@ -79,15 +80,20 @@ def main() -> None:
         predictor_set = exp["predictor_set"]
 
         try:
-            from src.data import build_target_and_groups
-            from src.data import select_predictors
-
-            y, _, _ = build_target_and_groups(df, target_col=response)
-            _, predictors, _, _ = select_predictors(df.loc[y.index].copy(), predictor_set=predictor_set)
-            n_samples = int(len(y))
+            prepared = prepare_experiment_data(
+                df_raw=df,
+                target_col=response,
+                predictor_set=predictor_set,
+            )
+            predictors = prepared.predictors
+            n_samples_target = int(prepared.n_rows_after_target_group_filter)
+            n_samples_complete = int(prepared.n_rows_complete_cases)
+            dropped_missing = int(prepared.n_rows_dropped_missing_predictors)
         except Exception:
             predictors = []
-            n_samples = 0
+            n_samples_target = 0
+            n_samples_complete = 0
+            dropped_missing = 0
 
         predictor_rows.append(
             {
@@ -102,7 +108,9 @@ def main() -> None:
             {
                 "response": response,
                 "predictor_set": predictor_set,
-                "n_samples_after_target_dropna": n_samples,
+                "n_samples_after_target_group_filter": n_samples_target,
+                "n_samples_dropped_missing_predictors": dropped_missing,
+                "n_samples_complete_cases": n_samples_complete,
                 "n_predictors": len(predictors),
             }
         )

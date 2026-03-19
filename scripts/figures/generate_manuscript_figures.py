@@ -19,9 +19,8 @@ sys.path.insert(0, str(ML_DIR))
 
 from src import config  # noqa: E402
 from src.data import apply_clr  # noqa: E402
-from src.data import build_target_and_groups  # noqa: E402
 from src.data import load_dataset  # noqa: E402
-from src.data import select_predictors  # noqa: E402
+from src.data import prepare_experiment_data  # noqa: E402
 
 
 MAIN_DIR = config.SHAREABLE_MAIN_DIR
@@ -158,9 +157,12 @@ def _compute_shap_for_experiment(df_raw: pd.DataFrame, experiment_id: str) -> tu
     target_col = str(bundle["target_col"])
     predictor_set = str(bundle["predictor_set"])
 
-    _, _, valid_index = build_target_and_groups(df_raw, target_col=target_col)
-    df = df_raw.loc[valid_index].copy()
-    x_all, _, _, _ = select_predictors(df, predictor_set=predictor_set)
+    prepared = prepare_experiment_data(
+        df_raw=df_raw,
+        target_col=target_col,
+        predictor_set=predictor_set,
+    )
+    x_all = prepared.x
     x_pruned = x_all.drop(columns=bundle["corr_dropped"], errors="ignore")
     micro_cols = [col for col in bundle["micro_cols_after_corr"] if col in x_pruned.columns]
     x_clr = apply_clr(x_pruned, micro_cols, bundle["clr_pseudocount"])

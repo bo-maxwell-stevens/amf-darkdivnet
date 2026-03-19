@@ -79,11 +79,16 @@ For the current manuscript figure set, `amf_prop_reads_cultured` remains part of
 - Correlation pruning:
   - numeric predictors only,
   - absolute pairwise correlation threshold 0.8,
-  - columns dropped based on training set only and mirrored to test set.
+  - columns dropped based on training set only and mirrored to test set,
+  - no missing numeric predictors are filled before correlation estimation.
 - CLR transform applied to microbiome functional-group predictors (`ITS_*` selected in the model) using pseudocount `1e-6`.
+- Missing predictor handling:
+  - rows with any missing predictor value are dropped before correlation pruning, CLR preprocessing, tuning, fitting, and SHAP,
+  - missing `ITS_*` values are not converted to zero during CLR preprocessing,
+  - no numeric or categorical predictor imputation is used in the modeling pipeline.
 - Modeling preprocessor:
-  - numeric: median imputation,
-  - categorical (if present): most-frequent imputation + one-hot encoding (`handle_unknown='ignore'`).
+  - numeric: passthrough,
+  - categorical (if present): one-hot encoding (`handle_unknown='ignore'`) after complete-case filtering.
 - Group reweighting in model fitting:
   - sample weights are inverse group frequency, then normalized to mean 1.
 - Feature selection within each repeat:
@@ -93,7 +98,7 @@ For the current manuscript figure set, `amf_prop_reads_cultured` remains part of
 
 ## 7) Data Filtering Rules
 - Mandatory columns checked at preflight: group column, all target columns, predictor-set resolvability.
-- Experiments can have different effective sample sizes because target-specific missing values are dropped.
+- Experiments can have different effective sample sizes because target-specific missing values are dropped first, then rows with any missing predictor are removed on a per-experiment complete-case basis.
 - `excluded_predictor_patterns` exists in config (`^PC[1-4]$`, `beta`) but no active code path applies these patterns in current `src` modules.
 
 ## 8) Performance Metrics and Outputs
