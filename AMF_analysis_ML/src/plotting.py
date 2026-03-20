@@ -128,8 +128,8 @@ def plot_r2_heatmap(
 
     ax.set_xticks(x_positions)
     ax.set_xticklabels(display_df.columns, rotation=35, ha="right")
-    ax.set_yticks(np.arange(len(responses)))
-    ax.set_yticklabels(list(reversed(responses)))
+    ax.set_yticks(np.arange(len(display_df.index)))
+    ax.set_yticklabels(list(reversed(display_df.index)))
     ax.set_xlim(min(x_positions) - 0.6, max(x_positions) + 0.6)
     ax.set_ylim(-0.6, len(responses) - 0.4)
     ax.set_xlabel("Predictor set")
