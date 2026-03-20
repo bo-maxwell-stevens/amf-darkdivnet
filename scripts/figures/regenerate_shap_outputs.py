@@ -19,6 +19,8 @@ sys.path.insert(0, str(ML_DIR))
 
 from src import config  # noqa: E402
 from src.data import load_dataset  # noqa: E402
+from src.labels import display_feature  # noqa: E402
+from src.labels import display_model_label  # noqa: E402
 from src.shap_utils import generate_spatial_decomposition  # noqa: E402
 
 
@@ -36,7 +38,8 @@ def _heatmap_from_shap(summary_df: pd.DataFrame, shap_data_dir: Path, out_path: 
             continue
         total = float(d["mean_abs_shap"].sum())
         d["norm_shap"] = 0.0 if total <= 0 else d["mean_abs_shap"] / total
-        d["label"] = f"{row.target_col}|{row.predictor_set}\nR2={row.test_r2_mean:.2f}"
+        d["feature"] = d["feature"].map(display_feature)
+        d["label"] = f"{display_model_label(row.target_col, row.predictor_set)}\nMean test R²={row.test_r2_mean:.2f}"
         recs.append(d[["feature", "label", "norm_shap"]])
 
     if not recs:
@@ -52,7 +55,7 @@ def _heatmap_from_shap(summary_df: pd.DataFrame, shap_data_dir: Path, out_path: 
     )
     heat = heat.loc[heat.mean(axis=1).sort_values(ascending=False).index]
 
-    csv_out = shap_data_dir / "shap_importance_heatmap_r2_gt_0p1_normalized.csv"
+    csv_out = shap_data_dir / "shap_importance_heatmap_normalized.csv"
     heat.to_csv(csv_out)
 
     fig_w = max(14, 0.52 * heat.shape[1] + 6)
@@ -65,8 +68,8 @@ def _heatmap_from_shap(summary_df: pd.DataFrame, shap_data_dir: Path, out_path: 
     plt.colorbar(im, fraction=0.025, pad=0.02, label="Normalized mean |SHAP| (within model)")
     plt.xticks(np.arange(heat.shape[1]), heat.columns, rotation=90, fontsize=7)
     plt.yticks(np.arange(heat.shape[0]), heat.index, fontsize=9)
-    plt.title("SHAP Feature Importance Heatmap (models with test R2 > 0.1)")
-    plt.xlabel("Model (response|predictor set)")
+    plt.title("SHAP feature importance across stronger models")
+    plt.xlabel("Model")
     plt.ylabel("Feature")
     plt.tight_layout()
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -108,7 +111,7 @@ def main() -> None:
     _heatmap_from_shap(
         r2_filtered,
         shap_data_dir,
-        config.SHAREABLE_DESCRIPTIVE_DIR / "shap_importance_heatmap_r2_gt_0p1.png",
+        config.SHAREABLE_DESCRIPTIVE_DIR / "shap_importance_heatmap.png",
     )
 
     note_path = shap_data_dir / "top4_models_for_panels.csv"

@@ -112,7 +112,7 @@ Main summary outputs:
 
 - `Output_AMF_analysis_ML/Tables/model_comparison_summary.csv`
 - `Output_AMF_analysis_ML/Tables/best_models_by_response.csv`
-- `figures_for_sharing/main/Figure3_model_performance_heatmap.png`
+- `figures_for_sharing/main/Figure3_model_heatmap.png`
 
 ## 5) Current Model Target Set
 
@@ -159,7 +159,7 @@ A curated heatmap style is being used:
 
 Latest selected-response heatmap file:
 
-- `figures_for_sharing/main/Figure3_model_performance_heatmap.png`
+- `figures_for_sharing/main/Figure3_model_heatmap.png`
 
 Selected responses used in that curated figure:
 
@@ -173,10 +173,10 @@ Selected responses used in that curated figure:
 
 Current main manuscript figures under `figures_for_sharing/main/`:
 
-- `Figure1_global_sampling_footprint.png`
-- `Figure2_predictor_response_relationships.png`
-- `Figure3_model_performance_heatmap.png`
-- `Figure4_shap_dependence_top3x4.png`
+- `Figure1_sampling_and_predictors.png`
+- `Figure2_predictor_response_panels.png`
+- `Figure3_model_heatmap.png`
+- `Figure4_shap_dependence_panels.png`
 
 Current Figure 2 panels are manually curated to emphasize the plant-diversity story:
 

@@ -118,6 +118,10 @@ def main() -> None:
         exp_dir = config.MODELS_ROOT / exp_id
         metrics_path = exp_dir / "metrics_repeated_splits.json"
         cv_summary_path = exp_dir / "cv_summary.json"
+        if not cv_summary_path.exists():
+            legacy_cv_summary_path = exp_dir / "cv_summary_groupkfold.json"
+            if legacy_cv_summary_path.exists():
+                cv_summary_path = legacy_cv_summary_path
         if not metrics_path.exists() or not cv_summary_path.exists():
             missing.append(exp_id)
             continue
@@ -214,7 +218,7 @@ def main() -> None:
         if missing_path.exists():
             missing_path.unlink()
 
-    heatmap_path = config.SHAREABLE_MAIN_DIR / "Figure3_model_performance_heatmap.png"
+    heatmap_path = config.SHAREABLE_MAIN_DIR / "Figure3_model_heatmap.png"
     plot_r2_heatmap(
         summary_df=summary_df,
         out_path=heatmap_path,

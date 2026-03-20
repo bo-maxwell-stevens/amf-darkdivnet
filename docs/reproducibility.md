@@ -147,7 +147,7 @@ This keeps the repository lean while preserving full regenerate-from-source capa
 
 ## 7) Local map assets for Figure 1
 
-`scripts/figures/generate_manuscript_figures.py` does not require map data to be versioned in Git, but it does expect local Natural Earth shapefiles in `data/Maps/110m_cultural/` when rebuilding `figures_for_sharing/main/Figure1_global_sampling_footprint.png`.
+`scripts/figures/generate_manuscript_figures.py` does not require map data to be versioned in Git, but it does expect local Natural Earth shapefiles in `data/Maps/110m_cultural/` when rebuilding `figures_for_sharing/main/Figure1_sampling_and_predictors.png`.
 
 Recommended files, in priority order used by the script:
 

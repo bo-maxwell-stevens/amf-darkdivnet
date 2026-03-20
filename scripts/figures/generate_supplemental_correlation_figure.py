@@ -14,6 +14,8 @@ ML_DIR = ROOT / "AMF_analysis_ML"
 sys.path.insert(0, str(ML_DIR))
 
 from src import config  # noqa: E402
+from src.labels import display_feature  # noqa: E402
+from src.labels import display_response  # noqa: E402
 
 
 SUPP_DIR = config.SHAREABLE_SUPPLEMENT_DIR
@@ -53,6 +55,7 @@ def _corrgram(df: pd.DataFrame, columns: list[str], title: str, out_path: Path) 
     plot_df = df[keep].apply(pd.to_numeric, errors="coerce")
     n = len(keep)
     fig, axes = plt.subplots(n, n, figsize=(2.0 * n, 2.0 * n), dpi=220)
+    axes = np.atleast_2d(axes)
 
     for i in range(n):
         for j in range(n):
@@ -77,12 +80,12 @@ def _corrgram(df: pd.DataFrame, columns: list[str], title: str, out_path: Path) 
                 ax.hist(plot_df[x_col].dropna(), bins=20, color="#c3d2cd", edgecolor="#829f95")
 
             if i == n - 1:
-                ax.set_xlabel(x_col, fontsize=10, rotation=90)
+                ax.set_xlabel(display_feature(x_col), fontsize=10, rotation=90)
             else:
                 ax.set_xticks([])
 
             if j == 0:
-                ax.set_ylabel(y_col, fontsize=10)
+                ax.set_ylabel(display_feature(y_col), fontsize=10)
             else:
                 ax.set_yticks([])
 
@@ -111,6 +114,8 @@ def _predictor_response_heatmap(df: pd.DataFrame, predictors: list[str], respons
             records.append({"predictor": predictor, "response": response, "pearson_r": corr})
 
     heat = pd.DataFrame(records).pivot(index="predictor", columns="response", values="pearson_r")
+    heat.index = [display_feature(predictor) for predictor in heat.index]
+    heat.columns = [display_response(response) for response in heat.columns]
     fig_w = max(8, 1.1 * heat.shape[1] + 4)
     fig_h = max(5, 0.45 * heat.shape[0] + 2.5)
     fig, ax = plt.subplots(figsize=(fig_w, fig_h), dpi=220)
@@ -148,24 +153,24 @@ def main() -> None:
         df=df,
         columns=PREDICTOR_COLUMNS,
         title="Supplementary Predictor Correlation Matrix",
-        out_path=SUPP_DIR / "FigureS1_predictor_correlation_matrix_scatter_r2.png",
+        out_path=SUPP_DIR / "FigureS1_predictor_correlations.png",
     )
     _corrgram(
         df=df,
         columns=response_cols,
         title="Supplementary Response Correlation Matrix",
-        out_path=SUPP_DIR / "FigureS2_response_correlation_matrix_scatter_r2.png",
+        out_path=SUPP_DIR / "FigureS2_response_correlations.png",
     )
     _predictor_response_heatmap(
         df=df,
         predictors=[col for col in PREDICTOR_COLUMNS if col in df.columns],
         responses=[col for col in response_cols if col in df.columns and col not in {"amf_prop_reads_cultured"}],
-        out_path=DESC_CORR_DIR / "predictor_response_correlation_atlas.png",
+        out_path=DESC_CORR_DIR / "predictor_response_correlations.png",
     )
 
-    print(f"Wrote {SUPP_DIR / 'FigureS1_predictor_correlation_matrix_scatter_r2.png'}")
-    print(f"Wrote {SUPP_DIR / 'FigureS2_response_correlation_matrix_scatter_r2.png'}")
-    print(f"Wrote {DESC_CORR_DIR / 'predictor_response_correlation_atlas.png'}")
+    print(f"Wrote {SUPP_DIR / 'FigureS1_predictor_correlations.png'}")
+    print(f"Wrote {SUPP_DIR / 'FigureS2_response_correlations.png'}")
+    print(f"Wrote {DESC_CORR_DIR / 'predictor_response_correlations.png'}")
 
 
 if __name__ == "__main__":

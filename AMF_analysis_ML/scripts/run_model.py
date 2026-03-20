@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src import config
 from src.data import load_dataset
 from src.data import prepare_experiment_data
+from src.labels import display_model_label
 from src.model import TrainingOptions
 from src.model import run_model_pipeline
 from src.plotting import plot_top10_permutation
@@ -90,6 +91,9 @@ def main() -> None:
     ensure_dir(config.FIGURES_DIR)
     ensure_dir(config.TABLES_DIR)
     response_figure_dir = ensure_dir(config.get_shareable_response_dir(target_col))
+    legacy_response_figure = response_figure_dir / f"top10_features_repeated_{args.experiment_id}.png"
+    if legacy_response_figure.exists():
+        legacy_response_figure.unlink()
 
     for legacy_name in LEGACY_ARTIFACTS:
         legacy_path = model_dir / legacy_name
@@ -115,12 +119,12 @@ def main() -> None:
     perm_df.head(30).to_csv(model_dir / "top_features_repeated.csv", index=False)
     plot_top10_permutation(
         perm_df=perm_df,
-        model_name=args.experiment_id,
-        out_path=response_figure_dir / f"top10_features_repeated_{args.experiment_id}.png",
+        model_name=display_model_label(target_col, predictor_set),
+        out_path=response_figure_dir / f"top_features_{args.experiment_id}.png",
     )
     plot_top10_permutation(
         perm_df=perm_df,
-        model_name=args.experiment_id,
+        model_name=display_model_label(target_col, predictor_set),
         out_path=model_dir / "top10_features_repeated.png",
     )
 

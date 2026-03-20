@@ -12,15 +12,20 @@ from matplotlib.ticker import FormatStrFormatter
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+from src.labels import display_feature
+from src.labels import display_predictor_set
+from src.labels import display_response
+
 
 def plot_top10_permutation(perm_df: pd.DataFrame, model_name: str, out_path) -> None:
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     top_df = perm_df.head(10).copy().sort_values("perm_importance_mean", ascending=True)
+    top_df["feature_label"] = top_df["feature"].map(display_feature)
     plt.figure(figsize=(8.0, 5.2))
-    plt.barh(top_df["feature"], top_df["perm_importance_mean"], color="#386cb0")
-    plt.xlabel("Permutation importance (mean R2 drop)")
-    plt.title(f"Top 10 repeated-split permutation features - {model_name}")
+    plt.barh(top_df["feature_label"], top_df["perm_importance_mean"], color="#386cb0")
+    plt.xlabel("Permutation importance (mean R² drop)")
+    plt.title(f"Top permutation features - {model_name}")
     plt.tight_layout()
     plt.savefig(out_path, dpi=180)
     plt.close()
@@ -43,6 +48,8 @@ def plot_r2_heatmap(
             heatmap_df.loc[response, predictor_set] = float(row[value_col])
 
     display_df = heatmap_df.copy()
+    display_df.index = [display_response(response) for response in display_df.index]
+    display_df.columns = [display_predictor_set(predictor_set) for predictor_set in display_df.columns]
     matrix = display_df.to_numpy(dtype=float)
 
     positive_legend_max = 0.5
@@ -113,7 +120,8 @@ def plot_r2_heatmap(
 
     sm = plt.cm.ScalarMappable(cmap=positive_ramp, norm=positive_norm)
     sm.set_array([])
-    cbar = fig.colorbar(sm, ax=ax, fraction=0.035, pad=0.02, label=f"{value_col} (cells < 0 shown in grey)")
+    colorbar_label = "Repeated-split test R² (cells < 0 shown in grey)" if value_col == "test_r2_mean" else value_col
+    cbar = fig.colorbar(sm, ax=ax, fraction=0.035, pad=0.02, label=colorbar_label)
     cbar.minorticks_off()
     cbar.set_ticks([0.1, 0.2, 0.3, 0.4, 0.5])
     cbar.ax.yaxis.set_major_formatter(FormatStrFormatter("%.2f"))
@@ -126,7 +134,7 @@ def plot_r2_heatmap(
     ax.set_ylim(-0.6, len(responses) - 0.4)
     ax.set_xlabel("Predictor set")
     ax.set_ylabel("Response variable")
-    ax.set_title("Selected Responses: Repeated-split test R2 heatmap")
+    ax.set_title("Repeated-split test R² across response variables and predictor sets")
 
     for spine in ax.spines.values():
         spine.set_visible(False)

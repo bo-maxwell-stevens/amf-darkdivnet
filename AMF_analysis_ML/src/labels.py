@@ -1,0 +1,67 @@
+from __future__ import annotations
+
+
+RESPONSE_LABELS = {
+    "AMF_AMF": "AMF diversity",
+    "amf_cwm_bai_log_reads": "BAI",
+    "amf_log_prop_cultured": "Proportion cultured",
+    "amf_prop_reads_cultured": "Proportion cultured",
+    "amf_prop_reads_strong_edaphophilic": "Proportion edaphophilic",
+    "amf_prop_reads_strong_rhizophilic": "Proportion rhizophilic",
+    "nlfa_16_1w5": "NLFA 16:1w5",
+    "plfa_s16_1w5": "PLFA 16:1w5",
+}
+
+FEATURE_LABELS = {
+    "alpha": "Alpha diversity",
+    "dark": "Dark diversity",
+    "pool": "Species pool",
+    "compl": "Completeness",
+    "N_pct": "Soil N",
+    "pH_KCl": "Soil pH",
+    "P_Mehlich3_mg_100g": "Soil P",
+    "K_Mehlich3_mg_100g": "Soil K",
+    "hfp.300": "Human footprint",
+    "bio1now.100": "Temp",
+    "bio12now.100": "Precip",
+    "ITS_soil_saprotroph": "Soil saprotrophs",
+    "ITS_plant_pathogen": "Plant pathogens",
+    "ITS_ectomycorrhizal": "Ectomycorrhizal fungi",
+}
+
+PREDICTOR_SET_LABELS = {
+    "baseline_only": "Baseline",
+    "alpha": "Alpha diversity",
+    "dark": "Dark diversity",
+    "alpha__dark": "Alpha + dark diversity",
+    "pool": "Species pool",
+    "completeness": "Completeness",
+    "pool__completeness": "Species pool + completeness",
+}
+
+
+def display_response(name: str) -> str:
+    return RESPONSE_LABELS.get(str(name), str(name))
+
+
+def display_feature(name: str) -> str:
+    return FEATURE_LABELS.get(str(name), RESPONSE_LABELS.get(str(name), str(name)))
+
+
+def display_predictor_set(name: str) -> str:
+    return PREDICTOR_SET_LABELS.get(str(name), str(name).replace("__", " + ").replace("_", " "))
+
+
+def display_label(name: str) -> str:
+    name = str(name)
+    if name in RESPONSE_LABELS:
+        return RESPONSE_LABELS[name]
+    if name in FEATURE_LABELS:
+        return FEATURE_LABELS[name]
+    if name in PREDICTOR_SET_LABELS:
+        return PREDICTOR_SET_LABELS[name]
+    return name
+
+
+def display_model_label(response: str, predictor_set: str) -> str:
+    return f"{display_response(response)} ({display_predictor_set(predictor_set)})"

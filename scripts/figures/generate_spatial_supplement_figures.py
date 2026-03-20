@@ -14,6 +14,7 @@ ML_DIR = ROOT / "AMF_analysis_ML"
 sys.path.insert(0, str(ML_DIR))
 
 from src import config  # noqa: E402
+from src.labels import display_response  # noqa: E402
 from src.utils import ensure_dir  # noqa: E402
 
 
@@ -35,19 +36,8 @@ FIGURE_RESPONSES = [
 K_NEIGHBORS = 8
 N_MORAN_PERMUTATIONS = 499
 
-RESPONSE_LABELS = {
-    "AMF_AMF": "AMF richness",
-    "amf_cwm_bai_log_reads": "BAI CWM",
-    "amf_log_prop_cultured": "Log cultured reads",
-    "amf_prop_reads_strong_edaphophilic": "Strong edaphophilic",
-    "amf_prop_reads_strong_rhizophilic": "Strong rhizophilic",
-    "nlfa_16_1w5": "NLFA 16:1w5",
-    "plfa_s16_1w5": "PLFA 16:1w5",
-}
-
-
 def _response_label(response: str) -> str:
-    return RESPONSE_LABELS.get(response, response)
+    return display_response(response)
 
 
 def haversine_km(lat: np.ndarray, lon: np.ndarray) -> np.ndarray:
@@ -157,7 +147,7 @@ def plot_residual_diagnostics(residual_df: pd.DataFrame) -> Path:
     ax.set_xlabel("Moran's I of mean held-out residuals")
     ax.set_title("Residual spatial autocorrelation by response")
     fig.tight_layout()
-    out_path = SUPP_DIR / "FigureS4_residual_spatial_autocorrelation.png"
+    out_path = SUPP_DIR / "FigureS4_spatial_autocorrelation.png"
     fig.savefig(out_path)
     plt.close(fig)
     return out_path

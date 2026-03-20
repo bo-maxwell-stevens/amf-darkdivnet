@@ -20,6 +20,9 @@ sys.path.insert(0, str(ML_DIR))
 from src import config  # noqa: E402
 from src.data import apply_clr  # noqa: E402
 from src.data import load_dataset  # noqa: E402
+from src.labels import display_feature  # noqa: E402
+from src.labels import display_predictor_set  # noqa: E402
+from src.labels import display_response  # noqa: E402
 from src.data import prepare_experiment_data  # noqa: E402
 
 
@@ -30,23 +33,6 @@ DESCRIPTIVE_MAPS_DIR = config.SHAREABLE_DESCRIPTIVE_DIR / "maps"
 FIGURE_EXCLUDED_RESPONSES = {"amf_prop_reads_cultured"}
 TOP_DIVERSITY_FEATURES = ["alpha", "dark", "pool", "compl"]
 TOP_PREDICTOR_EXCLUSIONS = {"pool", "compl"}
-RESPONSE_LABELS = {
-    "AMF_AMF": "AMF diversity (Hill q=1)",
-    "amf_cwm_bai_log_reads": "BAI CWM",
-    "amf_log_prop_cultured": "Log cultured reads",
-    "amf_prop_reads_strong_edaphophilic": "Strong edaphophilic",
-    "amf_prop_reads_strong_rhizophilic": "Strong rhizophilic",
-    "nlfa_16_1w5": "NLFA 16:1w5",
-    "plfa_s16_1w5": "PLFA 16:1w5",
-}
-FEATURE_LABELS = {
-    "alpha": "Alpha diversity",
-    "dark": "Dark diversity",
-    "pool": "Species pool",
-    "compl": "Completeness",
-    "pH_KCl": "pH_KCl",
-    "N_pct": "N_pct",
-}
 FIGURE2_PANELS = [
     {"response": "AMF_AMF", "predictor": "pool"},
     {"response": "AMF_AMF", "predictor": "pH_KCl"},
@@ -65,7 +51,7 @@ def _clean_ids(series: pd.Series) -> pd.Series:
 
 
 def _display_label(name: str) -> str:
-    return RESPONSE_LABELS.get(name, FEATURE_LABELS.get(name, name))
+    return display_feature(name)
 
 
 def _format_p_value(pval: float) -> str:
@@ -304,7 +290,15 @@ def _plot_dependence(ax: plt.Axes, x_df: pd.DataFrame, shap_df: pd.DataFrame, fe
     rank = feature_info["rank"]
 
     if not in_model:
-        ax.text(0.5, 0.55, f"{feature}\nnot in model", ha="center", va="center", transform=ax.transAxes, fontsize=9)
+        ax.text(
+            0.5,
+            0.55,
+            f"{_display_label(feature)}\nnot in model",
+            ha="center",
+            va="center",
+            transform=ax.transAxes,
+            fontsize=9,
+        )
         ax.set_xticks([])
         ax.set_yticks([])
         ax.set_frame_on(False)
@@ -340,12 +334,12 @@ def _plot_dependence(ax: plt.Axes, x_df: pd.DataFrame, shap_df: pd.DataFrame, fe
             )
 
     prefix = f"#{rank} " if rank is not None else ""
-    ax.set_title(f"{prefix}{feature}  |SHAP|={mean_abs_shap:.3f}", fontsize=9)
-    ax.set_xlabel(feature, fontsize=8)
+    ax.set_title(f"{prefix}{_display_label(feature)}  |SHAP|={mean_abs_shap:.3f}", fontsize=9)
+    ax.set_xlabel(_display_label(feature), fontsize=8)
     if row_label:
-        ax.set_ylabel(f"SHAP value\n{row_label}", fontsize=8)
+        ax.set_ylabel(f"SHAP contribution\n{row_label}", fontsize=8)
     else:
-        ax.set_ylabel("SHAP value", fontsize=8)
+        ax.set_ylabel("SHAP contribution", fontsize=8)
     ax.tick_params(labelsize=7)
 
 
@@ -359,7 +353,7 @@ def generate_figure1_map_atlas(meta: pd.DataFrame) -> Path:
         "B) Dark diversity",
         "C) Species pool",
         "D) Completeness",
-    ] + [f"{chr(69 + idx)}) {feature}" for idx, feature in enumerate(bottom_features)]
+    ] + [f"{chr(69 + idx)}) {_display_label(feature)}" for idx, feature in enumerate(bottom_features)]
 
     fig, axes = plt.subplots(2, 4, figsize=(18.5, 6.0), dpi=220)
     for ax, feature, title in zip(axes.flatten(), features, titles):
@@ -368,7 +362,7 @@ def generate_figure1_map_atlas(meta: pd.DataFrame) -> Path:
     fig.suptitle("Figure 1. Spatial distribution of biodiversity metrics and key environmental predictors", y=0.99)
     fig.tight_layout(pad=0.8, w_pad=0.7, h_pad=0.7)
 
-    out = MAIN_DIR / "Figure1_global_sampling_footprint.png"
+    out = MAIN_DIR / "Figure1_sampling_and_predictors.png"
     fig.savefig(out)
     plt.close(fig)
     return out
@@ -415,14 +409,14 @@ def generate_figure2_correlation_panels(meta: pd.DataFrame) -> Path:
 
     fig.suptitle("Figure 2. Selected predictor-response relationships from the top-performing models", y=0.99)
     fig.tight_layout()
-    out = MAIN_DIR / "Figure2_predictor_response_relationships.png"
+    out = MAIN_DIR / "Figure2_predictor_response_panels.png"
     fig.savefig(out)
     plt.close(fig)
     return out
 
 
 def generate_figure3_shap_heatmap() -> Path:
-    out = MAIN_DIR / "Figure3_model_performance_heatmap.png"
+    out = MAIN_DIR / "Figure3_model_heatmap.png"
     if not out.exists():
         raise FileNotFoundError(
             f"Missing Figure 3 heatmap: {out}. Run AMF_analysis_ML/scripts/aggregate_results.py first."
@@ -446,7 +440,7 @@ def generate_supplementary_shap_by_response() -> Path:
             continue
         total = float(data["mean_abs_shap"].sum())
         data["norm_shap"] = 0.0 if total <= 0 else data["mean_abs_shap"] / total
-        data["target_col"] = row.target_col
+        data["target_col"] = display_response(str(row.target_col))
         records.append(data[["feature", "target_col", "norm_shap"]])
 
     if not records:
@@ -461,6 +455,7 @@ def generate_supplementary_shap_by_response() -> Path:
         fill_value=0.0,
     )
     heat = heat.loc[heat.mean(axis=1).sort_values(ascending=False).index]
+    heat.index = [_display_label(feature) for feature in heat.index]
 
     fig_w = max(9, 0.9 * heat.shape[1] + 5)
     fig_h = max(6, 0.5 * heat.shape[0] + 2)
@@ -474,12 +469,12 @@ def generate_supplementary_shap_by_response() -> Path:
     ax.set_xticklabels(heat.columns, rotation=35, ha="right", fontsize=9)
     ax.set_yticks(np.arange(heat.shape[0]))
     ax.set_yticklabels(heat.index, fontsize=9)
-    ax.set_title("Supplementary SHAP importance averaged by response variable")
+    ax.set_title("Supplementary SHAP importance by response")
     ax.set_xlabel("Response variable")
     ax.set_ylabel("Feature")
     fig.tight_layout()
 
-    out = SUPP_DIR / "FigureS6_shap_importance_by_response_r2_gt_0p1.png"
+    out = SUPP_DIR / "FigureS6_shap_importance_by_response.png"
     fig.savefig(out)
     plt.close(fig)
     return out
@@ -491,7 +486,7 @@ def generate_figure4_dependence_panels(meta: pd.DataFrame) -> Path:
     fig, axes = plt.subplots(len(panels), 4, figsize=(16.5, 13.0), dpi=220)
 
     for row_idx, panel in enumerate(panels):
-        row_label = f"{panel['target_col']}\n{panel['predictor_set']}\nR²={panel['test_r2_mean']:.2f}"
+        row_label = display_response(str(panel["target_col"]))
         for col_idx, feature_info in enumerate(panel["features"]):
             _plot_dependence(
                 ax=axes[row_idx, col_idx],
@@ -500,13 +495,23 @@ def generate_figure4_dependence_panels(meta: pd.DataFrame) -> Path:
                 feature_info=feature_info,
                 row_label=row_label if col_idx == 0 else "",
             )
+        axes[row_idx, 0].text(
+            0.03,
+            0.97,
+            f"{display_predictor_set(str(panel['predictor_set']))}\nMean test R²={panel['test_r2_mean']:.2f}",
+            transform=axes[row_idx, 0].transAxes,
+            ha="left",
+            va="top",
+            fontsize=7,
+            bbox={"boxstyle": "round,pad=0.2", "facecolor": "white", "edgecolor": "none", "alpha": 0.85},
+        )
 
     fig.suptitle(
-        "Figure 4. SHAP dependence panels for the top three models: top two non-pool predictors plus pool and completeness",
+        "Figure 4. SHAP dependence panels for the top three models",
         y=0.995,
     )
     fig.tight_layout()
-    out = MAIN_DIR / "Figure4_shap_dependence_top3x4.png"
+    out = MAIN_DIR / "Figure4_shap_dependence_panels.png"
     fig.savefig(out)
     plt.close(fig)
     return out
@@ -523,13 +528,18 @@ def main() -> None:
     fig2 = generate_figure2_correlation_panels(meta)
     fig3 = generate_figure3_shap_heatmap()
     supp_fig4 = generate_supplementary_shap_by_response()
-    fig4 = generate_figure4_dependence_panels(meta)
+    fig4: Path | None = None
+    try:
+        fig4 = generate_figure4_dependence_panels(meta)
+    except RuntimeError as exc:
+        print(f"Skipped Figure 4 regeneration: {exc}")
 
     print(f"Wrote {fig1}")
     print(f"Wrote {fig2}")
     print(f"Wrote {fig3}")
     print(f"Wrote {supp_fig4}")
-    print(f"Wrote {fig4}")
+    if fig4 is not None:
+        print(f"Wrote {fig4}")
 
 
 if __name__ == "__main__":

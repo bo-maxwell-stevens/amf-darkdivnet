@@ -17,6 +17,9 @@ from scipy.stats import spearmanr
 from src import config
 from src.data import apply_clr
 from src.data import prepare_experiment_data
+from src.labels import display_feature
+from src.labels import display_predictor_set
+from src.labels import display_response
 
 
 def _beeswarm_offsets(x: np.ndarray, nbins: int = 60, max_swarm: float = 0.33) -> np.ndarray:
@@ -133,7 +136,7 @@ def generate_spatial_decomposition(
     sc_a = ax_a.scatter(df_geo["lon"], df_geo["lat"], c=yhat, s=16, cmap="viridis", linewidths=0)
     ax_a.set_xlim(*xlim)
     ax_a.set_ylim(*ylim)
-    ax_a.set_title("(a) Predicted target")
+    ax_a.set_title("(a) Predicted response")
     ax_a.set_xlabel("Longitude")
     ax_a.set_ylabel("Latitude")
     cb_a = fig.colorbar(sc_a, ax=ax_a, fraction=0.046, pad=0.02)
@@ -141,7 +144,7 @@ def generate_spatial_decomposition(
 
     ax_b = fig.add_subplot(gs[0, 1])
     imp_b = shap_imp.head(top_k).iloc[::-1]
-    ax_b.barh(imp_b["feature"], imp_b["mean_abs_shap"], color="#377eb8")
+    ax_b.barh([display_feature(feature) for feature in imp_b["feature"]], imp_b["mean_abs_shap"], color="#377eb8")
     ax_b.set_title("(b) Mean |SHAP|")
     ax_b.set_xlabel("mean |SHAP|")
 
@@ -154,17 +157,17 @@ def generate_spatial_decomposition(
         ax_c.scatter(vals, y_offsets, c=intensity, cmap="Reds", s=8, alpha=0.85, linewidths=0)
     ax_c.axvline(0, color="black", linewidth=0.8, alpha=0.6)
     ax_c.set_yticks(np.arange(len(top_features)))
-    ax_c.set_yticklabels(top_features[::-1])
+    ax_c.set_yticklabels([display_feature(feature) for feature in top_features[::-1]])
     ax_c.set_title("(c) SHAP distributions")
-    ax_c.set_xlabel("SHAP value")
+    ax_c.set_xlabel("SHAP contribution")
 
     ax_d = fig.add_subplot(gs[0, 3])
     im = ax_d.imshow(corr_mat, vmin=-1, vmax=1, cmap="RdBu")
     ax_d.set_title("(d) SHAP-SHAP Spearman")
     ax_d.set_xticks(range(len(top_features)))
     ax_d.set_yticks(range(len(top_features)))
-    ax_d.set_xticklabels(top_features, rotation=90)
-    ax_d.set_yticklabels(top_features)
+    ax_d.set_xticklabels([display_feature(feature) for feature in top_features], rotation=90)
+    ax_d.set_yticklabels([display_feature(feature) for feature in top_features])
     cb_d = fig.colorbar(im, ax=ax_d, fraction=0.046, pad=0.02)
     cb_d.set_label("Spearman rho")
 
@@ -183,17 +186,17 @@ def generate_spatial_decomposition(
         ax.set_ylim(*ylim)
         ax.set_xlabel("Lon")
         ax.set_ylabel("Lat")
-        ax.set_title(f"({labels[panel_idx]}) {feature}")
+        ax.set_title(f"({labels[panel_idx]}) {display_feature(feature)}")
 
         inset = inset_axes(ax, width="48%", height="42%", loc="lower left", borderpad=1.0)
         inset.scatter(x_trans[:, j], sv, c=sv, cmap="RdBu", norm=norm, s=7, linewidths=0)
         inset.axhline(0.0, color="black", linewidth=0.6, alpha=0.7)
         inset.set_xticks([])
         inset.set_yticks([])
-        inset.set_title("Response", fontsize=7)
+        inset.set_title("Feature response", fontsize=7)
 
     fig.suptitle(
-        f"{target_col} - SHAP spatial decomposition ({predictor_set}, n={len(yhat)})",
+        f"{display_response(target_col)} - SHAP spatial decomposition ({display_predictor_set(predictor_set)}, n={len(yhat)})",
         y=0.995,
     )
     out_path.parent.mkdir(parents=True, exist_ok=True)

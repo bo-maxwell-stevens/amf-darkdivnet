@@ -13,6 +13,7 @@ ML_DIR = ROOT / "AMF_analysis_ML"
 sys.path.insert(0, str(ML_DIR))
 
 from src import config  # noqa: E402
+from src.labels import display_model_label  # noqa: E402
 from src.plotting import plot_top10_permutation  # noqa: E402
 
 
@@ -32,6 +33,8 @@ def main() -> None:
             continue
         for p in response_dir.glob("top10_features_repeated_*.png"):
             p.unlink()
+        for p in response_dir.glob("top_features_*.png"):
+            p.unlink()
 
     written = 0
     for exp_id in sorted(valid_ids):
@@ -45,9 +48,14 @@ def main() -> None:
         top_path = config.TABLES_DIR / f"top_features_repeated_{exp_id}.csv"
         perm_df.head(30).to_csv(top_path, index=False)
 
-        response = config.get_experiment_by_id(exp_id)["response"]
-        fig_path = config.get_shareable_response_dir(response) / f"top10_features_repeated_{exp_id}.png"
-        plot_top10_permutation(perm_df=perm_df, model_name=exp_id, out_path=fig_path)
+        experiment = config.get_experiment_by_id(exp_id)
+        response = experiment["response"]
+        fig_path = config.get_shareable_response_dir(response) / f"top_features_{exp_id}.png"
+        plot_top10_permutation(
+            perm_df=perm_df,
+            model_name=display_model_label(response, experiment["predictor_set"]),
+            out_path=fig_path,
+        )
         written += 1
 
     print(f"Wrote refreshed feature-importance outputs for {written} experiments")
