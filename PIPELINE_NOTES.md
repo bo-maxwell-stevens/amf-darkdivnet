@@ -100,8 +100,8 @@ Key artifacts:
 - `test_predictions_repeated.csv`
 - `permutation_importance_repeated.csv`
 - `top10_features_repeated.png`
-- `cv_scores_groupkfold.csv`
-- `cv_summary_groupkfold.json`
+- `cv_scores.csv`
+- `cv_summary.json`
 - `model_bundle.joblib`
 
 Aggregation script:

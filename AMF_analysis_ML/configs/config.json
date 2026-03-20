@@ -1,6 +1,5 @@
 {
   "input_csv": "../Output_AMF_Metadata/darkdivnet_amf_merged_metadata.csv",
-  "group_col": "site.id",
   "target_columns": [
     "amf_prop_reads_strong_rhizophilic",
     "amf_prop_reads_strong_edaphophilic",

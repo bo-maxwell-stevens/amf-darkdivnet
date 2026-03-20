@@ -26,26 +26,22 @@ def correlation_prune_train_only(
     )
 
 
-def repeated_groupkfold_splits(
-    groups: pd.Series,
+def repeated_kfold_splits(
+    n_rows: int,
     n_splits: int,
     n_repeats: int,
     seed: int,
 ):
     rng = np.random.default_rng(seed)
-    unique_groups = pd.Index(groups.unique())
 
     for rep in range(n_repeats):
-        shuffled = unique_groups.to_numpy(copy=True)
-        rng.shuffle(shuffled)
-        mapping = {group: idx for idx, group in enumerate(shuffled)}
-        pseudo_groups = groups.map(mapping)
+        indices = np.arange(n_rows)
+        rng.shuffle(indices)
 
-        from sklearn.model_selection import GroupKFold
+        from sklearn.model_selection import KFold
 
-        gkf = GroupKFold(n_splits=n_splits)
-        for fold, (tr_idx, va_idx) in enumerate(
-            gkf.split(np.zeros(len(groups)), groups=pseudo_groups),
-            start=1,
-        ):
+        kf = KFold(n_splits=n_splits)
+        for fold, (tr_pos, va_pos) in enumerate(kf.split(indices), start=1):
+            tr_idx = indices[tr_pos]
+            va_idx = indices[va_pos]
             yield rep + 1, fold, tr_idx, va_idx

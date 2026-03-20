@@ -18,9 +18,6 @@ def main() -> int:
     errors: list[str] = []
     warnings: list[str] = []
 
-    if config.GROUP_COL not in df.columns:
-        errors.append(f"Missing required group column: {config.GROUP_COL}")
-
     missing_targets = [col for col in config.TARGET_COLUMNS if col not in df.columns]
     if missing_targets:
         errors.append(f"Missing target columns: {missing_targets}")
@@ -63,9 +60,9 @@ def main() -> int:
                 "Experiment has low rows after ITS zero-fill and remaining missing-predictor filtering "
                 f"({prepared.n_rows_complete_cases}): {exp['experiment_id']}"
             )
-        if prepared.groups.nunique() < 2:
+        if prepared.n_rows_complete_cases < 2:
             errors.append(
-                "Experiment has fewer than 2 groups after ITS zero-fill and remaining missing-predictor filtering: "
+                "Experiment has fewer than 2 rows after ITS zero-fill and remaining missing-predictor filtering: "
                 f"{exp['experiment_id']}"
             )
 

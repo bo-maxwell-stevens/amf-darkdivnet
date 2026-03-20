@@ -86,7 +86,7 @@ def main() -> None:
                 predictor_set=predictor_set,
             )
             predictors = prepared.predictors
-            n_samples_target = int(prepared.n_rows_after_target_group_filter)
+            n_samples_target = int(prepared.n_rows_after_target_filter)
             n_samples_complete = int(prepared.n_rows_complete_cases)
             dropped_missing = int(prepared.n_rows_dropped_missing_predictors)
         except Exception:
@@ -108,7 +108,7 @@ def main() -> None:
             {
                 "response": response,
                 "predictor_set": predictor_set,
-                "n_samples_after_target_group_filter": n_samples_target,
+                "n_samples_after_target_filter": n_samples_target,
                 "n_samples_dropped_missing_predictors": dropped_missing,
                 "n_samples_complete_cases": n_samples_complete,
                 "n_predictors": len(predictors),
@@ -117,7 +117,7 @@ def main() -> None:
 
         exp_dir = config.MODELS_ROOT / exp_id
         metrics_path = exp_dir / "metrics_repeated_splits.json"
-        cv_summary_path = exp_dir / "cv_summary_groupkfold.json"
+        cv_summary_path = exp_dir / "cv_summary.json"
         if not metrics_path.exists() or not cv_summary_path.exists():
             missing.append(exp_id)
             continue
@@ -131,7 +131,6 @@ def main() -> None:
                 "target_col": response,
                 "predictor_set": predictor_set,
                 "n_samples_used": metrics.get("n_rows"),
-                "n_groups": metrics.get("n_groups"),
                 "n_repeats": metrics.get("n_repeats"),
                 "test_r2_mean": metrics.get("test_r2_mean"),
                 "test_r2_sd": metrics.get("test_r2_sd"),

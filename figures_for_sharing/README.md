@@ -7,7 +7,7 @@ Use this tree when manually syncing figures to Google Drive or browsing outputs 
 ## Folder Guide
 
 - `main/` - main-manuscript figures currently present in this repo (`Figure1`, `Figure2`, `Figure3`, and `Figure4`).
-- `supplement/` - supplementary manuscript figures currently present (`FigureS1` through `FigureS6`).
+- `supplement/` - supplementary manuscript figures currently present (`FigureS1`, `FigureS2`, `FigureS4`, and `FigureS6`).
 - `interactions/` - SHAP spatial decomposition figures, grouped by response.
 - `descriptive/` - descriptive figures that currently include the SHAP importance heatmap plus the broader predictor-response correlation atlas.
 

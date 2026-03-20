@@ -39,7 +39,7 @@ def main() -> None:
                 {
                     "response": response,
                     "predictor_set": set_name,
-                    "n_samples_after_target_group_filter": prepared.n_rows_after_target_group_filter,
+                    "n_samples_after_target_filter": prepared.n_rows_after_target_filter,
                     "its_missing_filled_to_zero_counts": prepared.its_missing_filled_to_zero_counts,
                     "n_samples_dropped_missing_predictors": prepared.n_rows_dropped_missing_predictors,
                     "n_samples_used": prepared.n_rows_complete_cases,

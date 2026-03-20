@@ -21,12 +21,11 @@ class ColumnSelectionResult:
 class PreparedExperimentData:
     df: pd.DataFrame
     y: pd.Series
-    groups: pd.Series
     x: pd.DataFrame
     predictors: list[str]
     micro_cols: list[str]
     selection: ColumnSelectionResult
-    n_rows_after_target_group_filter: int
+    n_rows_after_target_filter: int
     n_rows_complete_cases: int
     n_rows_dropped_missing_predictors: int
     missing_predictor_counts: dict[str, int]
@@ -163,22 +162,17 @@ def select_predictors(df: pd.DataFrame, predictor_set: str) -> tuple[pd.DataFram
     return x, predictors, micro_cols, selection
 
 
-def build_target_and_groups(df: pd.DataFrame, target_col: str) -> tuple[pd.Series, pd.Series, pd.Index]:
+def build_target(df: pd.DataFrame, target_col: str) -> tuple[pd.Series, pd.Index]:
     if target_col not in df.columns:
         raise ValueError(f"Target column not found: {target_col}")
-    if config.GROUP_COL not in df.columns:
-        raise ValueError(f"Group column not found: {config.GROUP_COL}")
 
     y_raw = pd.to_numeric(df[target_col], errors="coerce")
-    valid_target = y_raw.notna()
-    valid_group = df[config.GROUP_COL].notna()
-    valid = valid_target & valid_group
+    valid = y_raw.notna()
     if valid.sum() == 0:
-        raise ValueError(f"No rows with non-null target and group for target {target_col}")
+        raise ValueError(f"No rows with non-null target for target {target_col}")
 
     y = y_raw.loc[valid].astype(float)
-    groups = df.loc[valid, config.GROUP_COL].astype(str)
-    return y, groups, df.index[valid]
+    return y, df.index[valid]
 
 
 def prepare_experiment_data(
@@ -186,7 +180,7 @@ def prepare_experiment_data(
     target_col: str,
     predictor_set: str,
 ) -> PreparedExperimentData:
-    y, groups, valid_index = build_target_and_groups(df_raw, target_col=target_col)
+    y, valid_index = build_target(df_raw, target_col=target_col)
     df = df_raw.loc[valid_index].copy()
     x_all, predictors, micro_cols, selection = select_predictors(df, predictor_set=predictor_set)
 
@@ -214,18 +208,16 @@ def prepare_experiment_data(
 
     df_complete = df.loc[complete_case_mask].copy()
     y_complete = y.loc[complete_case_mask].copy()
-    groups_complete = groups.loc[complete_case_mask].copy()
     x_complete = x_all.loc[complete_case_mask].copy()
 
     return PreparedExperimentData(
         df=df_complete,
         y=y_complete,
-        groups=groups_complete,
         x=x_complete,
         predictors=predictors,
         micro_cols=micro_cols,
         selection=selection,
-        n_rows_after_target_group_filter=int(len(y)),
+        n_rows_after_target_filter=int(len(y)),
         n_rows_complete_cases=int(len(y_complete)),
         n_rows_dropped_missing_predictors=dropped_rows,
         missing_predictor_counts=missing_predictor_counts,
@@ -246,9 +238,3 @@ def apply_clr(df_x: pd.DataFrame, micro_cols: list[str], pseudocount: float) -> 
     clr_vals = log_vals - log_vals.mean(axis=1, keepdims=True)
     output.loc[:, micro_cols] = clr_vals
     return output
-
-
-def group_weights(groups: pd.Series) -> pd.Series:
-    counts = groups.value_counts()
-    weights = groups.map(lambda g: 1.0 / counts[g]).astype(float)
-    return weights / weights.mean()

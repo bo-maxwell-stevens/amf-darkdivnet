@@ -18,7 +18,7 @@ From `AMF_analysis_ML/configs/config.json` and `AMF_analysis_ML/src/model.py`:
 - `n_perm_repeats`: 25
 - `n_repeats` (repeated train/test splits): 10
 - `test_size`: 0.2
-- `n_folds` (GroupKFold): 5
+- `n_folds` (KFold): 5
 - `correlation_prune_threshold`: 0.8
 - `clr_pseudocount`: 1e-6
 - `min_selected_features`: 10
@@ -34,14 +34,13 @@ Random forest parameter distributions passed to `RandomizedSearchCV`:
 
 ## 3) Cross-Validation and Resampling Design
 - Outer repeated train/test design:
-  - `GroupShuffleSplit(n_splits=1, test_size=0.2)` repeated `n_repeats=10` per experiment.
-  - Grouping variable: `site.id`.
+  - `ShuffleSplit(n_splits=1, test_size=0.2)` repeated `n_repeats=10` per experiment.
   - Repeat-specific seeds are deterministically generated from experiment ID + repeat index.
 - Inner CV during hyperparameter tuning:
-  - `GroupKFold(n_splits=5)` on training data, grouped by `site.id`.
-  - Safety behavior: folds are reduced if available groups/rows are < 5.
+  - `KFold(n_splits=5, shuffle=True)` on training data.
+  - Safety behavior: folds are reduced if available rows are < 5.
 - Final model evaluation on full selected-feature dataset:
-  - `GroupKFold` summary written as `cv_scores_groupkfold.csv` and `cv_summary_groupkfold.json`.
+  - `KFold` summary written as `cv_scores.csv` and `cv_summary.json`.
 
 ## 4) Predictor Variables
 ### Baseline predictors (10)
@@ -74,8 +73,7 @@ For the current manuscript figure set, `amf_prop_reads_cultured` remains part of
 
 ## 6) Preprocessing and Feature Engineering
 - Rows retained per experiment require:
-  - non-null target value,
-  - non-null group (`site.id`).
+  - non-null target value.
 - Correlation pruning:
   - numeric predictors only,
   - absolute pairwise correlation threshold 0.8,
@@ -89,8 +87,6 @@ For the current manuscript figure set, `amf_prop_reads_cultured` remains part of
 - Modeling preprocessor:
   - numeric: passthrough,
   - categorical (if present): one-hot encoding (`handle_unknown='ignore'`) after any remaining missing-predictor filtering.
-- Group reweighting in model fitting:
-  - sample weights are inverse group frequency, then normalized to mean 1.
 - Feature selection within each repeat:
   - rank by test-set permutation importance,
   - select max of positive-importance count and 10 features,
@@ -104,7 +100,7 @@ For the current manuscript figure set, `amf_prop_reads_cultured` remains part of
 ## 8) Performance Metrics and Outputs
 - Split-level metrics: `test_r2`, `test_rmse`, `test_mae`, `test_spearman`.
 - Aggregated summaries include mean, SD, median, IQR, 2.5% and 97.5% quantiles.
-- GroupKFold CV summaries for `r2`, `rmse`, `mae`, `spearman` are also recorded.
+- KFold CV summaries for `r2`, `rmse`, `mae`, `spearman` are also recorded.
 
 ## Requested Structured Extraction
 
@@ -126,16 +122,16 @@ For the current manuscript figure set, `amf_prop_reads_cultured` remains part of
 - Random Forest regression (`RandomForestRegressor`).
 
 ### Cross-validation design
-- Group-aware design using `site.id`:
-  - repeated group train/test split (`GroupShuffleSplit`, 10 repeats, 20% test),
-  - group K-fold CV (`GroupKFold`, nominally 5 folds) for tuning and full-data evaluation.
+- Non-grouped design:
+  - repeated random train/test split (`ShuffleSplit`, 10 repeats, 20% test),
+  - shuffled K-fold CV (`KFold`, nominally 5 folds) for tuning and full-data evaluation.
 
 ### Number of train/test splits
 - 10 repeated train/test splits per experiment (`n_repeats=10`).
 
 ### Performance metrics
 - R2, RMSE, MAE, Spearman correlation on held-out test sets.
-- GroupKFold CV summaries for the same metrics family.
+- KFold CV summaries for the same metrics family.
 
 ### Interpretation tools
 - Permutation importance (repeated-split and aggregated).

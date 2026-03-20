@@ -16,15 +16,14 @@ from sklearn.inspection import permutation_importance
 from sklearn.metrics import mean_absolute_error
 from sklearn.metrics import mean_squared_error
 from sklearn.metrics import r2_score
-from sklearn.model_selection import GroupKFold
-from sklearn.model_selection import GroupShuffleSplit
+from sklearn.model_selection import KFold
 from sklearn.model_selection import RandomizedSearchCV
+from sklearn.model_selection import ShuffleSplit
 from sklearn.pipeline import Pipeline
 
 from src import config
 from src.data import apply_clr
 from src.data import prepare_experiment_data
-from src.data import group_weights
 from src.features import correlation_prune_train_only
 from src.utils import loky_backend
 from src.utils import write_json
@@ -65,23 +64,21 @@ def build_rf(random_state: int, n_jobs: int) -> RandomForestRegressor:
     return RandomForestRegressor(random_state=random_state, n_jobs=n_jobs)
 
 
-def _safe_groupkfold(groups: pd.Series, context: str) -> GroupKFold:
-    n_groups = int(groups.nunique())
-    n_rows = int(len(groups))
-    n_splits = min(config.N_FOLDS, n_groups, n_rows)
+def _safe_kfold(n_rows: int, random_state: int, context: str) -> KFold:
+    n_splits = min(config.N_FOLDS, n_rows)
     if n_splits < 2:
         raise ValueError(
-            f"Cannot run GroupKFold for {context}: need at least 2 groups, found {n_groups}."
+            f"Cannot run KFold for {context}: need at least 2 rows, found {n_rows}."
         )
     if n_splits != config.N_FOLDS:
         warnings.warn(
             (
-                f"Reduced GroupKFold n_splits from {config.N_FOLDS} to {n_splits} "
-                f"for {context} (n_groups={n_groups}, n_rows={n_rows})."
+                f"Reduced KFold n_splits from {config.N_FOLDS} to {n_splits} "
+                f"for {context} (n_rows={n_rows})."
             ),
             RuntimeWarning,
         )
-    return GroupKFold(n_splits=n_splits)
+    return KFold(n_splits=n_splits, shuffle=True, random_state=random_state)
 
 
 def _param_dist() -> dict[str, object]:
@@ -140,8 +137,6 @@ def _base_metrics(y_true: pd.Series, y_pred: np.ndarray) -> dict[str, float]:
 def _tune_model(
     x_train: pd.DataFrame,
     y_train: pd.Series,
-    groups_train: pd.Series,
-    sample_weight: pd.Series,
     n_jobs: int,
     options: TrainingOptions,
     random_state: int,
@@ -158,18 +153,13 @@ def _tune_model(
         param_distributions=_param_dist(),
         n_iter=options.n_iter,
         scoring="r2",
-        cv=_safe_groupkfold(groups_train, context=context),
+        cv=_safe_kfold(n_rows=len(y_train), random_state=random_state, context=context),
         random_state=random_state,
         n_jobs=n_jobs,
         refit=True,
     )
     with loky_backend(n_jobs=n_jobs):
-        search.fit(
-            x_train,
-            y_train,
-            groups=groups_train,
-            regressor__sample_weight=sample_weight.to_numpy(),
-        )
+        search.fit(x_train, y_train)
     return search
 
 
@@ -183,26 +173,20 @@ def _select_features(perm_agg: pd.DataFrame, n_available: int) -> list[str]:
     return perm_agg.head(n_selected)["feature"].tolist()
 
 
-def _evaluate_groupkfold(
+def _evaluate_kfold(
     x_full: pd.DataFrame,
     y_full: pd.Series,
-    groups_full: pd.Series,
     best_params: dict[str, object],
     n_jobs: int,
     random_state: int,
 ) -> pd.DataFrame:
     rows: list[dict[str, float | int]] = []
-    group_cv = _safe_groupkfold(groups_full, context="full-data-groupkfold")
-    for fold_id, (train_idx, valid_idx) in enumerate(
-        group_cv.split(x_full, y_full, groups=groups_full),
-        start=1,
-    ):
+    cv = _safe_kfold(n_rows=len(y_full), random_state=random_state, context="full-data-kfold")
+    for fold_id, (train_idx, valid_idx) in enumerate(cv.split(x_full, y_full), start=1):
         x_train = x_full.iloc[train_idx].copy()
         x_valid = x_full.iloc[valid_idx].copy()
         y_train = y_full.iloc[train_idx].copy()
         y_valid = y_full.iloc[valid_idx].copy()
-        g_train = groups_full.iloc[train_idx].copy()
-        weights_train = group_weights(g_train)
 
         fold_model = Pipeline(
             [
@@ -212,11 +196,7 @@ def _evaluate_groupkfold(
         )
         fold_model.set_params(**best_params)
         with loky_backend(n_jobs=n_jobs):
-            fold_model.fit(
-                x_train,
-                y_train,
-                regressor__sample_weight=weights_train.to_numpy(),
-            )
+            fold_model.fit(x_train, y_train)
 
         y_pred = fold_model.predict(x_valid)
         metrics = _base_metrics(y_valid, y_pred)
@@ -251,7 +231,6 @@ def run_model_pipeline(
     )
     df = prepared.df
     y = prepared.y
-    groups = prepared.groups
     x_all = prepared.x
     predictors = prepared.predictors
     micro_cols = prepared.micro_cols
@@ -262,15 +241,13 @@ def run_model_pipeline(
 
     for repeat_idx in range(options.n_repeats):
         seed = _stable_repeat_seed(experiment_id=experiment_id, repeat_idx=repeat_idx)
-        splitter = GroupShuffleSplit(n_splits=1, test_size=config.TEST_SIZE, random_state=seed)
-        train_idx, test_idx = next(splitter.split(x_all, y, groups=groups))
+        splitter = ShuffleSplit(n_splits=1, test_size=config.TEST_SIZE, random_state=seed)
+        train_idx, test_idx = next(splitter.split(x_all, y))
 
         x_train_raw = x_all.iloc[train_idx].copy()
         x_test_raw = x_all.iloc[test_idx].copy()
         y_train = y.iloc[train_idx].copy()
         y_test = y.iloc[test_idx].copy()
-        groups_train = groups.iloc[train_idx].copy()
-        groups_test = groups.iloc[test_idx].copy()
 
         x_train_corr, x_test_corr, corr_dropped = correlation_prune_train_only(
             x_train=x_train_raw,
@@ -281,12 +258,9 @@ def run_model_pipeline(
         x_train = apply_clr(x_train_corr, micro_after_corr, config.CLR_PSEUDOCOUNT)
         x_test = apply_clr(x_test_corr, micro_after_corr, config.CLR_PSEUDOCOUNT)
 
-        weights_train = group_weights(groups_train)
         search = _tune_model(
             x_train=x_train,
             y_train=y_train,
-            groups_train=groups_train,
-            sample_weight=weights_train,
             n_jobs=n_jobs,
             options=options,
             random_state=seed,
@@ -329,11 +303,7 @@ def run_model_pipeline(
         )
         repeat_model.set_params(**search.best_params_)
         with loky_backend(n_jobs=n_jobs):
-            repeat_model.fit(
-                x_train_sel,
-                y_train,
-                regressor__sample_weight=weights_train.to_numpy(),
-            )
+            repeat_model.fit(x_train_sel, y_train)
 
         y_pred = repeat_model.predict(x_test_sel)
         metrics = _base_metrics(y_test, y_pred)
@@ -343,8 +313,6 @@ def run_model_pipeline(
                 "seed": int(seed),
                 "train_size": int(len(train_idx)),
                 "test_size": int(len(test_idx)),
-                "n_groups_train": int(groups_train.nunique()),
-                "n_groups_test": int(groups_test.nunique()),
                 "n_features_raw": int(x_train_raw.shape[1]),
                 "n_corr_dropped": int(len(corr_dropped)),
                 "n_features_post_corr": int(x_train.shape[1]),
@@ -370,7 +338,6 @@ def run_model_pipeline(
                     "y_true": y_test.values,
                     "y_pred": y_pred,
                     "residual": y_test.values - y_pred,
-                    "group": groups_test.values,
                 }
             )
         )
@@ -407,14 +374,11 @@ def run_model_pipeline(
     if not selected_features_final:
         selected_features_final = x_full.columns.tolist()[: min(config.MIN_SELECTED_FEATURES, x_full.shape[1])]
     x_full_sel = x_full[selected_features_final].copy()
-    weights_full = group_weights(groups)
 
     final_seed = _stable_repeat_seed(experiment_id=experiment_id, repeat_idx=100000)
     search_full = _tune_model(
         x_train=x_full_sel,
         y_train=y,
-        groups_train=groups,
-        sample_weight=weights_full,
         n_jobs=n_jobs,
         options=options,
         random_state=final_seed,
@@ -429,16 +393,11 @@ def run_model_pipeline(
     )
     final_model.set_params(**search_full.best_params_)
     with loky_backend(n_jobs=n_jobs):
-        final_model.fit(
-            x_full_sel,
-            y,
-            regressor__sample_weight=weights_full.to_numpy(),
-        )
+        final_model.fit(x_full_sel, y)
 
-    cv_df = _evaluate_groupkfold(
+    cv_df = _evaluate_kfold(
         x_full=x_full_sel,
         y_full=y,
-        groups_full=groups,
         best_params=search_full.best_params_,
         n_jobs=n_jobs,
         random_state=final_seed,
@@ -458,11 +417,10 @@ def run_model_pipeline(
         "experiment_id": experiment_id,
         "target_col": target_col,
         "predictor_set": predictor_set,
-        "n_rows_after_target_group_filter": int(prepared.n_rows_after_target_group_filter),
+        "n_rows_after_target_filter": int(prepared.n_rows_after_target_filter),
         "n_rows_dropped_missing_predictors": int(prepared.n_rows_dropped_missing_predictors),
         "n_rows": int(len(y)),
         "n_rows_complete_cases": int(prepared.n_rows_complete_cases),
-        "n_groups": int(groups.nunique()),
         "n_repeats": int(options.n_repeats),
         "test_size": float(config.TEST_SIZE),
         "n_iter_randomized_search": int(options.n_iter),
@@ -495,8 +453,8 @@ def run_model_pipeline(
         "predictions_repeated": predictions_df,
         "permutation_importance_repeated": perm_agg,
         "permutation_importance_repeated_long": perm_all_df,
-        "cv_scores_groupkfold": cv_df,
-        "cv_summary_groupkfold": cv_summary,
+        "cv_scores": cv_df,
+        "cv_summary": cv_summary,
         "selected_features": selected_features_final,
         "model_bundle": {
             "model": final_model,
@@ -508,13 +466,12 @@ def run_model_pipeline(
             "corr_dropped": corr_dropped_full,
             "micro_cols_after_corr": micro_after_corr_full,
             "best_params": search_full.best_params_,
-            "n_rows_after_target_group_filter": int(prepared.n_rows_after_target_group_filter),
+            "n_rows_after_target_filter": int(prepared.n_rows_after_target_filter),
             "n_rows_dropped_missing_predictors": int(prepared.n_rows_dropped_missing_predictors),
             "n_rows_complete_cases": int(prepared.n_rows_complete_cases),
             "its_missing_filled_to_zero_counts": prepared.its_missing_filled_to_zero_counts,
             "missing_predictor_counts": prepared.missing_predictor_counts,
             "predictor_missing_value_rule": metrics_repeated["predictor_missing_value_rule"],
-            "group_col": config.GROUP_COL,
             "soil_features": config.SOIL_FEATURES,
             "corr_threshold": config.CORR_THRESHOLD,
             "clr_pseudocount": config.CLR_PSEUDOCOUNT,
@@ -528,8 +485,8 @@ def run_model_pipeline(
         predictions_df.to_csv(output_dir / "test_predictions_repeated.csv", index=False)
         perm_agg.to_csv(output_dir / "permutation_importance_repeated.csv", index=False)
         perm_all_df.to_csv(output_dir / "permutation_importance_repeated_long.csv", index=False)
-        cv_df.to_csv(output_dir / "cv_scores_groupkfold.csv", index=False)
-        write_json(output_dir / "cv_summary_groupkfold.json", cv_summary)
+        cv_df.to_csv(output_dir / "cv_scores.csv", index=False)
+        write_json(output_dir / "cv_summary.json", cv_summary)
         joblib.dump(result["model_bundle"], output_dir / "model_bundle.joblib")
 
     return result

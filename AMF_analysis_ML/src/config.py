@@ -12,7 +12,6 @@ with CONFIG_PATH.open("r", encoding="utf-8") as handle:
     _CFG = json.load(handle)
 
 DATA_PATH = (BASE_DIR / _CFG["input_csv"]).resolve()
-GROUP_COL = _CFG["group_col"]
 TARGET_COLUMNS = list(_CFG["target_columns"])
 SOIL_FEATURES = list(_CFG["soil_features"])
 

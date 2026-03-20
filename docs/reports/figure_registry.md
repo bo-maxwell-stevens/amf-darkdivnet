@@ -9,7 +9,7 @@
 
 ## Inventory Counts (current snapshot)
 - Shareable figures are now centralized under `figures_for_sharing/`.
-- Shareable figure files currently present: 36 (4 main + 6 supplement + 24 interactions + 2 descriptive).
+- Shareable figure files currently present: 34 (4 main + 4 supplement + 24 interactions + 2 descriptive).
 - Table/report files in `Output_AMF_analysis_ML/Tables`: 69 (68 CSV + 1 MD)
 
 ## Figure Entries
@@ -27,9 +27,7 @@
 | Top-4 best model note for panel selection | `scripts/figures/regenerate_shap_outputs.py` | `Output_AMF_analysis_ML/Tables/model_comparison_summary.csv` | `Output_AMF_analysis_ML/Tables/SHAP_OnDemand/top4_models_for_panels.csv` |
 | Supplementary predictor correlation matrix figure | `scripts/figures/generate_supplemental_correlation_figure.py` | `Output_AMF_Metadata/darkdivnet_amf_merged_metadata.csv` (selected predictor columns) | `figures_for_sharing/supplement/FigureS1_predictor_correlation_matrix_scatter_r2.png` |
 | Supplementary response correlation matrix figure | `scripts/figures/generate_supplemental_correlation_figure.py` | `Output_AMF_Metadata/darkdivnet_amf_merged_metadata.csv` + active response list | `figures_for_sharing/supplement/FigureS2_response_correlation_matrix_scatter_r2.png` |
-| Supplementary continent grouping and site distribution for leave-one-continent-out CV | `scripts/figures/generate_spatial_supplement_figures.py` | `Output_AMF_Metadata/darkdivnet_amf_merged_metadata.csv` | `figures_for_sharing/supplement/FigureS3_spatial_blocks_and_site_distribution.png` |
 | Supplementary residual spatial autocorrelation summary | `scripts/figures/generate_spatial_supplement_figures.py` | `Output_AMF_analysis_ML/Tables/spatial_residual_diagnostics.csv` | `figures_for_sharing/supplement/FigureS4_residual_spatial_autocorrelation.png` |
-| Supplementary leave-one-continent-out validation comparison | `scripts/figures/generate_spatial_supplement_figures.py` | `Output_AMF_analysis_ML/Tables/spatial_block_cv_summary.csv` | `figures_for_sharing/supplement/FigureS5_spatial_block_cv_comparison.png` |
 | Supplementary SHAP-by-response heatmap | `scripts/figures/generate_manuscript_figures.py` | `Output_AMF_analysis_ML/Tables/SHAP_OnDemand/shap_importance_<experiment_id>.csv` | `figures_for_sharing/supplement/FigureS6_shap_importance_by_response_r2_gt_0p1.png` |
 | Descriptive predictor-response correlation atlas | `scripts/figures/generate_supplemental_correlation_figure.py` | `Output_AMF_Metadata/darkdivnet_amf_merged_metadata.csv` | `figures_for_sharing/descriptive/correlations/predictor_response_correlation_atlas.png` |
 
@@ -37,7 +35,7 @@
 
 | Table name | Source script (if identifiable) | Input data | Output file path |
 |---|---|---|---|
-| Model comparison summary | `AMF_analysis_ML/scripts/aggregate_results.py` | per-experiment model outputs (`metrics_repeated_splits.json`, `cv_summary_groupkfold.json`) | `Output_AMF_analysis_ML/Tables/model_comparison_summary.csv` |
+| Model comparison summary | `AMF_analysis_ML/scripts/aggregate_results.py` | per-experiment model outputs (`metrics_repeated_splits.json`, `cv_summary.json`) | `Output_AMF_analysis_ML/Tables/model_comparison_summary.csv` |
 | Model comparison key metrics | `AMF_analysis_ML/scripts/aggregate_results.py` | `model_comparison_summary.csv` | `Output_AMF_analysis_ML/Tables/model_comparison_key_metrics.csv` |
 | Best models by response | `AMF_analysis_ML/scripts/aggregate_results.py` | `model_comparison_summary.csv` | `Output_AMF_analysis_ML/Tables/best_models_by_response.csv` |
 | Predictor columns by experiment | `AMF_analysis_ML/scripts/aggregate_results.py` | merged metadata + predictor-set resolver | `Output_AMF_analysis_ML/Tables/model_predictors_by_experiment.csv` |

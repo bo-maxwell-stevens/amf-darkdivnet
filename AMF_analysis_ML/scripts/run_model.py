@@ -26,6 +26,8 @@ LEGACY_ARTIFACTS = [
     "permutation_importance_cv.csv",
     "repeated_groupkfold_scores.csv",
     "test_predictions.csv",
+    "cv_scores_groupkfold.csv",
+    "cv_summary_groupkfold.json",
 ]
 
 
@@ -78,8 +80,8 @@ def main() -> None:
     logger.info("Predictors: %s", prepared.predictors)
     logger.info("Microbiome columns used: %s", prepared.selection.microbiome_cols)
     logger.info(
-        "Rows after target/group filter=%s | ITS missing values set to zero=%s | dropped for remaining missing predictors=%s | rows used=%s",
-        prepared.n_rows_after_target_group_filter,
+        "Rows after target filter=%s | ITS missing values set to zero=%s | dropped for remaining missing predictors=%s | rows used=%s",
+        prepared.n_rows_after_target_filter,
         prepared.its_missing_filled_to_zero_counts,
         prepared.n_rows_dropped_missing_predictors,
         prepared.n_rows_complete_cases,
