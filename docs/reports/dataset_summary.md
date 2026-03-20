@@ -8,8 +8,10 @@
 
 ## Core Counts
 - Number of samples (rows in merged metadata): **99**
-- Number of sites (`site.id` unique): **99**
+- Number of unique `site.id` values: **99**
 - Number of region codes (`region` unique): **99**
+
+`site.id` remains available in the merged metadata, but it is no longer a required grouping field in the current ML pipeline.
 
 Note on regions:
 - The `region` field contains site-like codes (e.g., `D009`, `D010`), and appears one-to-one with rows in this dataset snapshot.

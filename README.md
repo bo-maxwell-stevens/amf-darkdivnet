@@ -46,8 +46,11 @@ Detailed run instructions are in `docs/reproducibility.md`.
 3. Dry-run model design:
    - `conda run -n amf-darkdivnet python AMF_analysis_ML/scripts/dry_run_design.py`
 4. Submit HPC run (on cluster):
-   - `cd AMF_analysis_ML && PYTHON_BIN="conda run -n amf-darkdivnet python" bash scripts/submit_all.sh`
-   - If `conda run` fails on HPC login nodes: `cd AMF_analysis_ML && PYTHON_BIN="/gpfs/helios/home/stevens/.conda/envs/rf_env/bin/python" bash scripts/submit_all.sh`
+   - `module load miniconda3/22.11.1`
+   - `cd /gpfs/helios/home/stevens/darkdivnet/Code/AMF_analysis`
+   - `conda run -n amf-darkdivnet python scripts/check_env.py`
+   - Tested Rocket submission: `cd /gpfs/helios/home/stevens/darkdivnet/Code/AMF_analysis/AMF_analysis_ML && PYTHON_BIN="/gpfs/helios/home/stevens/.conda/envs/rf_env/bin/python" bash scripts/submit_all.sh`
+   - Optional alternative if `conda run` works: `cd /gpfs/helios/home/stevens/darkdivnet/Code/AMF_analysis/AMF_analysis_ML && PYTHON_BIN="conda run -n amf-darkdivnet python" bash scripts/submit_all.sh`
 5. Aggregate results:
    - `conda run -n amf-darkdivnet python AMF_analysis_ML/scripts/aggregate_results.py`
 

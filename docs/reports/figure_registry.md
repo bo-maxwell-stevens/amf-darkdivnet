@@ -4,13 +4,14 @@
 - `figures_for_sharing/main`
 - `figures_for_sharing/supplement`
 - `figures_for_sharing/interactions`
+- `figures_for_sharing/responses`
 - `figures_for_sharing/descriptive`
 - `Output_AMF_analysis_ML/Tables`
 
 ## Inventory Counts (current snapshot)
 - Shareable figures are now centralized under `figures_for_sharing/`.
-- Shareable figure files currently present: 34 (4 main + 4 supplement + 24 interactions + 2 descriptive).
-- Table/report files in `Output_AMF_analysis_ML/Tables`: 69 (68 CSV + 1 MD)
+- Shareable figure files currently present: 90 (4 main + 4 supplement + 24 interactions + 56 responses + 2 descriptive).
+- Table/report files in `Output_AMF_analysis_ML/Tables`: 89 (88 CSV + 1 MD).
 
 ## Figure Entries
 
@@ -29,6 +30,7 @@
 | Supplementary response correlation matrix figure | `scripts/figures/generate_supplemental_correlation_figure.py` | `Output_AMF_Metadata/darkdivnet_amf_merged_metadata.csv` + active response list | `figures_for_sharing/supplement/FigureS2_response_correlation_matrix_scatter_r2.png` |
 | Supplementary residual spatial autocorrelation summary | `scripts/figures/generate_spatial_supplement_figures.py` | `Output_AMF_analysis_ML/Tables/spatial_residual_diagnostics.csv` | `figures_for_sharing/supplement/FigureS4_residual_spatial_autocorrelation.png` |
 | Supplementary SHAP-by-response heatmap | `scripts/figures/generate_manuscript_figures.py` | `Output_AMF_analysis_ML/Tables/SHAP_OnDemand/shap_importance_<experiment_id>.csv` | `figures_for_sharing/supplement/FigureS6_shap_importance_by_response_r2_gt_0p1.png` |
+| Per-response top-10 permutation plots | `AMF_analysis_ML/scripts/run_model.py` | `Output_AMF_analysis_ML/Models/<experiment_id>/permutation_importance_repeated.csv` | `figures_for_sharing/responses/<response>/top10_features_repeated_<experiment_id>.png` |
 | Descriptive predictor-response correlation atlas | `scripts/figures/generate_supplemental_correlation_figure.py` | `Output_AMF_Metadata/darkdivnet_amf_merged_metadata.csv` | `figures_for_sharing/descriptive/correlations/predictor_response_correlation_atlas.png` |
 
 ## Table Entries

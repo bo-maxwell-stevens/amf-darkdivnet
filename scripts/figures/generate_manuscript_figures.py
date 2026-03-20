@@ -76,26 +76,6 @@ def _format_p_value(pval: float) -> str:
     return f"p={pval:.3f}"
 
 
-def _assign_continent(lat: float, lon: float) -> str:
-    if np.isnan(lat) or np.isnan(lon):
-        return "Unknown"
-    if -170 <= lon <= -30 and 5 <= lat <= 85:
-        return "North America"
-    if -95 <= lon <= -30 and -60 <= lat <= 15:
-        return "South America"
-    if -20 <= lon <= 55 and -35 <= lat <= 37:
-        return "Africa"
-    if -25 <= lon <= 45 and 35 <= lat <= 85:
-        return "Europe"
-    if 25 <= lon <= 180 and -10 <= lat <= 80:
-        return "Asia"
-    if 110 <= lon <= 180 and -50 <= lat <= 0:
-        return "Oceania"
-    if lat >= 66 and -25 <= lon <= 45:
-        return "Europe"
-    return "Unknown"
-
-
 def _read_shapefile_segments(shp_path: Path) -> list[np.ndarray]:
     segments: list[np.ndarray] = []
     with shp_path.open("rb") as fh:

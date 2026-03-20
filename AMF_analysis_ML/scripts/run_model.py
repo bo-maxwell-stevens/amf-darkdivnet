@@ -24,10 +24,7 @@ from src.utils import setup_logger
 LEGACY_ARTIFACTS = [
     "metrics.json",
     "permutation_importance_cv.csv",
-    "repeated_groupkfold_scores.csv",
     "test_predictions.csv",
-    "cv_scores_groupkfold.csv",
-    "cv_summary_groupkfold.json",
 ]
 
 

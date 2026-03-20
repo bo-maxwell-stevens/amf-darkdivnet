@@ -947,37 +947,6 @@ def main() -> None:
         ),
     )
 
-    # 9) Optional diagnostics (lightweight summaries)
-    response_cols = [
-        "amf_ruderality_logratio_abund",
-        "amf_nlfa_plfa_logratio",
-        "amf_prop_rhizophilic_abund",
-    ]
-    dist_lines: list[str] = []
-    for col in response_cols:
-        if col in df_merged.columns:
-            vals = pd.to_numeric(df_merged[col], errors="coerce")
-            dist_lines.append(
-                f"{col}: min={vals.min(skipna=True):.6g}, median={vals.median(skipna=True):.6g}, max={vals.max(skipna=True):.6g}"
-            )
-
-    top_rud = df_merged[["canonical", "amf_ruderality_logratio_abund"]].copy()
-    top_rud["abs_rud"] = top_rud["amf_ruderality_logratio_abund"].abs()
-    top_rud = top_rud.sort_values("abs_rud", ascending=False).head(10)
-
-    top_lipid = df_merged[["canonical", "amf_nlfa_plfa_logratio"]].copy()
-    top_lipid["abs_lipid"] = top_lipid["amf_nlfa_plfa_logratio"].abs()
-    top_lipid = top_lipid.sort_values("abs_lipid", ascending=False).head(10)
-
-    add_check(
-        summary_rows,
-        "9",
-        "Optional diagnostics summaries",
-        "PASS",
-        0,
-        "Computed distribution stats and top-10 extremes for key response variables",
-    )
-
     # Write outputs
     summary_path = validation_dir / "validation_summary.csv"
     pd.DataFrame(summary_rows).to_csv(summary_path, index=False)
@@ -1036,21 +1005,8 @@ def main() -> None:
             f"- Lipid present & OTU missing: {n_lipid_yes_otu_no}",
             f"- Both present: {n_both_yes}",
             f"- Both missing: {n_both_no}",
-            "",
-            "## Lightweight Diagnostics",
         ]
     )
-    report_lines.extend([f"- {line}" for line in dist_lines])
-
-    report_lines.append("- Top 10 by |amf_ruderality_logratio_abund|:")
-    for _, row in top_rud.iterrows():
-        report_lines.append(
-            f"  - {row['canonical']}: {row['amf_ruderality_logratio_abund']}"
-        )
-
-    report_lines.append("- Top 10 by |amf_nlfa_plfa_logratio|:")
-    for _, row in top_lipid.iterrows():
-        report_lines.append(f"  - {row['canonical']}: {row['amf_nlfa_plfa_logratio']}")
 
     if unexpected_guild_strings:
         report_lines.extend(
