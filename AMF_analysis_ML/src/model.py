@@ -163,16 +163,6 @@ def _tune_model(
     return search
 
 
-def _select_features(perm_agg: pd.DataFrame, n_available: int) -> list[str]:
-    if n_available <= config.MIN_SELECTED_FEATURES:
-        n_selected = n_available
-    else:
-        n_positive = int((perm_agg["perm_importance_mean"] > 0).sum())
-        n_selected = max(config.MIN_SELECTED_FEATURES, n_positive)
-        n_selected = min(config.MAX_SELECTED_FEATURES, n_selected, n_available)
-    return perm_agg.head(n_selected)["feature"].tolist()
-
-
 def _evaluate_kfold(
     x_full: pd.DataFrame,
     y_full: pd.Series,
@@ -288,24 +278,7 @@ def run_model_pipeline(
         )
         perm_frames.append(perm_df)
 
-        selected_features = _select_features(
-            perm_agg=perm_df.sort_values("perm_importance_mean", ascending=False).reset_index(drop=True),
-            n_available=x_train.shape[1],
-        )
-
-        x_train_sel = x_train[selected_features].copy()
-        x_test_sel = x_test[selected_features].copy()
-        repeat_model = Pipeline(
-            [
-                ("preprocess", build_preprocessor(x_train_sel)),
-                ("regressor", build_rf(random_state=seed, n_jobs=n_jobs)),
-            ]
-        )
-        repeat_model.set_params(**search.best_params_)
-        with loky_backend(n_jobs=n_jobs):
-            repeat_model.fit(x_train_sel, y_train)
-
-        y_pred = repeat_model.predict(x_test_sel)
+        y_pred = search.best_estimator_.predict(x_test)
         metrics = _base_metrics(y_test, y_pred)
         split_rows.append(
             {
@@ -316,7 +289,6 @@ def run_model_pipeline(
                 "n_features_raw": int(x_train_raw.shape[1]),
                 "n_corr_dropped": int(len(corr_dropped)),
                 "n_features_post_corr": int(x_train.shape[1]),
-                "n_features_selected": int(len(selected_features)),
                 "best_cv_r2": float(search.best_score_),
                 "test_r2": metrics["test_r2"],
                 "test_rmse": metrics["test_rmse"],
@@ -361,8 +333,6 @@ def run_model_pipeline(
         perm_agg["perm_importance_q75"] - perm_agg["perm_importance_q25"]
     )
 
-    selected_features_final = _select_features(perm_agg=perm_agg, n_available=x_all.shape[1])
-
     x_full_corr, _, corr_dropped_full = correlation_prune_train_only(
         x_train=x_all,
         x_test=x_all,
@@ -370,14 +340,11 @@ def run_model_pipeline(
     )
     micro_after_corr_full = [col for col in micro_cols if col in x_full_corr.columns]
     x_full = apply_clr(x_full_corr, micro_after_corr_full, config.CLR_PSEUDOCOUNT)
-    selected_features_final = [col for col in selected_features_final if col in x_full.columns]
-    if not selected_features_final:
-        selected_features_final = x_full.columns.tolist()[: min(config.MIN_SELECTED_FEATURES, x_full.shape[1])]
-    x_full_sel = x_full[selected_features_final].copy()
+    modeled_features = x_full.columns.tolist()
 
     final_seed = _stable_repeat_seed(experiment_id=experiment_id, repeat_idx=100000)
     search_full = _tune_model(
-        x_train=x_full_sel,
+        x_train=x_full,
         y_train=y,
         n_jobs=n_jobs,
         options=options,
@@ -387,16 +354,16 @@ def run_model_pipeline(
 
     final_model = Pipeline(
         [
-            ("preprocess", build_preprocessor(x_full_sel)),
+            ("preprocess", build_preprocessor(x_full)),
             ("regressor", build_rf(random_state=final_seed, n_jobs=n_jobs)),
         ]
     )
     final_model.set_params(**search_full.best_params_)
     with loky_backend(n_jobs=n_jobs):
-        final_model.fit(x_full_sel, y)
+        final_model.fit(x_full, y)
 
     cv_df = _evaluate_kfold(
-        x_full=x_full_sel,
+        x_full=x_full,
         y_full=y,
         best_params=search_full.best_params_,
         n_jobs=n_jobs,
@@ -430,7 +397,7 @@ def run_model_pipeline(
         "n_features_raw": int(x_all.shape[1]),
         "n_corr_dropped_full": int(len(corr_dropped_full)),
         "n_features_post_corr_full": int(x_full.shape[1]),
-        "n_features_selected_final": int(len(selected_features_final)),
+        "n_features_modeled_final": int(len(modeled_features)),
         **_summarize(split_df["test_r2"], "test_r2"),
         **_summarize(split_df["test_rmse"], "test_rmse"),
         **_summarize(split_df["test_mae"], "test_mae"),
@@ -455,14 +422,15 @@ def run_model_pipeline(
         "permutation_importance_repeated_long": perm_all_df,
         "cv_scores": cv_df,
         "cv_summary": cv_summary,
-        "selected_features": selected_features_final,
+        "modeled_features": modeled_features,
         "model_bundle": {
             "model": final_model,
             "experiment_id": experiment_id,
             "target_col": target_col,
             "predictor_set": predictor_set,
             "predictors": predictors,
-            "selected_features": selected_features_final,
+            "modeled_features": modeled_features,
+            "selected_features": modeled_features,
             "corr_dropped": corr_dropped_full,
             "micro_cols_after_corr": micro_after_corr_full,
             "best_params": search_full.best_params_,

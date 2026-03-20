@@ -21,8 +21,6 @@ From `AMF_analysis_ML/configs/config.json` and `AMF_analysis_ML/src/model.py`:
 - `n_folds` (KFold): 5
 - `correlation_prune_threshold`: 0.8
 - `clr_pseudocount`: 1e-6
-- `min_selected_features`: 10
-- `max_selected_features`: 30
 - `random_seed`: 42 (`random_seed_base`: 42)
 
 Random forest parameter distributions passed to `RandomizedSearchCV`:
@@ -87,15 +85,11 @@ For the current manuscript figure set, `amf_prop_reads_cultured` remains part of
 - Modeling preprocessor:
   - numeric: passthrough,
   - categorical (if present): one-hot encoding (`handle_unknown='ignore'`) after any remaining missing-predictor filtering.
-- Feature selection within each repeat:
-  - rank by test-set permutation importance,
-  - select max of positive-importance count and 10 features,
-  - cap at 30 features.
+- No feature-selection step is applied after preprocessing; models use all predictors remaining after correlation pruning and CLR preprocessing.
 
 ## 7) Data Filtering Rules
-- Mandatory columns checked at preflight: group column, all target columns, predictor-set resolvability.
+- Mandatory columns checked at preflight: all target columns, predictor-set resolvability.
 - Experiments can have different effective sample sizes because target-specific missing values are dropped first, then `ITS_*` predictors are zero-filled, and only rows with remaining non-ITS missing predictors are removed.
-- `excluded_predictor_patterns` exists in config (`^PC[1-4]$`, `beta`) but no active code path applies these patterns in current `src` modules.
 
 ## 8) Performance Metrics and Outputs
 - Split-level metrics: `test_r2`, `test_rmse`, `test_mae`, `test_spearman`.

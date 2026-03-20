@@ -20,8 +20,6 @@ DIVERSITY_FEATURE_SETS = {
     for key, values in _CFG["diversity_feature_sets"].items()
 }
 
-EXCLUDED_PREDICTOR_PATTERNS = tuple(_CFG["excluded_predictor_patterns"])
-
 CORR_THRESHOLD = float(_CFG["correlation_prune_threshold"])
 CLR_PSEUDOCOUNT = float(_CFG["clr_pseudocount"])
 
@@ -37,8 +35,6 @@ SMOKE_N_ITER = int(_CFG["smoke_n_iter"])
 SMOKE_N_PERM_REPEATS = int(_CFG["smoke_n_perm_repeats"])
 SMOKE_N_REPEATS = int(_CFG.get("smoke_n_repeats", _CFG.get("smoke_n_repeats_eval", 2)))
 
-MIN_SELECTED_FEATURES = int(_CFG["min_selected_features"])
-MAX_SELECTED_FEATURES = int(_CFG["max_selected_features"])
 BEST_MODEL_METRIC = str(_CFG["best_model_metric"])
 
 RF_PARAM_DISTRIBUTIONS = dict(_CFG["rf_param_distributions"])

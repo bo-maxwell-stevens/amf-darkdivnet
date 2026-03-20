@@ -42,10 +42,6 @@
       "compl"
     ]
   },
-  "excluded_predictor_patterns": [
-    "^PC[1-4]$",
-    "beta"
-  ],
   "correlation_prune_threshold": 0.8,
   "clr_pseudocount": 1e-06,
   "random_seed": 42,
@@ -60,8 +56,6 @@
   "smoke_n_perm_repeats": 5,
   "smoke_n_repeats": 2,
   "smoke_n_repeats_eval": 2,
-  "min_selected_features": 10,
-  "max_selected_features": 30,
   "best_model_metric": "test_r2_mean",
   "rf_param_distributions": {
     "n_estimators": [
