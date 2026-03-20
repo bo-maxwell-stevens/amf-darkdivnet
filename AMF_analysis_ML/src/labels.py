@@ -4,10 +4,10 @@ from __future__ import annotations
 RESPONSE_LABELS = {
     "AMF_AMF": "AMF diversity",
     "amf_cwm_bai_log_reads": "BAI trait metric",
-    "amf_log_prop_cultured": "Log cultured AMF read proportion",
+    "amf_log_prop_cultured": "Cultured",
     "amf_prop_reads_cultured": "Culturable AMF read proportion",
-    "amf_prop_reads_strong_edaphophilic": "Strongly edaphophilic AMF read proportion",
-    "amf_prop_reads_strong_rhizophilic": "Strongly rhizophilic AMF read proportion",
+    "amf_prop_reads_strong_edaphophilic": "Edaphophilic",
+    "amf_prop_reads_strong_rhizophilic": "Rhizophilic",
     "nlfa_16_1w5": "NLFA 16:1w5",
     "plfa_s16_1w5": "PLFA 16:1w5",
 }
