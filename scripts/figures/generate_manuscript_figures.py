@@ -34,7 +34,7 @@ DESCRIPTIVE_MAPS_DIR = config.SHAREABLE_DESCRIPTIVE_DIR / "maps"
 FIGURE_RESPONSES = ["AMF_AMF", "plfa_s16_1w5", "nlfa_16_1w5"]
 TOP_DIVERSITY_FEATURES = ["alpha", "dark", "pool", "compl"]
 TOP_PREDICTOR_EXCLUSIONS = {"pool", "compl"}
-FIGURE4_MAX_NON_DIVERSITY_PREDICTORS = 2
+FIGURE4_TOTAL_COLUMNS = 4
 FIGURE2_PANELS = [
     {"response": "AMF_AMF", "predictor": "pool"},
     {"response": "AMF_AMF", "predictor": "pH_KCl"},
@@ -266,10 +266,11 @@ def _top_model_feature_panels(meta: pd.DataFrame, summary: pd.DataFrame, n_model
             for feature in config.DIVERSITY_FEATURE_SETS[str(item["predictor_set"])]
             if feature in x_df.columns and feature in shap_df.columns
         ]
+        n_non_diversity_features = max(0, FIGURE4_TOTAL_COLUMNS - len(diversity_features))
         top_non_diversity_features = [feature for feature in mean_abs.index if feature not in TOP_DIVERSITY_FEATURES]
-        top_non_diversity_features = top_non_diversity_features[:FIGURE4_MAX_NON_DIVERSITY_PREDICTORS]
+        top_non_diversity_features = top_non_diversity_features[:n_non_diversity_features]
         features = diversity_features + top_non_diversity_features
-        while len(features) < 2 + FIGURE4_MAX_NON_DIVERSITY_PREDICTORS:
+        while len(features) < FIGURE4_TOTAL_COLUMNS:
             features.append(f"placeholder_{len(features) + 1}")
         feature_meta = []
         for feature in features:
