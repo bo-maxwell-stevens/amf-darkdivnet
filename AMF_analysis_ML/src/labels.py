@@ -2,7 +2,7 @@ from __future__ import annotations
 
 
 RESPONSE_LABELS = {
-    "AMF_AMF": "AMF diversity",
+    "AMF_AMF": "AMF Hill-q1 diversity",
     "amf_cwm_bai_log_reads": "BAI trait metric",
     "amf_log_prop_cultured": "Cultured",
     "amf_prop_reads_cultured": "Culturable AMF read proportion",

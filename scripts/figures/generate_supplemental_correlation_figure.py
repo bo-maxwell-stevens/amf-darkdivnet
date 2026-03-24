@@ -21,6 +21,7 @@ from src.labels import display_response  # noqa: E402
 SUPP_DIR = config.SHAREABLE_SUPPLEMENT_DIR
 DESC_CORR_DIR = config.SHAREABLE_DESCRIPTIVE_DIR / "correlations"
 TABLES_DIR = config.TABLES_DIR
+FIGURE_RESPONSES = ["AMF_AMF", "plfa_s16_1w5", "nlfa_16_1w5"]
 
 PREDICTOR_COLUMNS = [
     "N_pct",
@@ -147,7 +148,9 @@ def main() -> None:
 
     df = pd.read_csv(data_path)
     best_models = pd.read_csv(summary_path)
-    response_cols = best_models["target_col"].drop_duplicates().tolist()
+    response_cols = [
+        response for response in best_models["target_col"].drop_duplicates().tolist() if response in FIGURE_RESPONSES
+    ]
 
     _corrgram(
         df=df,
@@ -164,7 +167,7 @@ def main() -> None:
     _predictor_response_heatmap(
         df=df,
         predictors=[col for col in PREDICTOR_COLUMNS if col in df.columns],
-        responses=[col for col in response_cols if col in df.columns and col not in {"amf_prop_reads_cultured"}],
+        responses=[col for col in response_cols if col in df.columns],
         out_path=DESC_CORR_DIR / "predictor_response_correlations.png",
     )
 

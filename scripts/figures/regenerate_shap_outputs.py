@@ -24,7 +24,7 @@ from src.labels import display_model_label  # noqa: E402
 from src.shap_utils import generate_spatial_decomposition  # noqa: E402
 
 
-FIGURE_EXCLUDED_RESPONSES = {"amf_prop_reads_cultured"}
+FIGURE_RESPONSES = {"AMF_AMF", "plfa_s16_1w5", "nlfa_16_1w5"}
 
 
 def _heatmap_from_shap(summary_df: pd.DataFrame, shap_data_dir: Path, out_path: Path) -> None:
@@ -80,7 +80,7 @@ def _heatmap_from_shap(summary_df: pd.DataFrame, shap_data_dir: Path, out_path: 
 def main() -> None:
     summary_path = config.TABLES_DIR / "model_comparison_summary.csv"
     summary = pd.read_csv(summary_path)
-    summary = summary[~summary["target_col"].isin(FIGURE_EXCLUDED_RESPONSES)].copy()
+    summary = summary[summary["target_col"].isin(FIGURE_RESPONSES)].copy()
 
     best_idx = summary.groupby("target_col")["test_r2_mean"].idxmax()
     best_by_target = summary.loc[best_idx].copy()
@@ -95,11 +95,11 @@ def main() -> None:
         shutil.rmtree(shap_data_dir)
     shap_data_dir.mkdir(parents=True, exist_ok=True)
 
-    for response in config.TARGET_COLUMNS:
-        interaction_dir = config.get_shareable_interaction_dir(response)
-        if interaction_dir.exists():
-            for path in interaction_dir.glob("shap_spatial_decomposition_*.png"):
-                path.unlink()
+    for interaction_dir in config.SHAREABLE_INTERACTIONS_DIR.iterdir():
+        if not interaction_dir.is_dir():
+            continue
+        for path in interaction_dir.glob("shap_spatial_decomposition_*.png"):
+            path.unlink()
 
     raw = load_dataset()
     for exp_id in r2_ids:

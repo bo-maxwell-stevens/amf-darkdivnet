@@ -24,15 +24,7 @@ MODELS_DIR = config.MODELS_ROOT
 BEST_MODELS_PATH = TABLES_DIR / "best_models_by_response.csv"
 METADATA_PATH = ROOT / "Output_AMF_Metadata" / "darkdivnet_amf_merged_metadata.csv"
 
-FIGURE_RESPONSES = [
-    "AMF_AMF",
-    "amf_cwm_bai_log_reads",
-    "amf_log_prop_cultured",
-    "amf_prop_reads_strong_edaphophilic",
-    "amf_prop_reads_strong_rhizophilic",
-    "nlfa_16_1w5",
-    "plfa_s16_1w5",
-]
+FIGURE_RESPONSES = ["AMF_AMF", "plfa_s16_1w5", "nlfa_16_1w5"]
 K_NEIGHBORS = 8
 N_MORAN_PERMUTATIONS = 499
 

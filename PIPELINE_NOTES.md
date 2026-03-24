@@ -164,10 +164,6 @@ Latest selected-response heatmap file:
 Selected responses used in that curated figure:
 
 - `AMF_AMF`
-- `amf_cwm_bai_log_reads`
-- `amf_log_prop_cultured`
-- `amf_prop_reads_strong_rhizophilic`
-- `amf_prop_reads_strong_edaphophilic`
 - `nlfa_16_1w5`
 - `plfa_s16_1w5`
 

@@ -17,19 +17,21 @@ from src.labels import display_model_label  # noqa: E402
 from src.plotting import plot_top10_permutation  # noqa: E402
 
 
+FIGURE_RESPONSES = {"AMF_AMF", "plfa_s16_1w5", "nlfa_16_1w5"}
+
+
 def main() -> None:
-    valid_ids = set(config.EXPERIMENT_IDS)
+    valid_ids = {
+        exp_id
+        for exp_id in config.EXPERIMENT_IDS
+        if config.get_experiment_by_id(exp_id)["response"] in FIGURE_RESPONSES
+    }
 
     models_root = config.MODELS_ROOT
-    for model_dir in models_root.iterdir():
-        if model_dir.is_dir() and model_dir.name not in valid_ids:
-            shutil.rmtree(model_dir)
-
     for p in config.TABLES_DIR.glob("top_features_repeated_*.csv"):
         p.unlink()
-    for response in config.TARGET_COLUMNS:
-        response_dir = config.get_shareable_response_dir(response)
-        if not response_dir.exists():
+    for response_dir in config.SHAREABLE_RESPONSES_DIR.iterdir():
+        if not response_dir.is_dir():
             continue
         for p in response_dir.glob("top10_features_repeated_*.png"):
             p.unlink()

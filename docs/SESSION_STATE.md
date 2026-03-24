@@ -35,6 +35,7 @@ Last updated: 2026-03-18
 - Updated Figure 3 to use a grey-for-negative and white-to-light-sage positive ramp with a fixed `0.00-0.50` colorbar.
 - Renumbered the SHAP dependence grid as `Figure 4`.
 - Excluded `amf_prop_reads_cultured` from the current manuscript figure set while keeping it in the modeled response set.
+- Narrowed the tracked figure outputs to `AMF_AMF` (AMF Hill-q1 diversity), `plfa_s16_1w5`, and `nlfa_16_1w5`, removing culturability and AM functional-trait response figures from the shareable figure tree.
 
 ## Pending
 

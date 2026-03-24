@@ -23,6 +23,7 @@ from src.data import load_dataset  # noqa: E402
 from src.labels import display_feature  # noqa: E402
 from src.labels import display_predictor_set  # noqa: E402
 from src.labels import display_response  # noqa: E402
+from src.plotting import plot_r2_heatmap  # noqa: E402
 from src.data import prepare_experiment_data  # noqa: E402
 
 
@@ -30,7 +31,7 @@ MAIN_DIR = config.SHAREABLE_MAIN_DIR
 SUPP_DIR = config.SHAREABLE_SUPPLEMENT_DIR
 DESCRIPTIVE_CORR_DIR = config.SHAREABLE_DESCRIPTIVE_DIR / "correlations"
 DESCRIPTIVE_MAPS_DIR = config.SHAREABLE_DESCRIPTIVE_DIR / "maps"
-FIGURE_EXCLUDED_RESPONSES = {"amf_prop_reads_cultured"}
+FIGURE_RESPONSES = ["AMF_AMF", "plfa_s16_1w5", "nlfa_16_1w5"]
 TOP_DIVERSITY_FEATURES = ["alpha", "dark", "pool", "compl"]
 TOP_PREDICTOR_EXCLUSIONS = {"pool", "compl"}
 FIGURE2_PANELS = [
@@ -52,6 +53,10 @@ def _clean_ids(series: pd.Series) -> pd.Series:
 
 def _display_label(name: str) -> str:
     return display_feature(name)
+
+
+def _filter_summary_to_publication_scope(summary: pd.DataFrame) -> pd.DataFrame:
+    return summary[summary["target_col"].isin(FIGURE_RESPONSES)].copy()
 
 
 def _format_p_value(pval: float) -> str:
@@ -346,6 +351,7 @@ def _plot_dependence(ax: plt.Axes, x_df: pd.DataFrame, shap_df: pd.DataFrame, fe
 def generate_figure1_map_atlas(meta: pd.DataFrame) -> Path:
     boundary_segments = _get_country_boundary_segments()
     summary = pd.read_csv(config.TABLES_DIR / "model_comparison_summary.csv")
+    summary = _filter_summary_to_publication_scope(summary)
     bottom_features = _best_non_diversity_predictors(summary=summary, n_features=4)
     features = TOP_DIVERSITY_FEATURES + bottom_features
     titles = [
@@ -417,18 +423,25 @@ def generate_figure2_correlation_panels(meta: pd.DataFrame) -> Path:
 
 def generate_figure3_shap_heatmap() -> Path:
     out = MAIN_DIR / "Figure3_model_heatmap.png"
-    if not out.exists():
-        raise FileNotFoundError(
-            f"Missing Figure 3 heatmap: {out}. Run AMF_analysis_ML/scripts/aggregate_results.py first."
-        )
+    summary = pd.read_csv(config.TABLES_DIR / "model_comparison_summary.csv")
+    summary = _filter_summary_to_publication_scope(summary)
+    if summary.empty:
+        raise RuntimeError("No model comparison rows available for the AMF diversity + lipid figure scope")
+    plot_r2_heatmap(
+        summary_df=summary,
+        out_path=out,
+        responses=FIGURE_RESPONSES,
+        predictor_sets=list(config.DIVERSITY_FEATURE_SETS.keys()),
+        value_col="test_r2_mean",
+    )
     return out
 
 
 def generate_supplementary_shap_by_response() -> Path:
     shap_dir = config.SHAP_DATA_DIR
     summary = pd.read_csv(config.TABLES_DIR / "model_comparison_summary.csv")
+    summary = _filter_summary_to_publication_scope(summary)
     summary = summary[summary["test_r2_mean"] > 0.1].copy()
-    summary = summary[~summary["target_col"].isin(FIGURE_EXCLUDED_RESPONSES)].copy()
 
     records: list[pd.DataFrame] = []
     for row in summary.itertuples(index=False):
@@ -482,6 +495,7 @@ def generate_supplementary_shap_by_response() -> Path:
 
 def generate_figure4_dependence_panels(meta: pd.DataFrame) -> Path:
     summary = pd.read_csv(config.TABLES_DIR / "model_comparison_summary.csv")
+    summary = _filter_summary_to_publication_scope(summary)
     panels = _top_model_feature_panels(meta=meta, summary=summary, n_models=3)
     fig, axes = plt.subplots(len(panels), 4, figsize=(16.5, 13.0), dpi=220)
 
