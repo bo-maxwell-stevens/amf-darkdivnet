@@ -34,6 +34,7 @@ DESCRIPTIVE_MAPS_DIR = config.SHAREABLE_DESCRIPTIVE_DIR / "maps"
 FIGURE_RESPONSES = ["AMF_AMF", "plfa_s16_1w5", "nlfa_16_1w5"]
 TOP_DIVERSITY_FEATURES = ["alpha", "dark", "pool", "compl"]
 TOP_PREDICTOR_EXCLUSIONS = {"pool", "compl"}
+FIGURE4_MAX_NON_DIVERSITY_PREDICTORS = 3
 FIGURE2_PANELS = [
     {"response": "AMF_AMF", "predictor": "pool"},
     {"response": "AMF_AMF", "predictor": "pH_KCl"},
@@ -205,27 +206,28 @@ def _best_models_overall(summary: pd.DataFrame, n_models: int = 4) -> pd.DataFra
     return summary.sort_values("test_r2_mean", ascending=False).head(n_models).copy().reset_index(drop=True)
 
 
-def _best_models_with_pool_compl(meta: pd.DataFrame, summary: pd.DataFrame, n_models: int = 4) -> list[dict[str, object]]:
+def _best_models_by_response(meta: pd.DataFrame, summary: pd.DataFrame) -> list[dict[str, object]]:
     selected: list[dict[str, object]] = []
-    ranked = summary.sort_values("test_r2_mean", ascending=False).copy()
-    for row in ranked.itertuples(index=False):
-        x_df, shap_df = _compute_shap_for_experiment(meta, str(row.experiment_id))
-        if not ({"pool", "compl"} <= set(x_df.columns) and {"pool", "compl"} <= set(shap_df.columns)):
+    for response in FIGURE_RESPONSES:
+        response_summary = summary[summary["target_col"] == response].copy()
+        if response_summary.empty:
             continue
+        best_row = response_summary.sort_values("test_r2_mean", ascending=False).iloc[0]
+        x_df, shap_df = _compute_shap_for_experiment(meta, str(best_row["experiment_id"]))
         selected.append(
             {
-                "experiment_id": str(row.experiment_id),
-                "target_col": str(row.target_col),
-                "predictor_set": str(row.predictor_set),
-                "test_r2_mean": float(row.test_r2_mean),
+                "experiment_id": str(best_row["experiment_id"]),
+                "target_col": str(best_row["target_col"]),
+                "predictor_set": str(best_row["predictor_set"]),
+                "test_r2_mean": float(best_row["test_r2_mean"]),
                 "x_df": x_df,
                 "shap_df": shap_df,
             }
         )
-        if len(selected) >= n_models:
-            break
-    if len(selected) < n_models:
-        raise RuntimeError(f"Found only {len(selected)} models with both pool and compl available")
+    if len(selected) != len(FIGURE_RESPONSES):
+        raise RuntimeError(
+            f"Found only {len(selected)} best-by-response models for Figure 4; expected {len(FIGURE_RESPONSES)}"
+        )
     return selected
 
 
@@ -252,15 +254,23 @@ def _best_non_diversity_predictors(summary: pd.DataFrame, n_features: int = 4) -
 
 def _top_model_feature_panels(meta: pd.DataFrame, summary: pd.DataFrame, n_models: int = 4) -> list[dict[str, object]]:
     panels: list[dict[str, object]] = []
-    for item in _best_models_with_pool_compl(meta=meta, summary=summary, n_models=n_models):
+    selected_models = _best_models_by_response(meta=meta, summary=summary)
+    if n_models < len(selected_models):
+        selected_models = selected_models[:n_models]
+    for item in selected_models:
         x_df = item["x_df"]
         shap_df = item["shap_df"]
         mean_abs = shap_df.abs().mean(axis=0).sort_values(ascending=False)
-        top_features = [feature for feature in mean_abs.index if feature not in TOP_PREDICTOR_EXCLUSIONS]
-        top_features = top_features[:2]
-        while len(top_features) < 2:
-            top_features.append(f"placeholder_{len(top_features) + 1}")
-        features = ["pool", "compl"] + top_features
+        diversity_features = [
+            feature
+            for feature in config.DIVERSITY_FEATURE_SETS[str(item["predictor_set"])]
+            if feature in x_df.columns and feature in shap_df.columns
+        ]
+        top_non_diversity_features = [feature for feature in mean_abs.index if feature not in TOP_DIVERSITY_FEATURES]
+        top_non_diversity_features = top_non_diversity_features[:FIGURE4_MAX_NON_DIVERSITY_PREDICTORS]
+        features = diversity_features + top_non_diversity_features
+        while len(features) < 2 + FIGURE4_MAX_NON_DIVERSITY_PREDICTORS:
+            features.append(f"placeholder_{len(features) + 1}")
         feature_meta = []
         for feature in features:
             in_model = feature in x_df.columns and feature in shap_df.columns
@@ -497,7 +507,9 @@ def generate_figure4_dependence_panels(meta: pd.DataFrame) -> Path:
     summary = pd.read_csv(config.TABLES_DIR / "model_comparison_summary.csv")
     summary = _filter_summary_to_publication_scope(summary)
     panels = _top_model_feature_panels(meta=meta, summary=summary, n_models=3)
-    fig, axes = plt.subplots(len(panels), 4, figsize=(16.5, 13.0), dpi=220)
+    n_cols = len(panels[0]["features"])
+    fig, axes = plt.subplots(len(panels), n_cols, figsize=(4.1 * n_cols, 13.0), dpi=220)
+    axes = np.atleast_2d(axes)
 
     for row_idx, panel in enumerate(panels):
         row_label = display_response(str(panel["target_col"]))
@@ -521,7 +533,7 @@ def generate_figure4_dependence_panels(meta: pd.DataFrame) -> Path:
         )
 
     fig.suptitle(
-        "Figure 4. SHAP dependence panels for the top three models",
+        "Figure 4. SHAP dependence panels for the best model of each response",
         y=0.995,
     )
     fig.tight_layout()
