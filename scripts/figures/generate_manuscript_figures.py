@@ -34,7 +34,7 @@ DESCRIPTIVE_MAPS_DIR = config.SHAREABLE_DESCRIPTIVE_DIR / "maps"
 FIGURE_RESPONSES = ["AMF_AMF", "plfa_s16_1w5", "nlfa_16_1w5"]
 TOP_DIVERSITY_FEATURES = ["alpha", "dark", "pool", "compl"]
 TOP_PREDICTOR_EXCLUSIONS = {"pool", "compl"}
-FIGURE4_MAX_NON_DIVERSITY_PREDICTORS = 3
+FIGURE4_MAX_NON_DIVERSITY_PREDICTORS = 2
 FIGURE2_PANELS = [
     {"response": "AMF_AMF", "predictor": "pool"},
     {"response": "AMF_AMF", "predictor": "pH_KCl"},
