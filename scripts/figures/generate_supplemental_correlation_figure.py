@@ -25,6 +25,7 @@ FIGURE_RESPONSES = ["AMF_AMF", "plfa_s16_1w5", "nlfa_16_1w5"]
 
 PREDICTOR_COLUMNS = [
     "N_pct",
+    "C_pct",
     "pH_KCl",
     "P_Mehlich3_mg_100g",
     "K_Mehlich3_mg_100g",

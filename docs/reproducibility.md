@@ -108,6 +108,8 @@ PYTHON_BIN="conda run -n amf-darkdivnet python" bash scripts/submit_all.sh
 
 `submit_all.sh` now runs `scripts/preflight_check.py` before cleaning outputs/submitting jobs, so missing target columns are caught early.
 
+Current HPC model scope is limited to `AMF_AMF`, `plfa_s16_1w5`, and `nlfa_16_1w5`, with `C_pct` added to the baseline soil/environment predictors.
+
 For HPC-only model runs, local reproducible prep should be run first, and the refreshed metadata should then be synced to HPC. Ensure this file exists on HPC before submission:
 
 - `Output_AMF_Metadata/darkdivnet_amf_merged_metadata.csv`

@@ -1,17 +1,13 @@
 {
   "input_csv": "../Output_AMF_Metadata/darkdivnet_amf_merged_metadata.csv",
   "target_columns": [
-    "amf_prop_reads_strong_rhizophilic",
-    "amf_prop_reads_strong_edaphophilic",
     "plfa_s16_1w5",
     "nlfa_16_1w5",
-    "AMF_AMF",
-    "amf_cwm_bai_log_reads",
-    "amf_prop_reads_cultured",
-    "amf_log_prop_cultured"
+    "AMF_AMF"
   ],
   "soil_features": [
     "N_pct",
+    "C_pct",
     "pH_KCl",
     "P_Mehlich3_mg_100g",
     "K_Mehlich3_mg_100g",

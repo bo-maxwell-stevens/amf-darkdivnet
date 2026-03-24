@@ -41,8 +41,8 @@ Random forest parameter distributions passed to `RandomizedSearchCV`:
   - `KFold` summary written as `cv_scores.csv` and `cv_summary.json`.
 
 ## 4) Predictor Variables
-### Baseline predictors (10)
-- Soil/climate: `N_pct`, `pH_KCl`, `P_Mehlich3_mg_100g`, `K_Mehlich3_mg_100g`, `hfp.300`, `bio1now.100`, `bio12now.100`
+### Baseline predictors (11)
+- Soil/climate: `N_pct`, `C_pct`, `pH_KCl`, `P_Mehlich3_mg_100g`, `K_Mehlich3_mg_100g`, `hfp.300`, `bio1now.100`, `bio12now.100`
 - Microbiome functional groups: `ITS_soil_saprotroph`, `ITS_plant_pathogen`, `ITS_ectomycorrhizal`
 
 ### Diversity predictor-set additions
@@ -56,18 +56,13 @@ Random forest parameter distributions passed to `RandomizedSearchCV`:
 
 ## 5) Response Variables
 Configured targets (`target_columns`):
-- `amf_prop_reads_strong_rhizophilic`
-- `amf_prop_reads_strong_edaphophilic`
 - `plfa_s16_1w5`
 - `nlfa_16_1w5`
 - `AMF_AMF`
-- `amf_cwm_bai_log_reads`
-- `amf_prop_reads_cultured`
-- `amf_log_prop_cultured`
 
-Total experiments: 8 responses x 7 predictor sets = 56.
+Total experiments: 3 responses x 7 predictor sets = 21.
 
-For the current manuscript figure set, the shareable figure outputs are restricted to `AMF_AMF`, `plfa_s16_1w5`, and `nlfa_16_1w5`, even though the full modeled target grid still contains additional AMF trait and culturability responses.
+The modeled target grid now matches the current manuscript figure scope: `AMF_AMF`, `plfa_s16_1w5`, and `nlfa_16_1w5`.
 
 ## 6) Preprocessing and Feature Engineering
 - Rows retained per experiment require:

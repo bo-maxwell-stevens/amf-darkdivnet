@@ -18,6 +18,7 @@ FEATURE_LABELS = {
     "pool": "Species pool",
     "compl": "Completeness",
     "N_pct": "Soil N",
+    "C_pct": "Soil C",
     "pH_KCl": "Soil pH",
     "P_Mehlich3_mg_100g": "Soil P",
     "K_Mehlich3_mg_100g": "Soil K",
