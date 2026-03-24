@@ -47,9 +47,11 @@ def plot_r2_heatmap(
         if response in heatmap_df.index and predictor_set in heatmap_df.columns:
             heatmap_df.loc[response, predictor_set] = float(row[value_col])
 
+    raw_columns = list(heatmap_df.columns)
+
     display_df = heatmap_df.copy()
     display_df.index = [display_response(response) for response in display_df.index]
-    display_df.columns = [display_predictor_set(predictor_set) for predictor_set in display_df.columns]
+    display_df.columns = [display_predictor_set(predictor_set) for predictor_set in raw_columns]
     matrix = display_df.to_numpy(dtype=float)
 
     positive_legend_max = 0.5
@@ -63,10 +65,10 @@ def plot_r2_heatmap(
 
     fig, ax = plt.subplots(figsize=(max(9.5, len(display_df.columns) * 1.2), max(6, len(responses) * 0.55)))
 
-    gap_width = 0.9 if "baseline_only" in display_df.columns else 0.0
+    gap_width = 0.9 if "baseline_only" in raw_columns else 0.0
     x_positions = []
     x = 0.0
-    for col in display_df.columns:
+    for col in raw_columns:
         x_positions.append(x)
         x += 1.0
         if col == "baseline_only":
@@ -74,7 +76,7 @@ def plot_r2_heatmap(
 
     cell_w = 1.0
     cell_h = 1.0
-    baseline_idx = list(display_df.columns).index("baseline_only") if "baseline_only" in display_df.columns else None
+    baseline_idx = raw_columns.index("baseline_only") if "baseline_only" in raw_columns else None
 
     for i in range(len(responses)):
         y = len(responses) - 1 - i
