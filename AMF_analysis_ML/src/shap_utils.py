@@ -118,6 +118,9 @@ def generate_spatial_decomposition(
         .sort_values("mean_abs_shap", ascending=False)
         .reset_index(drop=True)
     )
+    shap_imp = shap_imp[shap_imp["feature"].map(config.is_shareable_figure_column)].reset_index(drop=True)
+    if shap_imp.empty:
+        raise RuntimeError(f"No eligible SHAP features remain for shareable figure output: {experiment_id}")
     top_k = min(8, len(shap_imp))
     top_features = shap_imp["feature"].head(top_k).tolist()
     corr_mat = _spearman_shap_corr(shap_values, feat_names, top_features)

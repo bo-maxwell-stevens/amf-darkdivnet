@@ -17,7 +17,7 @@ from src.labels import display_model_label  # noqa: E402
 from src.plotting import plot_top10_permutation  # noqa: E402
 
 
-FIGURE_RESPONSES = {"AMF_AMF", "plfa_s16_1w5", "nlfa_16_1w5"}
+FIGURE_RESPONSES = set(config.SHAREABLE_FIGURE_RESPONSES)
 
 
 def main() -> None:
@@ -44,6 +44,9 @@ def main() -> None:
         if not perm_path.exists():
             continue
         perm_df = pd.read_csv(perm_path)
+        if perm_df.empty:
+            continue
+        perm_df = perm_df[perm_df["feature"].map(config.is_shareable_figure_column)].copy()
         if perm_df.empty:
             continue
 

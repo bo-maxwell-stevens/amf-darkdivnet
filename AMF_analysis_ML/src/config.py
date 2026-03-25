@@ -55,6 +55,8 @@ SHAREABLE_DESCRIPTIVE_DIR = SHAREABLE_FIGURES_ROOT / "descriptive"
 SHAREABLE_METHODS_DIR = SHAREABLE_FIGURES_ROOT / "methods"
 SHAREABLE_ARCHIVE_DIR = SHAREABLE_FIGURES_ROOT / "archive"
 SHAP_DATA_DIR = TABLES_DIR / "SHAP_OnDemand"
+SHAREABLE_FIGURE_RESPONSES = ["AMF_AMF", "plfa_s16_1w5", "nlfa_16_1w5"]
+SHAREABLE_FIGURE_EXCLUDE_TOKENS = ("bai", "edaphophilic", "rhizophilic", "cultur")
 
 
 def get_shareable_response_dir(response: str) -> Path:
@@ -63,6 +65,11 @@ def get_shareable_response_dir(response: str) -> Path:
 
 def get_shareable_interaction_dir(response: str) -> Path:
     return SHAREABLE_INTERACTIONS_DIR / str(response)
+
+
+def is_shareable_figure_column(name: str) -> bool:
+    normalized = str(name).strip().lower()
+    return not any(token in normalized for token in SHAREABLE_FIGURE_EXCLUDE_TOKENS)
 
 
 def get_experiments() -> list[dict[str, str]]:

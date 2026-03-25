@@ -36,6 +36,7 @@ Last updated: 2026-03-18
 - Renumbered the SHAP dependence grid as `Figure 4`.
 - Excluded `amf_prop_reads_cultured` from the current manuscript figure set while keeping it in the modeled response set.
 - Narrowed the tracked figure outputs to `AMF_AMF` (AMF Hill-q1 diversity), `plfa_s16_1w5`, and `nlfa_16_1w5`, removing culturability and AM functional-trait response figures from the shareable figure tree.
+- Updated the shareable correlation figures to use scatterplot / Pearson-`r` corrgrams and added an explicit shareable-figure exclusion guard for BAI, edaphophilic, rhizophilic, and culturability variables.
 
 ## Pending
 

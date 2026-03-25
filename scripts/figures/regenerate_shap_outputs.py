@@ -24,7 +24,7 @@ from src.labels import display_model_label  # noqa: E402
 from src.shap_utils import generate_spatial_decomposition  # noqa: E402
 
 
-FIGURE_RESPONSES = {"AMF_AMF", "plfa_s16_1w5", "nlfa_16_1w5"}
+FIGURE_RESPONSES = set(config.SHAREABLE_FIGURE_RESPONSES)
 
 
 def _heatmap_from_shap(summary_df: pd.DataFrame, shap_data_dir: Path, out_path: Path) -> None:
@@ -34,6 +34,9 @@ def _heatmap_from_shap(summary_df: pd.DataFrame, shap_data_dir: Path, out_path: 
         if not p.exists():
             continue
         d = pd.read_csv(p)
+        if d.empty:
+            continue
+        d = d[d["feature"].map(config.is_shareable_figure_column)].copy()
         if d.empty:
             continue
         total = float(d["mean_abs_shap"].sum())

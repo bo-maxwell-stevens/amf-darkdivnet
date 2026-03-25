@@ -31,7 +31,7 @@ MAIN_DIR = config.SHAREABLE_MAIN_DIR
 SUPP_DIR = config.SHAREABLE_SUPPLEMENT_DIR
 DESCRIPTIVE_CORR_DIR = config.SHAREABLE_DESCRIPTIVE_DIR / "correlations"
 DESCRIPTIVE_MAPS_DIR = config.SHAREABLE_DESCRIPTIVE_DIR / "maps"
-FIGURE_RESPONSES = ["AMF_AMF", "plfa_s16_1w5", "nlfa_16_1w5"]
+FIGURE_RESPONSES = config.SHAREABLE_FIGURE_RESPONSES
 TOP_DIVERSITY_FEATURES = ["alpha", "dark", "pool", "compl"]
 TOP_PREDICTOR_EXCLUSIONS = {"pool", "compl"}
 FIGURE4_TOTAL_COLUMNS = 4
@@ -245,7 +245,7 @@ def _best_non_diversity_predictors(summary: pd.DataFrame, n_features: int = 4) -
         shap_df["norm_shap"] = 0.0 if total <= 0 else shap_df["mean_abs_shap"] / total
         for item in shap_df.itertuples(index=False):
             feature = str(item.feature)
-            if feature in TOP_DIVERSITY_FEATURES:
+            if feature in TOP_DIVERSITY_FEATURES or not config.is_shareable_figure_column(feature):
                 continue
             scores[feature] = max(scores.get(feature, float("-inf")), float(item.norm_shap))
     ranked = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
@@ -267,7 +267,11 @@ def _top_model_feature_panels(meta: pd.DataFrame, summary: pd.DataFrame, n_model
             if feature in x_df.columns and feature in shap_df.columns
         ]
         n_non_diversity_features = max(0, FIGURE4_TOTAL_COLUMNS - len(diversity_features))
-        top_non_diversity_features = [feature for feature in mean_abs.index if feature not in TOP_DIVERSITY_FEATURES]
+        top_non_diversity_features = [
+            feature
+            for feature in mean_abs.index
+            if feature not in TOP_DIVERSITY_FEATURES and config.is_shareable_figure_column(feature)
+        ]
         top_non_diversity_features = top_non_diversity_features[:n_non_diversity_features]
         features = diversity_features + top_non_diversity_features
         while len(features) < FIGURE4_TOTAL_COLUMNS:
@@ -471,6 +475,7 @@ def generate_supplementary_shap_by_response() -> Path:
         raise RuntimeError("No SHAP importance files available to build supplementary response heatmap")
 
     all_df = pd.concat(records, ignore_index=True)
+    all_df = all_df[all_df["feature"].map(config.is_shareable_figure_column)].copy()
     heat = all_df.pivot_table(
         index="feature",
         columns="target_col",
