@@ -33,7 +33,7 @@
 - Updated Figure 2 to use curated Pearson scatter panels focused on AMF Hill diversity and PLFA 16:1w5.
 - Updated Figure 3 to show `baseline_only` as a separate bordered block, visually separated from plant-diversity-augmented models.
 - Removed `amf_prop_reads_cultured` from the current manuscript figure set while retaining it in the model target set.
-- Replaced shareable descriptive correlation atlases with scatterplot / Pearson-`r` corrgrams and added figure-output exclusions for BAI, edaphophilic, rhizophilic, and culturability variables.
+- Replaced the shareable descriptive correlation atlas with a scatterplot / Pearson-`r` corrgram and added figure-output exclusions for BAI, edaphophilic, rhizophilic, and culturability variables.
 
 ## 2026-03-18
 

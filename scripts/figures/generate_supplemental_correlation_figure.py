@@ -51,7 +51,21 @@ def _pearson_r(x: pd.Series, y: pd.Series) -> float:
     return float(corr)
 
 
-def _corrgram(df: pd.DataFrame, columns: list[str], title: str, out_path: Path) -> None:
+def _r2(x: pd.Series, y: pd.Series) -> float:
+    corr = _pearson_r(x, y)
+    if np.isnan(corr):
+        return float("nan")
+    return float(corr * corr)
+
+
+def _corrgram(
+    df: pd.DataFrame,
+    columns: list[str],
+    title: str,
+    out_path: Path,
+    stat_func,
+    stat_label: str,
+) -> None:
     keep = [col for col in columns if col in df.columns and config.is_shareable_figure_column(col)]
     if not keep:
         raise ValueError(f"No eligible columns available for corrgram: {title}")
@@ -76,8 +90,8 @@ def _corrgram(df: pd.DataFrame, columns: list[str], title: str, out_path: Path) 
                     edgecolors="none",
                 )
             elif i < j:
-                val = _pearson_r(plot_df[x_col], plot_df[y_col])
-                txt = "NA" if np.isnan(val) else f"r={val:.2f}"
+                val = stat_func(plot_df[x_col], plot_df[y_col])
+                txt = "NA" if np.isnan(val) else f"{stat_label}={val:.2f}"
                 ax.text(0.5, 0.5, txt, ha="center", va="center", fontsize=11)
             else:
                 ax.hist(plot_df[x_col].dropna(), bins=20, color="#c3d2cd", edgecolor="#829f95")
@@ -112,6 +126,8 @@ def _predictor_response_corrgram(df: pd.DataFrame, predictors: list[str], respon
         columns=ordered_columns,
         title="Predictor-response Pearson corrgram",
         out_path=out_path,
+        stat_func=_pearson_r,
+        stat_label="r",
     )
 
 
@@ -132,12 +148,16 @@ def main() -> None:
         columns=PREDICTOR_COLUMNS,
         title="Supplementary Predictor Correlation Matrix",
         out_path=SUPP_DIR / "FigureS1_predictor_correlations.png",
+        stat_func=_r2,
+        stat_label="R²",
     )
     _corrgram(
         df=df,
         columns=response_cols,
         title="Supplementary Response Correlation Matrix",
         out_path=SUPP_DIR / "FigureS2_response_correlations.png",
+        stat_func=_r2,
+        stat_label="R²",
     )
     _predictor_response_corrgram(
         df=df,
