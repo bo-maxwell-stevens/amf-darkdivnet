@@ -10,7 +10,7 @@
 
 ## Inventory Counts (current snapshot)
 - Shareable figures are now centralized under `figures_for_sharing/`.
-- Shareable files currently present under `figures_for_sharing/`: 51.
+- Shareable files currently present under `figures_for_sharing/`: 52.
 - Table/report files in `Output_AMF_analysis_ML/Tables`: 40.
 
 ## Figure Entries
