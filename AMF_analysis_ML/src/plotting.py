@@ -37,6 +37,7 @@ def plot_r2_heatmap(
     responses: list[str],
     predictor_sets: list[str],
     value_col: str = "R2_test",
+    positive_legend_max: float = 0.4,
 ) -> None:
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -53,8 +54,6 @@ def plot_r2_heatmap(
     display_df.index = [display_response(response) for response in display_df.index]
     display_df.columns = [display_predictor_set(predictor_set) for predictor_set in raw_columns]
     matrix = display_df.to_numpy(dtype=float)
-
-    positive_legend_max = 0.4
 
     positive_ramp = colors.LinearSegmentedColormap.from_list(
         "white_to_sage",
@@ -125,7 +124,7 @@ def plot_r2_heatmap(
     colorbar_label = "Repeated-split test R² (cells < 0 shown in grey)" if value_col == "test_r2_mean" else value_col
     cbar = fig.colorbar(sm, ax=ax, fraction=0.035, pad=0.02, label=colorbar_label)
     cbar.minorticks_off()
-    cbar.set_ticks([0.1, 0.2, 0.3, 0.4])
+    cbar.set_ticks(np.arange(0.1, positive_legend_max + 0.001, 0.1))
     cbar.ax.yaxis.set_major_formatter(FormatStrFormatter("%.2f"))
 
     ax.set_xticks(x_positions)

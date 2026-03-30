@@ -513,6 +513,7 @@ def generate_figure3_shap_heatmap() -> Path:
         responses=FIGURE_RESPONSES,
         predictor_sets=FIGURE3_MAIN_PREDICTOR_SETS,
         value_col="test_r2_mean",
+        positive_legend_max=0.3,
     )
     return out
 
