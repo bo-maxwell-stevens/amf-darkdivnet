@@ -6,7 +6,7 @@
     "AMF_AMF"
   ],
   "soil_features": [
-    "N_pct",
+    "C_pct",
     "pH_KCl",
     "P_Mehlich3_mg_100g",
     "K_Mehlich3_mg_100g",

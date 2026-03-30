@@ -42,7 +42,7 @@ Random forest parameter distributions passed to `RandomizedSearchCV`:
 
 ## 4) Predictor Variables
 ### Baseline predictors (10)
-- Soil/climate: `N_pct`, `pH_KCl`, `P_Mehlich3_mg_100g`, `K_Mehlich3_mg_100g`, `hfp.300`, `bio1now.100`, `bio12now.100`
+- Soil/climate: `C_pct`, `pH_KCl`, `P_Mehlich3_mg_100g`, `K_Mehlich3_mg_100g`, `hfp.300`, `bio1now.100`, `bio12now.100`
 - Microbiome functional groups: `ITS_soil_saprotroph`, `ITS_plant_pathogen`, `ITS_ectomycorrhizal`
 
 ### Diversity predictor-set additions

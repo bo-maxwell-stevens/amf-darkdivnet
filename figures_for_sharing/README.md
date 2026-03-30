@@ -7,10 +7,10 @@ Use this tree when manually syncing figures to Google Drive or browsing outputs 
 ## Folder Guide
 
 - `main/` - main-manuscript figures currently present in this repo (`Figure1`, `Figure2`, `Figure3`, and `Figure4`).
-- `supplement/` - supplementary manuscript figures currently present (`FigureS1`, `FigureS2`, `FigureS4`, and `FigureS6`).
+- `supplement/` - supplementary manuscript figures currently present (`FigureS1`, `FigureS2`, `FigureS3`, and `FigureS4`).
 - `interactions/` - SHAP spatial decomposition figures, grouped by response, currently limited to AMF Hill-q1 diversity and lipid responses.
 - `responses/` - per-response top-feature permutation plots for the current AMF Hill-q1 diversity and lipid figure scope.
-- `descriptive/` - descriptive figures that currently include the SHAP importance heatmap plus a predictor-response Pearson corrgram.
+- `descriptive/` - descriptive figures that currently include broader correlation framing plots outside the manuscript figure list.
 
 Folder-specific figure descriptions:
 

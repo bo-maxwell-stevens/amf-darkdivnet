@@ -219,11 +219,12 @@ def main() -> None:
             missing_path.unlink()
 
     heatmap_path = config.SHAREABLE_MAIN_DIR / "Figure3_model_heatmap.png"
+    main_predictor_sets = ["baseline_only", "alpha", "pool", "completeness", "pool__completeness"]
     plot_r2_heatmap(
         summary_df=summary_df,
         out_path=heatmap_path,
         responses=[resp for resp in config.TARGET_COLUMNS if resp not in FIGURE_EXCLUDED_RESPONSES],
-        predictor_sets=list(config.DIVERSITY_FEATURE_SETS.keys()),
+        predictor_sets=main_predictor_sets,
         value_col="test_r2_mean",
     )
 

@@ -99,7 +99,7 @@ cd /gpfs/helios/home/stevens/darkdivnet/Code/AMF_analysis/AMF_analysis_ML
 PYTHON_BIN="/gpfs/helios/home/stevens/.conda/envs/rf_env/bin/python" bash scripts/submit_all.sh
 ```
 
-Alternative HPC submission command if `conda run` works on the login node:
+Alternative HPC submission command only if `conda run` works on the login node:
 
 ```bash
 cd AMF_analysis_ML
@@ -108,7 +108,14 @@ PYTHON_BIN="conda run -n amf-darkdivnet python" bash scripts/submit_all.sh
 
 `submit_all.sh` now runs `scripts/preflight_check.py` before cleaning outputs/submitting jobs, so missing target columns are caught early.
 
-Current HPC model scope is limited to `AMF_AMF`, `plfa_s16_1w5`, and `nlfa_16_1w5`, using the current baseline soil/environment predictor set without `C_pct`.
+On Rocket, `conda run -n amf-darkdivnet python scripts/check_env.py` may fail on the login node with `EnvironmentLocationNotFound` for `/gpfs/helios/home/stevens/.conda/envs/amf-darkdivnet`. The tested working submission path is still:
+
+```bash
+cd /gpfs/helios/home/stevens/darkdivnet/Code/AMF_analysis/AMF_analysis_ML
+PYTHON_BIN="/gpfs/helios/home/stevens/.conda/envs/rf_env/bin/python" bash scripts/submit_all.sh
+```
+
+Current HPC model scope is limited to `AMF_AMF`, `plfa_s16_1w5`, and `nlfa_16_1w5`, using the current baseline soil/environment predictor set with `C_pct` replacing `N_pct`.
 
 For HPC-only model runs, local reproducible prep should be run first, and the refreshed metadata should then be synced to HPC. Ensure this file exists on HPC before submission:
 

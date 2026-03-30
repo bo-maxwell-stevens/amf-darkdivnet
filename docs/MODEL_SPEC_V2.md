@@ -15,7 +15,7 @@ Removed from v1 target set:
 
 ## Predictor Sets
 
-- `baseline_only` (soil + climate + ITS functional diversity predictors only; excludes `C_pct`)
+- `baseline_only` (soil + climate + ITS functional diversity predictors only; now uses `C_pct` instead of `N_pct`)
 - `alpha`
 - `dark`
 - `alpha__dark`
@@ -30,4 +30,4 @@ Removed from v1 target set:
 ## Current Manuscript Figure Scope
 
 - The modeled response set now matches the current manuscript figure scope.
-- Figure 3 also displays `baseline_only` as a separate visual block to emphasize comparison against plant-diversity-augmented predictor sets.
+- Figure 3 keeps `baseline_only`, `alpha`, `pool`, `completeness`, and `pool__completeness` in the main panel, while `dark` and `alpha__dark` move to a supplementary heatmap.

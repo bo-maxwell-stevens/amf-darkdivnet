@@ -4,7 +4,6 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
@@ -124,27 +123,6 @@ def compute_residual_diagnostics(best_models: pd.DataFrame, meta: pd.DataFrame) 
     return pd.DataFrame(rows).sort_values("response_label").reset_index(drop=True)
 
 
-def plot_residual_diagnostics(residual_df: pd.DataFrame) -> Path:
-    plot_df = residual_df.sort_values("morans_i").reset_index(drop=True)
-    colors = ["#b55d4c" if p < 0.05 else "#7b8f8a" for p in plot_df["morans_p"]]
-
-    fig, ax = plt.subplots(figsize=(9, 4.8), dpi=220)
-    ax.barh(plot_df["response_label"], plot_df["morans_i"], color=colors)
-    ax.axvline(0.0, color="black", linewidth=0.8)
-    for idx, row in plot_df.iterrows():
-        label = f"p={row['morans_p']:.3f}"
-        x_pos = row["morans_i"] + (0.01 if row["morans_i"] >= 0 else -0.01)
-        ha = "left" if row["morans_i"] >= 0 else "right"
-        ax.text(x_pos, idx, label, va="center", ha=ha, fontsize=8)
-    ax.set_xlabel("Moran's I of mean held-out residuals")
-    ax.set_title("Residual spatial autocorrelation by response")
-    fig.tight_layout()
-    out_path = SUPP_DIR / "FigureS4_spatial_autocorrelation.png"
-    fig.savefig(out_path)
-    plt.close(fig)
-    return out_path
-
-
 def main() -> None:
     ensure_dir(SUPP_DIR)
     ensure_dir(TABLES_DIR)
@@ -160,9 +138,10 @@ def main() -> None:
 
     residual_df = compute_residual_diagnostics(best_models=best_models, meta=meta)
     residual_df.to_csv(TABLES_DIR / "spatial_residual_diagnostics.csv", index=False)
-
-    path = plot_residual_diagnostics(residual_df)
-    print(f"Wrote {path}")
+    stale_path = SUPP_DIR / "FigureS4_spatial_autocorrelation.png"
+    if stale_path.exists():
+        stale_path.unlink()
+    print(f"Wrote {TABLES_DIR / 'spatial_residual_diagnostics.csv'}")
 
 
 if __name__ == "__main__":

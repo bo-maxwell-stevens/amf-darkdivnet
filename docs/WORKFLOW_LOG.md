@@ -41,7 +41,7 @@
 - Updated Figure 3 to use a grey-for-negative and white-to-light-sage positive heatmap ramp.
 - Fixed the Figure 3 colorbar to use evenly spaced positive ticks and a capped `0.50` legend scale.
 - Simplified Figure 2 p-value labels to show `p < 0.001` for very small values.
-- Customized Figure 2 panel pairings to highlight `AMF diversity (Hill q=1)` vs `Species pool` / `pH_KCl` and `PLFA 16:1w5` vs `N_pct` / `Species pool`.
+- Customized Figure 2 panel pairings to highlight `AMF diversity (Hill q=1)` vs `Species pool` / `pH_KCl` and `PLFA 16:1w5` vs `C_pct` / `Species pool`.
 
 ## Pending follow-up
 

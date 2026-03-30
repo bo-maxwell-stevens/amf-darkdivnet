@@ -178,5 +178,5 @@ Current Figure 2 panels are manually curated to emphasize the plant-diversity st
 
 - `AMF diversity (Hill q=1)` vs `Species pool`
 - `AMF diversity (Hill q=1)` vs `pH_KCl`
-- `PLFA 16:1w5` vs `N_pct`
+- `PLFA 16:1w5` vs `C_pct`
 - `PLFA 16:1w5` vs `Species pool`

@@ -46,15 +46,16 @@ Detailed run instructions are in `docs/reproducibility.md`.
 3. Dry-run model design:
    - `conda run -n amf-darkdivnet python AMF_analysis_ML/scripts/dry_run_design.py`
 4. Submit HPC run (on cluster):
-   - `module load miniconda3/22.11.1`
-   - `cd /gpfs/helios/home/stevens/darkdivnet/Code/AMF_analysis`
-   - `conda run -n amf-darkdivnet python scripts/check_env.py`
-   - Tested Rocket submission: `cd /gpfs/helios/home/stevens/darkdivnet/Code/AMF_analysis/AMF_analysis_ML && PYTHON_BIN="/gpfs/helios/home/stevens/.conda/envs/rf_env/bin/python" bash scripts/submit_all.sh`
-   - Optional alternative if `conda run` works: `cd /gpfs/helios/home/stevens/darkdivnet/Code/AMF_analysis/AMF_analysis_ML && PYTHON_BIN="conda run -n amf-darkdivnet python" bash scripts/submit_all.sh`
+    - `module load miniconda3/22.11.1`
+    - `cd /gpfs/helios/home/stevens/darkdivnet/Code/AMF_analysis`
+    - `conda run -n amf-darkdivnet python scripts/check_env.py`
+    - On Rocket, `check_env.py` may fail on the login node with `EnvironmentLocationNotFound` for `amf-darkdivnet`; that does not block submission if the direct RF environment path works.
+    - Tested Rocket submission: `cd /gpfs/helios/home/stevens/darkdivnet/Code/AMF_analysis/AMF_analysis_ML && PYTHON_BIN="/gpfs/helios/home/stevens/.conda/envs/rf_env/bin/python" bash scripts/submit_all.sh`
+    - Optional alternative only if `conda run` works on the login node: `cd /gpfs/helios/home/stevens/darkdivnet/Code/AMF_analysis/AMF_analysis_ML && PYTHON_BIN="conda run -n amf-darkdivnet python" bash scripts/submit_all.sh`
 5. Aggregate results:
    - `conda run -n amf-darkdivnet python AMF_analysis_ML/scripts/aggregate_results.py`
 
-Current HPC model scope is limited to `AMF_AMF`, `plfa_s16_1w5`, and `nlfa_16_1w5`, using the current baseline soil/environment predictor set without `C_pct`.
+Current HPC model scope is limited to `AMF_AMF`, `plfa_s16_1w5`, and `nlfa_16_1w5`, using the current baseline soil/environment predictor set with `C_pct` replacing `N_pct`.
 
 ## Notes
 

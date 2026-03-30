@@ -32,15 +32,17 @@ SUPP_DIR = config.SHAREABLE_SUPPLEMENT_DIR
 DESCRIPTIVE_CORR_DIR = config.SHAREABLE_DESCRIPTIVE_DIR / "correlations"
 DESCRIPTIVE_MAPS_DIR = config.SHAREABLE_DESCRIPTIVE_DIR / "maps"
 FIGURE_RESPONSES = config.SHAREABLE_FIGURE_RESPONSES
-TOP_DIVERSITY_FEATURES = ["alpha", "dark", "pool", "compl"]
+TOP_DIVERSITY_FEATURES = ["alpha", "pool", "compl"]
 TOP_PREDICTOR_EXCLUSIONS = {"pool", "compl"}
 FIGURE4_TOTAL_COLUMNS = 4
 FIGURE2_PANELS = [
     {"response": "AMF_AMF", "predictor": "pool"},
     {"response": "AMF_AMF", "predictor": "pH_KCl"},
-    {"response": "plfa_s16_1w5", "predictor": "N_pct"},
+    {"response": "plfa_s16_1w5", "predictor": "C_pct"},
     {"response": "plfa_s16_1w5", "predictor": "pool"},
 ]
+FIGURE3_MAIN_PREDICTOR_SETS = ["baseline_only", "alpha", "pool", "completeness", "pool__completeness"]
+FIGURE3_SUPPLEMENT_PREDICTOR_SETS = ["dark", "alpha__dark"]
 
 
 def _clean_ids(series: pd.Series) -> pd.Series:
@@ -66,6 +68,15 @@ def _format_p_value(pval: float) -> str:
     if pval < 1e-3:
         return "p < 0.001"
     return f"p={pval:.3f}"
+
+
+def _fit_linear_relationship(x: pd.Series, y: pd.Series) -> tuple[float, float, np.ndarray | None]:
+    work = pd.DataFrame({"x": pd.to_numeric(x, errors="coerce"), "y": pd.to_numeric(y, errors="coerce")}).dropna()
+    if len(work) >= 3 and work["x"].nunique() > 1 and work["y"].nunique() > 1:
+        corr, pval = pearsonr(work["x"], work["y"])
+        coeffs = np.polyfit(work["x"], work["y"], deg=1)
+        return float(corr), float(pval), coeffs
+    return float("nan"), float("nan"), None
 
 
 def _read_shapefile_segments(shp_path: Path) -> list[np.ndarray]:
@@ -161,6 +172,23 @@ def _compute_shap_for_experiment(df_raw: pd.DataFrame, experiment_id: str) -> tu
     shap_df = pd.DataFrame(shap_values, columns=feat_names)
     x_df = pd.DataFrame(x_trans, columns=feat_names)
     return x_df, shap_df
+
+
+def _bundle_matches_metadata(experiment_id: str, df_raw: pd.DataFrame) -> bool:
+    bundle_path = config.MODELS_ROOT / experiment_id / "model_bundle.joblib"
+    if not bundle_path.exists():
+        return False
+    bundle = joblib.load(bundle_path)
+    prepared = prepare_experiment_data(
+        df_raw=df_raw,
+        target_col=str(bundle["target_col"]),
+        predictor_set=str(bundle["predictor_set"]),
+    )
+    x_pruned = prepared.x.drop(columns=bundle["corr_dropped"], errors="ignore")
+    micro_cols = [col for col in bundle["micro_cols_after_corr"] if col in x_pruned.columns]
+    x_clr = apply_clr(x_pruned, micro_cols, bundle["clr_pseudocount"])
+    selected = {str(feature) for feature in bundle.get("selected_features", [])}
+    return selected.issubset(set(x_clr.columns))
 
 
 def _draw_basemap(ax: plt.Axes, boundary_segments: list[np.ndarray]) -> None:
@@ -365,23 +393,64 @@ def _plot_dependence(ax: plt.Axes, x_df: pd.DataFrame, shap_df: pd.DataFrame, fe
 
 def generate_figure1_map_atlas(meta: pd.DataFrame) -> Path:
     boundary_segments = _get_country_boundary_segments()
-    summary = pd.read_csv(config.TABLES_DIR / "model_comparison_summary.csv")
-    summary = _filter_summary_to_publication_scope(summary)
-    bottom_features = _best_non_diversity_predictors(summary=summary, n_features=4)
-    features = TOP_DIVERSITY_FEATURES + bottom_features
-    titles = [
-        "A) Alpha diversity",
-        "B) Dark diversity",
-        "C) Species pool",
-        "D) Completeness",
-    ] + [f"{chr(69 + idx)}) {_display_label(feature)}" for idx, feature in enumerate(bottom_features)]
+    plant_features = ["alpha", "pool", "compl"]
+    response_features = ["plfa_s16_1w5", "nlfa_16_1w5", "AMF_AMF"]
+    response_pairs = [
+        ("plfa_s16_1w5", "nlfa_16_1w5"),
+        ("plfa_s16_1w5", "AMF_AMF"),
+        ("nlfa_16_1w5", "AMF_AMF"),
+    ]
 
-    fig, axes = plt.subplots(2, 4, figsize=(18.5, 6.0), dpi=220)
-    for ax, feature, title in zip(axes.flatten(), features, titles):
-        cmap = "viridis" if feature in TOP_DIVERSITY_FEATURES else "cividis"
-        _map_panel(ax=ax, df=meta, feature=feature, title=title, boundary_segments=boundary_segments, cmap=cmap)
-    fig.suptitle("Figure 1. Spatial distribution of biodiversity metrics and key environmental predictors", y=0.99)
-    fig.tight_layout(pad=0.8, w_pad=0.7, h_pad=0.7)
+    fig, axes = plt.subplots(3, 3, figsize=(14.2, 12.1), dpi=220)
+
+    for idx, feature in enumerate(plant_features):
+        _map_panel(
+            ax=axes[0, idx],
+            df=meta,
+            feature=feature,
+            title=f"{chr(65 + idx)}) {_display_label(feature)}",
+            boundary_segments=boundary_segments,
+            cmap="viridis",
+        )
+
+    for idx, feature in enumerate(response_features):
+        _map_panel(
+            ax=axes[1, idx],
+            df=meta,
+            feature=feature,
+            title=f"{chr(68 + idx)}) {_display_label(feature)}",
+            boundary_segments=boundary_segments,
+            cmap="cividis",
+        )
+
+    for idx, (x_feature, y_feature) in enumerate(response_pairs):
+        ax = axes[2, idx]
+        work = meta[[x_feature, y_feature]].copy()
+        work[x_feature] = pd.to_numeric(work[x_feature], errors="coerce")
+        work[y_feature] = pd.to_numeric(work[y_feature], errors="coerce")
+        work = work.dropna(subset=[x_feature, y_feature])
+        ax.scatter(work[x_feature], work[y_feature], s=18, alpha=0.58, color="#2f6f62", edgecolors="none")
+        corr, pval, coeffs = _fit_linear_relationship(work[x_feature], work[y_feature])
+        if coeffs is not None:
+            xx = np.linspace(work[x_feature].min(), work[x_feature].max(), 100)
+            ax.plot(xx, np.poly1d(coeffs)(xx), color="#c76b50", linewidth=1.4)
+        ax.set_title(f"{chr(71 + idx)}) {_display_label(y_feature)} vs {_display_label(x_feature)}", fontsize=10)
+        ax.set_xlabel(_display_label(x_feature), fontsize=9)
+        ax.set_ylabel(_display_label(y_feature), fontsize=9)
+        ax.text(
+            0.03,
+            0.97,
+            f"R²={corr * corr:.2f}\n{_format_p_value(pval)}" if not np.isnan(corr) else "R²=NA\np=NA",
+            transform=ax.transAxes,
+            ha="left",
+            va="top",
+            fontsize=8,
+            bbox={"boxstyle": "round,pad=0.22", "facecolor": "white", "edgecolor": "none", "alpha": 0.85},
+        )
+        ax.grid(alpha=0.16, linewidth=0.55)
+
+    fig.suptitle("Figure 1. Spatial distribution of plant diversity, AMF-related responses, and response correlations", y=0.992)
+    fig.tight_layout(pad=0.9, w_pad=0.8, h_pad=1.0)
 
     out = MAIN_DIR / "Figure1_sampling_and_predictors.png"
     fig.savefig(out)
@@ -402,14 +471,10 @@ def generate_figure2_correlation_panels(meta: pd.DataFrame) -> Path:
         work = work.dropna(subset=[target_col, feature])
 
         ax.scatter(work[feature], work[target_col], s=20, alpha=0.58, color="#2f6f62", edgecolors="none")
-        if len(work) >= 3 and work[feature].nunique() > 1 and work[target_col].nunique() > 1:
-            rho, pval = pearsonr(work[feature], work[target_col])
-            coeffs = np.polyfit(work[feature], work[target_col], deg=1)
-        else:
-            rho, pval = float("nan"), float("nan")
-            coeffs = np.array([0.0, float(work[target_col].mean()) if len(work) else 0.0])
-        xx = np.linspace(work[feature].min(), work[feature].max(), 100)
-        ax.plot(xx, np.poly1d(coeffs)(xx), color="#c76b50", linewidth=1.4)
+        rho, pval, coeffs = _fit_linear_relationship(work[feature], work[target_col])
+        if coeffs is not None:
+            xx = np.linspace(work[feature].min(), work[feature].max(), 100)
+            ax.plot(xx, np.poly1d(coeffs)(xx), color="#c76b50", linewidth=1.4)
         ax.set_title(
             f"{chr(65 + idx)}) {_display_label(target_col)} vs {_display_label(feature)}",
             fontsize=10,
@@ -446,7 +511,23 @@ def generate_figure3_shap_heatmap() -> Path:
         summary_df=summary,
         out_path=out,
         responses=FIGURE_RESPONSES,
-        predictor_sets=list(config.DIVERSITY_FEATURE_SETS.keys()),
+        predictor_sets=FIGURE3_MAIN_PREDICTOR_SETS,
+        value_col="test_r2_mean",
+    )
+    return out
+
+
+def generate_supplementary_dark_heatmap() -> Path:
+    out = SUPP_DIR / "FigureS3_dark_model_heatmap.png"
+    summary = pd.read_csv(config.TABLES_DIR / "model_comparison_summary.csv")
+    summary = _filter_summary_to_publication_scope(summary)
+    if summary.empty:
+        raise RuntimeError("No model comparison rows available for the supplementary dark-diversity heatmap")
+    plot_r2_heatmap(
+        summary_df=summary,
+        out_path=out,
+        responses=FIGURE_RESPONSES,
+        predictor_sets=FIGURE3_SUPPLEMENT_PREDICTOR_SETS,
         value_col="test_r2_mean",
     )
     return out
@@ -457,6 +538,8 @@ def generate_supplementary_shap_by_response() -> Path:
     summary = pd.read_csv(config.TABLES_DIR / "model_comparison_summary.csv")
     summary = _filter_summary_to_publication_scope(summary)
     summary = summary[summary["test_r2_mean"] > 0.1].copy()
+    df_raw = load_dataset()
+    summary = summary[summary["experiment_id"].map(lambda exp_id: _bundle_matches_metadata(str(exp_id), df_raw))].copy()
 
     records: list[pd.DataFrame] = []
     for row in summary.itertuples(index=False):
@@ -503,7 +586,7 @@ def generate_supplementary_shap_by_response() -> Path:
     ax.set_ylabel("Feature")
     fig.tight_layout()
 
-    out = SUPP_DIR / "FigureS6_shap_importance_by_response.png"
+    out = SUPP_DIR / "FigureS4_shap_importance_by_response.png"
     fig.savefig(out)
     plt.close(fig)
     return out
@@ -559,17 +642,24 @@ def main() -> None:
     fig1 = generate_figure1_map_atlas(meta)
     fig2 = generate_figure2_correlation_panels(meta)
     fig3 = generate_figure3_shap_heatmap()
-    supp_fig4 = generate_supplementary_shap_by_response()
+    supp_fig3 = generate_supplementary_dark_heatmap()
+    supp_fig4: Path | None = None
     fig4: Path | None = None
     try:
+        supp_fig4 = generate_supplementary_shap_by_response()
+    except (RuntimeError, FileNotFoundError, KeyError, ValueError) as exc:
+        print(f"Skipped supplementary SHAP heatmap regeneration: {exc}")
+    try:
         fig4 = generate_figure4_dependence_panels(meta)
-    except RuntimeError as exc:
+    except (RuntimeError, FileNotFoundError, KeyError, ValueError) as exc:
         print(f"Skipped Figure 4 regeneration: {exc}")
 
     print(f"Wrote {fig1}")
     print(f"Wrote {fig2}")
     print(f"Wrote {fig3}")
-    print(f"Wrote {supp_fig4}")
+    print(f"Wrote {supp_fig3}")
+    if supp_fig4 is not None:
+        print(f"Wrote {supp_fig4}")
     if fig4 is not None:
         print(f"Wrote {fig4}")
 

@@ -3,23 +3,23 @@
 ## Figure 1
 `Figure1_sampling_and_predictors.png`
 
-Shows the geographic distribution of sampled sites together with the main biodiversity metrics and key non-diversity predictors highlighted in the manuscript.
+Shows a 3 x 3 grid with maps of three plant-diversity metrics, maps of the three modeled AMF-related response variables, and pairwise response-response scatterplots with linear trendlines.
 
-Why it matters: this figure establishes the broad spatial and environmental coverage of the study and frames the gradients used in the predictive models.
+Why it matters: this figure now connects spatial patterning in the plant-diversity predictors and response variables to the pairwise relationships among the responses themselves.
 
 ## Figure 2
 `Figure2_predictor_response_panels.png`
 
-Shows four selected predictor-response relationships emphasized in the manuscript: AMF Hill-q1 diversity versus Species pool, AMF Hill-q1 diversity versus Soil pH, PLFA 16:1w5 versus Soil N, and PLFA 16:1w5 versus Species pool.
+Shows four selected predictor-response relationships emphasized in the manuscript: AMF Hill-q1 diversity versus Species pool, AMF Hill-q1 diversity versus Soil pH, PLFA 16:1w5 versus Soil C, and PLFA 16:1w5 versus Species pool.
 
 Why it matters: these panels provide intuitive examples of the positive relationships between key plant-diversity predictors and AMF-related responses, alongside an important edaphic relationship.
 
 ## Figure 3
 `Figure3_model_heatmap.png`
 
-Shows repeated-split test R2 values for the AMF Hill-q1 diversity and lipid responses across predictor sets, with cells below zero shown in grey and positive values shown on a capped light color scale.
+Shows repeated-split test R2 values for the AMF Hill-q1 diversity and lipid responses across the baseline, alpha, pool, completeness, and pool-plus-completeness predictor sets, with cells below zero shown in grey and positive values shown on a capped light color scale.
 
-Why it matters: this is the main model-comparison figure for the narrowed manuscript scope and shows how plant-diversity predictor sets perform for AMF Hill-q1 diversity and lipid responses.
+Why it matters: this is the main model-comparison figure for the narrowed manuscript scope and keeps the manuscript emphasis on baseline, alpha, pool, and completeness comparisons while moving dark-diversity variants to the supplement.
 
 ## Figure 4
 `Figure4_shap_dependence_panels.png`

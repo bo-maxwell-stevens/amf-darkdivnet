@@ -27,7 +27,10 @@ HPC run sequence (from repo root):
    cd /gpfs/helios/home/stevens/darkdivnet/Code/AMF_analysis
    conda run -n amf-darkdivnet python scripts/check_env.py
 
-   If that environment is unavailable on the login node, continue with the direct Python path used below for submission.
+   On Rocket this may fail with:
+   EnvironmentLocationNotFound: Not a conda environment: /gpfs/helios/home/stevens/.conda/envs/amf-darkdivnet
+
+   If that happens on the login node, continue with the direct Python path used below for submission.
 
 3) Ensure local reproducible prep has already been run
    Local command:
@@ -44,7 +47,7 @@ HPC run sequence (from repo root):
 
    This is the tested working command on Rocket.
 
-   Optional alternative if `conda run` works on the login node:
+   Optional alternative only if `conda run` works on the login node:
    cd AMF_analysis_ML
    PYTHON_BIN="conda run -n amf-darkdivnet python" bash scripts/submit_all.sh
 

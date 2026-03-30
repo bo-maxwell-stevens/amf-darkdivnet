@@ -3,9 +3,9 @@
 ## Figure S1
 `FigureS1_predictor_correlations.png`
 
-Shows the correlation structure among the main predictor variables used in the manuscript.
+Shows only the predictor pairs with `R² > 0.20`, each as a scatterplot with annotated `R²`, `p`, and a linear trendline.
 
-Why it matters: this figure helps assess collinearity and shows how plant-diversity metrics relate to environmental and microbial predictors.
+Why it matters: this figure keeps the supplement focused on the strongest collinearity patterns instead of a full low-information matrix.
 
 ## Figure S2
 `FigureS2_response_correlations.png`
@@ -14,15 +14,15 @@ Shows the correlation structure among the modeled AMF Hill-q1 diversity and lipi
 
 Why it matters: this figure provides context for overlap and distinction among the AMF-related response variables.
 
+## Figure S3
+`FigureS3_dark_model_heatmap.png`
+
+Shows repeated-split test R2 values for the dark-only and alpha-plus-dark predictor sets across the AMF Hill-q1 diversity and lipid responses.
+
+Why it matters: this figure preserves the dark-diversity model comparison requested for the supplement while keeping those predictor sets out of main Figure 3.
+
 ## Figure S4
-`FigureS4_spatial_autocorrelation.png`
-
-Shows the residual spatial autocorrelation diagnostics for the AMF Hill-q1 diversity and lipid models.
-
-Why it matters: this figure addresses whether residual spatial structure remains after model fitting.
-
-## Figure S6
-`FigureS6_shap_importance_by_response.png`
+`FigureS4_shap_importance_by_response.png`
 
 Shows a SHAP-based feature-importance heatmap across the AMF Hill-q1 diversity and lipid responses with positive predictive performance.
 

@@ -28,7 +28,7 @@ Last updated: 2026-03-18
 - Updated Figure 2 to use curated Pearson panels focused on the plant-diversity story:
   - `AMF diversity (Hill q=1)` vs `Species pool`
   - `AMF diversity (Hill q=1)` vs `pH_KCl`
-  - `PLFA 16:1w5` vs `N_pct`
+- `PLFA 16:1w5` vs `C_pct`
   - `PLFA 16:1w5` vs `Species pool`
 - Updated Figure 2 p-value labels to display `p < 0.001` for very small values.
 - Updated Figure 3 to separate `baseline_only` from plant-diversity-augmented models with real whitespace and separate borders.

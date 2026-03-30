@@ -27,7 +27,7 @@ Note on regions:
 From `AMF_analysis_ML/configs/config.json` and column-selection outputs:
 
 Soil/climate predictors:
-- `N_pct`
+- `C_pct`
 - `pH_KCl`
 - `P_Mehlich3_mg_100g`
 - `K_Mehlich3_mg_100g`
