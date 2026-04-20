@@ -245,10 +245,7 @@ def _best_models_overall(summary: pd.DataFrame, n_models: int = 4) -> pd.DataFra
 def _best_models_by_response(meta: pd.DataFrame, summary: pd.DataFrame) -> list[dict[str, object]]:
     selected: list[dict[str, object]] = []
     for response in FIGURE_RESPONSES:
-        response_summary = summary[
-            (summary["target_col"] == response)
-            & (summary["predictor_set"].isin(FIGURE3_MAIN_PREDICTOR_SETS))
-        ].copy()
+        response_summary = summary[summary["target_col"] == response].copy()
         if response_summary.empty:
             continue
         best_row = response_summary.sort_values("test_r2_mean", ascending=False).iloc[0]
@@ -265,29 +262,7 @@ def _best_models_by_response(meta: pd.DataFrame, summary: pd.DataFrame) -> list[
         )
     if len(selected) != len(FIGURE_RESPONSES):
         raise RuntimeError(
-            f"Found only {len(selected)} best-by-response Figure 3 models for Figure 4; expected {len(FIGURE_RESPONSES)}"
-        )
-    return selected
-
-
-def _best_models_overall_with_data(
-    meta: pd.DataFrame,
-    summary: pd.DataFrame,
-    n_models: int = 1,
-) -> list[dict[str, object]]:
-    selected: list[dict[str, object]] = []
-    top_models = _best_models_overall(summary, n_models=n_models)
-    for row in top_models.itertuples(index=False):
-        x_df, shap_df = _compute_shap_for_experiment(meta, str(row.experiment_id))
-        selected.append(
-            {
-                "experiment_id": str(row.experiment_id),
-                "target_col": str(row.target_col),
-                "predictor_set": str(row.predictor_set),
-                "test_r2_mean": float(row.test_r2_mean),
-                "x_df": x_df,
-                "shap_df": shap_df,
-            }
+            f"Found only {len(selected)} best-by-response models for Figure 4; expected {len(FIGURE_RESPONSES)}"
         )
     return selected
 
@@ -315,7 +290,9 @@ def _best_non_diversity_predictors(summary: pd.DataFrame, n_features: int = 4) -
 
 def _top_model_feature_panels(meta: pd.DataFrame, summary: pd.DataFrame, n_models: int = 4) -> list[dict[str, object]]:
     panels: list[dict[str, object]] = []
-    selected_models = _best_models_overall_with_data(meta=meta, summary=summary, n_models=n_models)
+    selected_models = _best_models_by_response(meta=meta, summary=summary)
+    if n_models < len(selected_models):
+        selected_models = selected_models[:n_models]
     for item in selected_models:
         x_df = item["x_df"]
         shap_df = item["shap_df"]
@@ -627,7 +604,7 @@ def generate_supplementary_shap_by_response() -> Path:
 def generate_figure4_dependence_panels(meta: pd.DataFrame) -> Path:
     summary = pd.read_csv(config.TABLES_DIR / "model_comparison_summary.csv")
     summary = _filter_summary_to_publication_scope(summary)
-    panels = _top_model_feature_panels(meta=meta, summary=summary, n_models=1)
+    panels = _top_model_feature_panels(meta=meta, summary=summary, n_models=3)
     n_cols = len(panels[0]["features"])
     fig, axes = plt.subplots(len(panels), n_cols, figsize=(4.1 * n_cols, 13.0), dpi=220)
     axes = np.atleast_2d(axes)
@@ -654,7 +631,7 @@ def generate_figure4_dependence_panels(meta: pd.DataFrame) -> Path:
         )
 
     fig.suptitle(
-        "Figure 4. SHAP dependence panels for the best overall model",
+        "Figure 4. SHAP dependence panels for the best model of each response",
         y=0.995,
     )
     fig.tight_layout()
