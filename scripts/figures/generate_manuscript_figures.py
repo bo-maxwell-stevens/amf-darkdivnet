@@ -32,7 +32,7 @@ SUPP_DIR = config.SHAREABLE_SUPPLEMENT_DIR
 DESCRIPTIVE_CORR_DIR = config.SHAREABLE_DESCRIPTIVE_DIR / "correlations"
 DESCRIPTIVE_MAPS_DIR = config.SHAREABLE_DESCRIPTIVE_DIR / "maps"
 FIGURE_RESPONSES = config.SHAREABLE_FIGURE_RESPONSES
-TOP_DIVERSITY_FEATURES = ["alpha", "pool", "compl"]
+PLANT_DIVERSITY_FEATURES = ["alpha", "dark", "pool", "compl"]
 TOP_PREDICTOR_EXCLUSIONS = {"pool", "compl"}
 FIGURE4_TOTAL_COLUMNS = 4
 FIGURE2_PANELS = [
@@ -281,7 +281,7 @@ def _best_non_diversity_predictors(summary: pd.DataFrame, n_features: int = 4) -
         shap_df["norm_shap"] = 0.0 if total <= 0 else shap_df["mean_abs_shap"] / total
         for item in shap_df.itertuples(index=False):
             feature = str(item.feature)
-            if feature in TOP_DIVERSITY_FEATURES or not config.is_shareable_figure_column(feature):
+            if feature in PLANT_DIVERSITY_FEATURES or not config.is_shareable_figure_column(feature):
                 continue
             scores[feature] = max(scores.get(feature, float("-inf")), float(item.norm_shap))
     ranked = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
@@ -306,7 +306,9 @@ def _top_model_feature_panels(meta: pd.DataFrame, summary: pd.DataFrame, n_model
         top_non_diversity_features = [
             feature
             for feature in mean_abs.index
-            if feature not in TOP_DIVERSITY_FEATURES and config.is_shareable_figure_column(feature)
+            if feature not in PLANT_DIVERSITY_FEATURES
+            and feature not in diversity_features
+            and config.is_shareable_figure_column(feature)
         ]
         top_non_diversity_features = top_non_diversity_features[:n_non_diversity_features]
         features = diversity_features + top_non_diversity_features
