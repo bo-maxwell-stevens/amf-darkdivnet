@@ -21,7 +21,6 @@ def main() -> None:
     print("COLUMN_SELECTION")
     print(f"baseline_predictor_count={len(selection.baseline_cols)}")
     print(f"baseline_predictors={selection.baseline_cols}")
-    print(f"microbiome_functional_columns={selection.microbiome_cols}")
     print(f"ambiguity_notes={selection.ambiguous_notes if selection.ambiguous_notes else 'None'}")
     print("DIVERSITY_SETS")
     for set_name, cols in selection.diversity_cols.items():
@@ -40,7 +39,7 @@ def main() -> None:
                     "response": response,
                     "predictor_set": set_name,
                     "n_samples_after_target_filter": prepared.n_rows_after_target_filter,
-                    "its_missing_filled_to_zero_counts": prepared.its_missing_filled_to_zero_counts,
+                    "missing_predictors_filled": prepared.its_missing_filled_to_zero_counts,
                     "n_samples_dropped_missing_predictors": prepared.n_rows_dropped_missing_predictors,
                     "n_samples_used": prepared.n_rows_complete_cases,
                     "n_predictors": len(prepared.predictors),

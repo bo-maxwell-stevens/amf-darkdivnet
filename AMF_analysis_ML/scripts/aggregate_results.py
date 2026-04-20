@@ -26,14 +26,10 @@ def _write_column_selection_report(df: pd.DataFrame, out_path: Path) -> None:
     lines = [
         "# Column Selection Report",
         "",
-        "## Baseline predictors (soil/environment + microbiome functional groups)",
+        "## Baseline predictors (soil/environment)",
         f"- Count: {len(selection.baseline_cols)}",
         f"- Columns: {', '.join(selection.baseline_cols)}",
-        "",
-        "## Microbiome functional group columns",
     ]
-    for key, value in selection.microbiome_cols.items():
-        lines.append(f"- {key}: {value}")
 
     lines.append("")
     lines.append("## Diversity predictor sets")

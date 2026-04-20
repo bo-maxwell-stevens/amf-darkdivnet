@@ -41,9 +41,8 @@ Random forest parameter distributions passed to `RandomizedSearchCV`:
   - `KFold` summary written as `cv_scores.csv` and `cv_summary.json`.
 
 ## 4) Predictor Variables
-### Baseline predictors (10)
+### Baseline predictors (7)
 - Soil/climate: `C_pct`, `pH_KCl`, `P_Mehlich3_mg_100g`, `K_Mehlich3_mg_100g`, `hfp.300`, `bio1now.100`, `bio12now.100`
-- Microbiome functional groups: `ITS_soil_saprotroph`, `ITS_plant_pathogen`, `ITS_ectomycorrhizal`
 
 ### Diversity predictor-set additions
 - `baseline_only`: none
@@ -72,19 +71,17 @@ The modeled target grid now matches the current manuscript figure scope: `AMF_AM
   - absolute pairwise correlation threshold 0.8,
   - columns dropped based on training set only and mirrored to test set,
   - no missing numeric predictors are filled before correlation estimation.
-- CLR transform applied to microbiome functional-group predictors (`ITS_*` selected in the model) using pseudocount `1e-6`.
 - Missing predictor handling:
-  - missing `ITS_*` predictor values are set to `0.0` before CLR preprocessing,
-  - rows are dropped only if non-ITS predictors remain missing after that zero-fill step,
+  - rows are dropped if any selected predictor is missing,
   - no median or most-frequent sklearn imputation is used in the modeling pipeline.
 - Modeling preprocessor:
   - numeric: passthrough,
   - categorical (if present): one-hot encoding (`handle_unknown='ignore'`) after any remaining missing-predictor filtering.
-- No feature-selection step is applied after preprocessing; models use all predictors remaining after correlation pruning and CLR preprocessing.
+- No feature-selection step is applied after preprocessing; models use all predictors remaining after correlation pruning.
 
 ## 7) Data Filtering Rules
 - Mandatory columns checked at preflight: all target columns, predictor-set resolvability.
-- Experiments can have different effective sample sizes because target-specific missing values are dropped first, then `ITS_*` predictors are zero-filled, and only rows with remaining non-ITS missing predictors are removed.
+- Experiments can have different effective sample sizes because target-specific missing values are dropped first and rows with missing selected predictors are then removed.
 
 ## 8) Performance Metrics and Outputs
 - Split-level metrics: `test_r2`, `test_rmse`, `test_mae`, `test_spearman`.

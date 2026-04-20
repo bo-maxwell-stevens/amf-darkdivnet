@@ -15,7 +15,7 @@ Removed from v1 target set:
 
 ## Predictor Sets
 
-- `baseline_only` (soil + climate + ITS functional diversity predictors only; now uses `C_pct` instead of `N_pct`)
+- `baseline_only` (soil + climate predictors only; now uses `C_pct` instead of `N_pct`)
 - `alpha`
 - `dark`
 - `alpha__dark`

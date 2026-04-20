@@ -57,12 +57,12 @@ def main() -> int:
 
         if prepared.n_rows_complete_cases < 20:
             warnings.append(
-                "Experiment has low rows after ITS zero-fill and remaining missing-predictor filtering "
+                "Experiment has low rows after missing-predictor filtering "
                 f"({prepared.n_rows_complete_cases}): {exp['experiment_id']}"
             )
         if prepared.n_rows_complete_cases < 2:
             errors.append(
-                "Experiment has fewer than 2 rows after ITS zero-fill and remaining missing-predictor filtering: "
+                "Experiment has fewer than 2 rows after missing-predictor filtering: "
                 f"{exp['experiment_id']}"
             )
 
