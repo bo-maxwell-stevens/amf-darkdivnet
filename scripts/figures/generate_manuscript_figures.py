@@ -237,7 +237,10 @@ def _best_models_overall(summary: pd.DataFrame, n_models: int = 4) -> pd.DataFra
 def _best_models_by_response(meta: pd.DataFrame, summary: pd.DataFrame) -> list[dict[str, object]]:
     selected: list[dict[str, object]] = []
     for response in FIGURE_RESPONSES:
-        response_summary = summary[summary["target_col"] == response].copy()
+        response_summary = summary[
+            (summary["target_col"] == response)
+            & (summary["predictor_set"].isin(FIGURE3_MAIN_PREDICTOR_SETS))
+        ].copy()
         if response_summary.empty:
             continue
         best_row = response_summary.sort_values("test_r2_mean", ascending=False).iloc[0]
@@ -254,7 +257,7 @@ def _best_models_by_response(meta: pd.DataFrame, summary: pd.DataFrame) -> list[
         )
     if len(selected) != len(FIGURE_RESPONSES):
         raise RuntimeError(
-            f"Found only {len(selected)} best-by-response models for Figure 4; expected {len(FIGURE_RESPONSES)}"
+            f"Found only {len(selected)} best-by-response Figure 3 models for Figure 4; expected {len(FIGURE_RESPONSES)}"
         )
     return selected
 
