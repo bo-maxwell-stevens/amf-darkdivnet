@@ -158,20 +158,13 @@ def _draw_association_network(df: pd.DataFrame, response_cols: list[str], out_pa
         ax.add_patch(node)
         ax.text(
             x,
-            y + 0.015,
+            y,
             display_response(response),
             ha="center",
             va="center",
             fontsize=12,
             weight="bold",
         )
-        if response == "AMF_AMF":
-            subtitle = "Hill-q1 diversity"
-        elif response == "plfa_s16_1w5":
-            subtitle = "Lipid biomass proxy"
-        else:
-            subtitle = "Lipid biomass proxy"
-        ax.text(x, y - 0.045, subtitle, ha="center", va="center", fontsize=9, color="#4d5c56")
 
     ax.text(
         0.02,
