@@ -7,7 +7,11 @@ import sys
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.patches import FancyArrowPatch
+from matplotlib.patches import Circle
 from scipy.stats import pearsonr
+from scipy.stats import kendalltau
+from scipy.stats import spearmanr
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,12 +20,14 @@ sys.path.insert(0, str(ML_DIR))
 
 from src import config  # noqa: E402
 from src.labels import display_feature  # noqa: E402
+from src.labels import display_response  # noqa: E402
 
 
 SUPP_DIR = config.SHAREABLE_SUPPLEMENT_DIR
 DESC_CORR_DIR = config.SHAREABLE_DESCRIPTIVE_DIR / "correlations"
 TABLES_DIR = config.TABLES_DIR
 FIGURE_RESPONSES = config.SHAREABLE_FIGURE_RESPONSES
+RESPONSE_TRIO = ["AMF_AMF", "plfa_s16_1w5", "nlfa_16_1w5"]
 
 PREDICTOR_COLUMNS = [
     "C_pct",
@@ -53,6 +59,181 @@ def _r2(x: pd.Series, y: pd.Series) -> float:
     if np.isnan(corr):
         return float("nan")
     return float(corr * corr)
+
+
+def _format_p_value(pval: float) -> str:
+    if np.isnan(pval):
+        return "p=NA"
+    if pval < 1e-3:
+        return "p<0.001"
+    return f"p={pval:.3f}"
+
+
+def _response_pair_metrics(df: pd.DataFrame, x_col: str, y_col: str) -> dict[str, float | int]:
+    work = df[[x_col, y_col]].copy()
+    work[x_col] = pd.to_numeric(work[x_col], errors="coerce")
+    work[y_col] = pd.to_numeric(work[y_col], errors="coerce")
+    work = work.dropna().copy()
+    if len(work) < 3:
+        raise ValueError(f"Not enough overlapping values for {x_col} vs {y_col}")
+
+    pearson_r, pearson_p = pearsonr(work[x_col], work[y_col])
+    spearman_rho, spearman_p = spearmanr(work[x_col], work[y_col])
+    kendall_tau, kendall_p = kendalltau(work[x_col], work[y_col])
+    return {
+        "n": int(len(work)),
+        "pearson_r": float(pearson_r),
+        "pearson_p": float(pearson_p),
+        "spearman_rho": float(spearman_rho),
+        "spearman_p": float(spearman_p),
+        "kendall_tau": float(kendall_tau),
+        "kendall_p": float(kendall_p),
+    }
+
+
+def _draw_association_network(df: pd.DataFrame, response_cols: list[str], out_path: Path) -> None:
+    positions = {
+        "AMF_AMF": (0.50, 0.78),
+        "plfa_s16_1w5": (0.24, 0.30),
+        "nlfa_16_1w5": (0.76, 0.30),
+    }
+    pair_specs = [
+        ("AMF_AMF", "plfa_s16_1w5"),
+        ("AMF_AMF", "nlfa_16_1w5"),
+        ("plfa_s16_1w5", "nlfa_16_1w5"),
+    ]
+
+    metrics = {(a, b): _response_pair_metrics(df, a, b) for a, b in pair_specs}
+    max_abs_rho = max(abs(float(item["spearman_rho"])) for item in metrics.values())
+    max_abs_rho = max(max_abs_rho, 1e-6)
+
+    fig, ax = plt.subplots(figsize=(10.5, 8.2), dpi=220)
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.axis("off")
+
+    for left, right in pair_specs:
+        x1, y1 = positions[left]
+        x2, y2 = positions[right]
+        vals = metrics[(left, right)]
+        rho = float(vals["spearman_rho"])
+        width = 1.8 + 9.5 * (abs(rho) / max_abs_rho)
+        color = "#2f6f62" if rho >= 0 else "#b4543a"
+        arrow = FancyArrowPatch(
+            (x1, y1),
+            (x2, y2),
+            arrowstyle="-",
+            linewidth=width,
+            color=color,
+            alpha=0.72,
+            shrinkA=28,
+            shrinkB=28,
+            capstyle="round",
+            joinstyle="round",
+        )
+        ax.add_patch(arrow)
+
+        mid_x = (x1 + x2) / 2
+        mid_y = (y1 + y2) / 2
+        dx = x2 - x1
+        dy = y2 - y1
+        norm = max((dx**2 + dy**2) ** 0.5, 1e-6)
+        perp_x = -dy / norm
+        perp_y = dx / norm
+        label_x = mid_x + 0.04 * perp_x
+        label_y = mid_y + 0.04 * perp_y
+        ax.text(
+            label_x,
+            label_y,
+            f"Spearman ρ={vals['spearman_rho']:.2f}\n{_format_p_value(float(vals['spearman_p']))}\nKendall τ={vals['kendall_tau']:.2f}",
+            ha="center",
+            va="center",
+            fontsize=9,
+            bbox={"boxstyle": "round,pad=0.3", "facecolor": "white", "edgecolor": "none", "alpha": 0.92},
+        )
+
+    for response in response_cols:
+        x, y = positions[response]
+        node = Circle((x, y), radius=0.12, facecolor="#f5efe6", edgecolor="#6b7d75", linewidth=1.6)
+        ax.add_patch(node)
+        ax.text(
+            x,
+            y + 0.015,
+            display_response(response),
+            ha="center",
+            va="center",
+            fontsize=12,
+            weight="bold",
+        )
+        if response == "AMF_AMF":
+            subtitle = "Hill-q1 diversity"
+        elif response == "plfa_s16_1w5":
+            subtitle = "Lipid biomass proxy"
+        else:
+            subtitle = "Lipid biomass proxy"
+        ax.text(x, y - 0.045, subtitle, ha="center", va="center", fontsize=9, color="#4d5c56")
+
+    ax.text(
+        0.02,
+        0.98,
+        "Arrow thickness scales with |Spearman ρ|. Green = positive association, orange = negative association.",
+        transform=ax.transAxes,
+        ha="left",
+        va="top",
+        fontsize=9,
+    )
+    ax.set_title("Supplementary nonparametric association diagram for AMF diversity and lipid proxies", fontsize=14, pad=14)
+    fig.tight_layout()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path)
+    plt.close(fig)
+
+
+def _plot_response_pair_scatterplots(df: pd.DataFrame, out_path: Path) -> None:
+    pair_specs = [
+        ("AMF_AMF", "plfa_s16_1w5"),
+        ("AMF_AMF", "nlfa_16_1w5"),
+    ]
+    fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.8), dpi=220)
+
+    for ax, (x_col, y_col) in zip(np.atleast_1d(axes), pair_specs, strict=False):
+        work = df[[x_col, y_col]].copy()
+        work[x_col] = pd.to_numeric(work[x_col], errors="coerce")
+        work[y_col] = pd.to_numeric(work[y_col], errors="coerce")
+        work = work.dropna().copy()
+        vals = _response_pair_metrics(df, x_col, y_col)
+
+        ax.scatter(work[x_col], work[y_col], s=22, alpha=0.62, color="#2f6f62", edgecolors="white", linewidths=0.25)
+        coeffs = np.polyfit(work[x_col], work[y_col], deg=1)
+        xx = np.linspace(work[x_col].min(), work[x_col].max(), 100)
+        ax.plot(xx, np.poly1d(coeffs)(xx), color="#b4543a", linewidth=1.6, alpha=0.9)
+        ax.set_xlabel(display_response(x_col), fontsize=10)
+        ax.set_ylabel(display_response(y_col), fontsize=10)
+        ax.set_title(f"{display_response(y_col)} vs {display_response(x_col)}", fontsize=11)
+        ax.text(
+            0.03,
+            0.97,
+            "\n".join(
+                [
+                    f"n={vals['n']}",
+                    f"Pearson r={vals['pearson_r']:.2f}, {_format_p_value(float(vals['pearson_p']))}",
+                    f"Spearman ρ={vals['spearman_rho']:.2f}, {_format_p_value(float(vals['spearman_p']))}",
+                    f"Kendall τ={vals['kendall_tau']:.2f}, {_format_p_value(float(vals['kendall_p']))}",
+                ]
+            ),
+            transform=ax.transAxes,
+            ha="left",
+            va="top",
+            fontsize=8.5,
+            bbox={"boxstyle": "round,pad=0.28", "facecolor": "white", "edgecolor": "none", "alpha": 0.9},
+        )
+        ax.grid(alpha=0.18, linewidth=0.55)
+
+    fig.suptitle("Supplementary scatterplots for AMF diversity and lipid biomass proxies", y=0.99, fontsize=13)
+    fig.tight_layout()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path)
+    plt.close(fig)
 
 
 def _pairwise_predictor_stats(df: pd.DataFrame, columns: list[str], min_r2: float) -> list[dict[str, object]]:
@@ -232,10 +413,21 @@ def main() -> None:
         responses=[col for col in response_cols if col in df.columns],
         out_path=DESC_CORR_DIR / "predictor_response_correlations.png",
     )
+    _draw_association_network(
+        df=df,
+        response_cols=[col for col in RESPONSE_TRIO if col in df.columns],
+        out_path=SUPP_DIR / "FigureS5_response_association_network.png",
+    )
+    _plot_response_pair_scatterplots(
+        df=df,
+        out_path=SUPP_DIR / "FigureS6_amf_biomass_proxy_scatterplots.png",
+    )
 
     print(f"Wrote {SUPP_DIR / 'FigureS1_predictor_correlations.png'}")
     print(f"Wrote {SUPP_DIR / 'FigureS2_response_correlations.png'}")
     print(f"Wrote {DESC_CORR_DIR / 'predictor_response_correlations.png'}")
+    print(f"Wrote {SUPP_DIR / 'FigureS5_response_association_network.png'}")
+    print(f"Wrote {SUPP_DIR / 'FigureS6_amf_biomass_proxy_scatterplots.png'}")
 
 
 if __name__ == "__main__":
