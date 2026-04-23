@@ -31,7 +31,8 @@ FEATURE_LABELS = {
 }
 
 PREDICTOR_SET_LABELS = {
-    "baseline_only": "Baseline",
+    "env_only": "Environment only",
+    "baseline_only": "Environment + ITS",
     "alpha": "Alpha diversity",
     "dark": "Dark diversity",
     "alpha__dark": "Alpha + dark diversity",

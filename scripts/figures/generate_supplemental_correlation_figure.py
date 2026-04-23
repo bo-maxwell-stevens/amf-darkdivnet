@@ -10,7 +10,6 @@ import pandas as pd
 from matplotlib.patches import FancyArrowPatch
 from matplotlib.patches import Circle
 from scipy.stats import pearsonr
-from scipy.stats import kendalltau
 from scipy.stats import spearmanr
 
 
@@ -79,15 +78,12 @@ def _response_pair_metrics(df: pd.DataFrame, x_col: str, y_col: str) -> dict[str
 
     pearson_r, pearson_p = pearsonr(work[x_col], work[y_col])
     spearman_rho, spearman_p = spearmanr(work[x_col], work[y_col])
-    kendall_tau, kendall_p = kendalltau(work[x_col], work[y_col])
     return {
         "n": int(len(work)),
         "pearson_r": float(pearson_r),
         "pearson_p": float(pearson_p),
         "spearman_rho": float(spearman_rho),
         "spearman_p": float(spearman_p),
-        "kendall_tau": float(kendall_tau),
-        "kendall_p": float(kendall_p),
     }
 
 
@@ -145,7 +141,7 @@ def _draw_association_network(df: pd.DataFrame, response_cols: list[str], out_pa
         ax.text(
             label_x,
             label_y,
-            f"Spearman ρ={vals['spearman_rho']:.2f}\n{_format_p_value(float(vals['spearman_p']))}\nKendall τ={vals['kendall_tau']:.2f}",
+            f"Spearman ρ={vals['spearman_rho']:.2f}\n{_format_p_value(float(vals['spearman_p']))}",
             ha="center",
             va="center",
             fontsize=9,
@@ -211,7 +207,6 @@ def _plot_response_pair_scatterplots(df: pd.DataFrame, out_path: Path) -> None:
                     f"n={vals['n']}",
                     f"Pearson r={vals['pearson_r']:.2f}, {_format_p_value(float(vals['pearson_p']))}",
                     f"Spearman ρ={vals['spearman_rho']:.2f}, {_format_p_value(float(vals['spearman_p']))}",
-                    f"Kendall τ={vals['kendall_tau']:.2f}, {_format_p_value(float(vals['kendall_p']))}",
                 ]
             ),
             transform=ax.transAxes,

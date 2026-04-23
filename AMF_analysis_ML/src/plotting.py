@@ -55,6 +55,8 @@ def plot_r2_heatmap(
     display_df.columns = [display_predictor_set(predictor_set) for predictor_set in raw_columns]
     matrix = display_df.to_numpy(dtype=float)
 
+    gap_after_cols = {"env_only", "baseline_only"}
+
     positive_ramp = colors.LinearSegmentedColormap.from_list(
         "white_to_sage",
         ["#ffffff", "#f4f6f2", "#e3ece4", "#c8dacc", "#92b2a4"],
@@ -64,18 +66,17 @@ def plot_r2_heatmap(
 
     fig, ax = plt.subplots(figsize=(max(9.5, len(display_df.columns) * 1.2), max(6, len(responses) * 0.55)))
 
-    gap_width = 0.9 if "baseline_only" in raw_columns else 0.0
+    gap_width = 0.9 if any(col in gap_after_cols for col in raw_columns) else 0.0
     x_positions = []
     x = 0.0
     for col in raw_columns:
         x_positions.append(x)
         x += 1.0
-        if col == "baseline_only":
+        if col in gap_after_cols:
             x += gap_width
 
     cell_w = 1.0
     cell_h = 1.0
-    baseline_idx = raw_columns.index("baseline_only") if "baseline_only" in raw_columns else None
 
     for i in range(len(responses)):
         y = len(responses) - 1 - i
@@ -93,31 +94,24 @@ def plot_r2_heatmap(
                 continue
             ax.text(x0, y, f"{val:.2f}", ha="center", va="center", fontsize=8, color="black")
 
-    if baseline_idx is not None:
-        baseline_x = x_positions[baseline_idx] - 0.5
+    group_start = 0
+    for idx, col in enumerate(raw_columns):
+        is_group_end = idx == len(raw_columns) - 1 or col in gap_after_cols
+        if not is_group_end:
+            continue
+        start_x = x_positions[group_start] - 0.5
+        end_x = x_positions[idx] + 0.5
         ax.add_patch(
             patches.Rectangle(
-                (baseline_x, -0.5),
-                cell_w,
+                (start_x, -0.5),
+                end_x - start_x,
                 len(responses),
                 fill=False,
                 edgecolor="black",
                 linewidth=1.6,
             )
         )
-        if baseline_idx + 1 < len(x_positions):
-            other_x = x_positions[baseline_idx + 1] - 0.5
-            other_w = (x_positions[-1] - x_positions[baseline_idx + 1]) + cell_w
-            ax.add_patch(
-                patches.Rectangle(
-                    (other_x, -0.5),
-                    other_w,
-                    len(responses),
-                    fill=False,
-                    edgecolor="black",
-                    linewidth=1.6,
-                )
-            )
+        group_start = idx + 1
 
     sm = plt.cm.ScalarMappable(cmap=positive_ramp, norm=positive_norm)
     sm.set_array([])

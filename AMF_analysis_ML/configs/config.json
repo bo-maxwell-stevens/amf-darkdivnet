@@ -15,6 +15,7 @@
     "bio12now.100"
   ],
   "diversity_feature_sets": {
+    "env_only": [],
     "baseline_only": [],
     "alpha": [
       "alpha"

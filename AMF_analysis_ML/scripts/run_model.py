@@ -76,15 +76,16 @@ def main() -> None:
     prepared = prepare_experiment_data(df_raw=df, target_col=target_col, predictor_set=predictor_set)
     logger.info("Predictor count=%s", len(prepared.predictors))
     logger.info("Predictors: %s", prepared.predictors)
+    logger.info("Microbiome columns used: %s", prepared.selection.microbiome_cols)
     logger.info(
-        "Rows after target filter=%s | missing predictors filled=%s | dropped for missing predictors=%s | rows used=%s",
+        "Rows after target filter=%s | ITS missing values set to zero=%s | dropped for remaining missing predictors=%s | rows used=%s",
         prepared.n_rows_after_target_filter,
         prepared.its_missing_filled_to_zero_counts,
         prepared.n_rows_dropped_missing_predictors,
         prepared.n_rows_complete_cases,
     )
     if prepared.missing_predictor_counts:
-        logger.info("Predictor missingness before complete-case filtering: %s", prepared.missing_predictor_counts)
+        logger.info("Remaining predictor missingness after ITS zero-fill: %s", prepared.missing_predictor_counts)
 
     model_dir = ensure_dir(config.MODELS_ROOT / args.experiment_id)
     ensure_dir(config.FIGURES_DIR)

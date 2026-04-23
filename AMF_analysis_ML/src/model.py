@@ -408,9 +408,9 @@ def run_model_pipeline(
             key: (int(value) if isinstance(value, np.integer) else value)
             for key, value in search_full.best_params_.items()
         },
-        "filled_missing_predictor_counts": prepared.its_missing_filled_to_zero_counts,
+        "its_missing_filled_to_zero_counts": prepared.its_missing_filled_to_zero_counts,
         "missing_predictor_counts": prepared.missing_predictor_counts,
-        "predictor_missing_value_rule": "Drop rows with missing predictors before modeling.",
+        "predictor_missing_value_rule": "Set missing ITS microbiome predictors to 0.0 before CLR preprocessing; drop rows only if non-ITS predictors remain missing.",
         "smoke_test": bool(options.smoke_test),
     }
 
@@ -437,7 +437,7 @@ def run_model_pipeline(
             "n_rows_after_target_filter": int(prepared.n_rows_after_target_filter),
             "n_rows_dropped_missing_predictors": int(prepared.n_rows_dropped_missing_predictors),
             "n_rows_complete_cases": int(prepared.n_rows_complete_cases),
-            "filled_missing_predictor_counts": prepared.its_missing_filled_to_zero_counts,
+            "its_missing_filled_to_zero_counts": prepared.its_missing_filled_to_zero_counts,
             "missing_predictor_counts": prepared.missing_predictor_counts,
             "predictor_missing_value_rule": metrics_repeated["predictor_missing_value_rule"],
             "soil_features": config.SOIL_FEATURES,

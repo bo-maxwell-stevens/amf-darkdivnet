@@ -26,10 +26,14 @@ def _write_column_selection_report(df: pd.DataFrame, out_path: Path) -> None:
     lines = [
         "# Column Selection Report",
         "",
-        "## Baseline predictors (soil/environment)",
+        "## Baseline predictors (soil/environment + microbiome functional groups)",
         f"- Count: {len(selection.baseline_cols)}",
         f"- Columns: {', '.join(selection.baseline_cols)}",
+        "",
+        "## Microbiome functional group columns",
     ]
+    for key, value in selection.microbiome_cols.items():
+        lines.append(f"- {key}: {value}")
 
     lines.append("")
     lines.append("## Diversity predictor sets")
@@ -215,7 +219,16 @@ def main() -> None:
             missing_path.unlink()
 
     heatmap_path = config.SHAREABLE_MAIN_DIR / "Figure3_model_heatmap.png"
-    main_predictor_sets = ["baseline_only", "alpha", "pool", "completeness", "pool__completeness"]
+    main_predictor_sets = [
+        "env_only",
+        "baseline_only",
+        "alpha",
+        "dark",
+        "alpha__dark",
+        "pool",
+        "completeness",
+        "pool__completeness",
+    ]
     plot_r2_heatmap(
         summary_df=summary_df,
         out_path=heatmap_path,

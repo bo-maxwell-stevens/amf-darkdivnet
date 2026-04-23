@@ -42,6 +42,7 @@ FIGURE2_PANELS = [
     {"response": "plfa_s16_1w5", "predictor": "pool"},
 ]
 FIGURE3_MAIN_PREDICTOR_SETS = [
+    "env_only",
     "baseline_only",
     "alpha",
     "dark",

@@ -11,6 +11,7 @@ from src import config
 
 @dataclass
 class ColumnSelectionResult:
+    environmental_cols: list[str]
     baseline_cols: list[str]
     microbiome_cols: dict[str, str]
     diversity_cols: dict[str, list[str]]
@@ -85,7 +86,33 @@ def resolve_column_sets(df: pd.DataFrame) -> ColumnSelectionResult:
     if missing_soil:
         raise ValueError(f"Missing required soil/environment columns: {missing_soil}")
 
-    microbiome: dict[str, str] = {}
+    sap_col, sap_notes = _resolve_exact_or_contains(
+        columns=columns,
+        preferred_exact=["ITS_soil_saprotroph"],
+        contains_tokens=["saprotroph"],
+        exclude_tokens=["wood", "litter", "dung", "pollen", "nectar"],
+    )
+    notes.extend(sap_notes)
+
+    pathogen_col, pathogen_notes = _resolve_exact_or_contains(
+        columns=columns,
+        preferred_exact=["ITS_plant_pathogen"],
+        contains_tokens=["pathogen"],
+    )
+    notes.extend(pathogen_notes)
+
+    ecto_col, ecto_notes = _resolve_exact_or_contains(
+        columns=columns,
+        preferred_exact=["ITS_ectomycorrhizal"],
+        contains_tokens=["ectomycorrh"],
+    )
+    notes.extend(ecto_notes)
+
+    microbiome = {
+        "soil_saprotroph": sap_col,
+        "plant_pathogen": pathogen_col,
+        "ectomycorrhizal": ecto_col,
+    }
 
     diversity_cols: dict[str, list[str]] = {}
     normalized_lookup = {_normalize(col): col for col in columns}
@@ -110,10 +137,14 @@ def resolve_column_sets(df: pd.DataFrame) -> ColumnSelectionResult:
             raise ValueError(f"Could not resolve diversity column '{req}' for set {set_name}")
         diversity_cols[set_name] = resolved
 
-    baseline = list(config.SOIL_FEATURES)
+    environmental = list(config.SOIL_FEATURES)
+    environmental = [col for col in environmental if col in columns]
+
+    baseline = [*environmental, *microbiome.values()]
     baseline = [col for col in baseline if col in columns]
 
     return ColumnSelectionResult(
+        environmental_cols=environmental,
         baseline_cols=baseline,
         microbiome_cols=microbiome,
         diversity_cols=diversity_cols,
@@ -126,7 +157,8 @@ def select_predictors(df: pd.DataFrame, predictor_set: str) -> tuple[pd.DataFram
     if predictor_set not in selection.diversity_cols:
         raise ValueError(f"Unknown predictor_set: {predictor_set}")
 
-    predictors = [*selection.baseline_cols, *selection.diversity_cols[predictor_set]]
+    base_predictors = selection.environmental_cols if predictor_set == "env_only" else selection.baseline_cols
+    predictors = [*base_predictors, *selection.diversity_cols[predictor_set]]
     predictors = [col for col in predictors if col in df.columns]
     predictors = list(dict.fromkeys(predictors))
 
@@ -176,7 +208,7 @@ def prepare_experiment_data(
 
     if not complete_case_mask.any():
         raise ValueError(
-            "No usable rows remain after missing-predictor filtering for "
+            "No usable rows remain after ITS zero-fill and remaining missing-predictor filtering for "
             f"target={target_col}, predictor_set={predictor_set}."
         )
 
