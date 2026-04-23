@@ -8,16 +8,15 @@
 - `figures_for_sharing/descriptive`
 - `Output_AMF_analysis_ML/Tables`
 
-## Inventory Counts (current snapshot)
-- Shareable figures are now centralized under `figures_for_sharing/`.
-- Shareable files currently present under `figures_for_sharing/`: 59.
-- Table/report files in `Output_AMF_analysis_ML/Tables`: 40.
+## Inventory Notes
+- Shareable figures are centralized under `figures_for_sharing/`.
+- Regenerated tables and reports for the ML workflow live under `Output_AMF_analysis_ML/Tables`.
 
 ## Figure Entries
 
 | Figure name | Source script (if identifiable) | Input data | Output file path |
 |---|---|---|---|
-| Test R2 heatmap across response x predictor sets | `scripts/figures/generate_manuscript_figures.py` using `src.plotting.plot_r2_heatmap` | `Output_AMF_analysis_ML/Tables/model_comparison_summary.csv` | `figures_for_sharing/main/Figure3_model_heatmap.png` (restricted to `baseline_only`, `alpha`, `pool`, `completeness`, and `pool__completeness` for `AMF_AMF`, `plfa_s16_1w5`, and `nlfa_16_1w5`; separates `baseline_only` as its own bordered block, shows negatives in grey, and uses a capped `0.50` positive colorbar) |
+| Test R2 heatmap across response x predictor sets | `scripts/figures/generate_manuscript_figures.py` using `src.plotting.plot_r2_heatmap` | `Output_AMF_analysis_ML/Tables/model_comparison_summary.csv` | `figures_for_sharing/main/Figure3_model_heatmap.png` (restricted to `env_only`, `baseline_only`, `alpha`, `dark`, `alpha__dark`, `pool`, `completeness`, and `pool__completeness` for `AMF_AMF`, `plfa_s16_1w5`, and `nlfa_16_1w5`; places whitespace after `env_only` and `baseline_only` to separate the environment-only block, the environment + ITS block, and the plant-diversity models; shows negatives in grey, and uses a capped `0.30` positive colorbar) |
 | Main 3 x 3 atlas of plant diversity, response maps, and response correlations | `scripts/figures/generate_manuscript_figures.py` | `Output_AMF_Metadata/darkdivnet_amf_merged_metadata.csv` | `figures_for_sharing/main/Figure1_sampling_and_predictors.png` |
 | Main predictor-response correlation panels | `scripts/figures/generate_manuscript_figures.py` | `Output_AMF_Metadata/darkdivnet_amf_merged_metadata.csv` | `figures_for_sharing/main/Figure2_predictor_response_panels.png` (curated panels: `AMF Hill-q1 diversity` vs `Species pool`, `AMF Hill-q1 diversity` vs `Soil pH`, `PLFA 16:1w5` vs `Soil C`, and `PLFA 16:1w5` vs `Species pool`) |
 | Main SHAP dependence grid (top three models; top two non-pool predictors plus pool and completeness) | `scripts/figures/generate_manuscript_figures.py` | merged metadata + `Output_AMF_analysis_ML/Models/<experiment_id>/model_bundle.joblib` | `figures_for_sharing/main/Figure4_shap_dependence_panels.png` |

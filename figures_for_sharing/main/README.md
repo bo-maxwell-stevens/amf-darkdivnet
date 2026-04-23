@@ -17,9 +17,9 @@ Why it matters: these panels provide intuitive examples of the positive relation
 ## Figure 3
 `Figure3_model_heatmap.png`
 
-Shows repeated-split test R2 values for the AMF Hill-q1 diversity and lipid responses across the baseline, alpha, pool, completeness, and pool-plus-completeness predictor sets, with cells below zero shown in grey and positive values shown on a capped light color scale.
+Shows repeated-split test R2 values for the AMF Hill-q1 diversity and lipid responses across the environment-only, environment + ITS, and plant-diversity predictor sets, with whitespace between those three blocks, cells below zero shown in grey, and positive values shown on a capped light color scale.
 
-Why it matters: this is the main model-comparison figure for the narrowed manuscript scope and keeps the manuscript emphasis on baseline, alpha, pool, and completeness comparisons while moving dark-diversity variants to the supplement.
+Why it matters: this is the main model-comparison figure for the narrowed manuscript scope and now makes it easier to compare the pure environmental baseline, the environment + ITS baseline, and the plant-diversity-augmented models at a glance.
 
 ## Figure 4
 `Figure4_shap_dependence_panels.png`

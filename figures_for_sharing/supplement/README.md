@@ -31,13 +31,13 @@ Why it matters: this figure summarizes which predictors repeatedly contribute mo
 ## Figure S5
 `FigureS5_response_association_network.png`
 
-Shows a conceptual association diagram for AMF Hill-q1 diversity, PLFA 16:1w5, and NLFA 16:1w5, with line thickness scaled to absolute Spearman correlation and annotations for both Spearman and Kendall statistics.
+Shows a conceptual association diagram for AMF Hill-q1 diversity, PLFA 16:1w5, and NLFA 16:1w5, with line thickness scaled to absolute Spearman correlation and annotations for Spearman statistics.
 
 Why it matters: this figure gives a compact nonparametric overview of how the three response variables move together without emphasizing a specific functional form.
 
 ## Figure S6
 `FigureS6_amf_biomass_proxy_scatterplots.png`
 
-Shows the raw scatterplots for AMF Hill-q1 diversity versus PLFA 16:1w5 and NLFA 16:1w5, annotated with Pearson, Spearman, and Kendall correlation statistics.
+Shows the raw scatterplots for AMF Hill-q1 diversity versus PLFA 16:1w5 and NLFA 16:1w5, annotated with Pearson and Spearman correlation statistics.
 
 Why it matters: this figure pairs the conceptual association diagram with the underlying point clouds, so collaborators can see both the direction and dispersion of the relationships.

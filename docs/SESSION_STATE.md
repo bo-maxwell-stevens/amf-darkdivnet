@@ -1,6 +1,6 @@
 # Session State
 
-Last updated: 2026-03-18
+Last updated: 2026-04-23
 
 ## Current Branch
 
@@ -32,7 +32,10 @@ Last updated: 2026-03-18
   - `PLFA 16:1w5` vs `Species pool`
 - Updated Figure 2 p-value labels to display `p < 0.001` for very small values.
 - Updated Figure 3 to separate `baseline_only` from plant-diversity-augmented models with real whitespace and separate borders.
-- Updated Figure 3 to use a grey-for-negative and white-to-light-sage positive ramp with a fixed `0.00-0.50` colorbar.
+- Added predictor set `env_only` for soil/environment-only models and redefined `baseline_only` as the environment + ITS functional-group baseline.
+- Updated Figure 3 to show `env_only`, whitespace, `baseline_only`, whitespace, then the plant-diversity models.
+- Updated Figure 3 to use a grey-for-negative and white-to-light-sage positive ramp with a fixed `0.00-0.30` colorbar.
+- Synced fresh `Output_AMF_analysis_ML/` results back from Rocket and regenerated the tracked manuscript, supplement, SHAP, and feature-importance figures.
 - Renumbered the SHAP dependence grid as `Figure 4`.
 - Excluded `amf_prop_reads_cultured` from the current manuscript figure set while keeping it in the modeled response set.
 - Narrowed the tracked figure outputs to `AMF_AMF` (AMF Hill-q1 diversity), `plfa_s16_1w5`, and `nlfa_16_1w5`, removing culturability and AM functional-trait response figures from the shareable figure tree.

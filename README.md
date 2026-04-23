@@ -55,7 +55,7 @@ Detailed run instructions are in `docs/reproducibility.md`.
 5. Aggregate results:
    - `conda run -n amf-darkdivnet python AMF_analysis_ML/scripts/aggregate_results.py`
 
-Current HPC model scope is limited to `AMF_AMF`, `plfa_s16_1w5`, and `nlfa_16_1w5`, using the current baseline soil/environment predictor set with `C_pct` replacing `N_pct`.
+Current HPC model scope is limited to `AMF_AMF`, `plfa_s16_1w5`, and `nlfa_16_1w5`, comparing an `env_only` soil/environment model, a `baseline_only` environment-plus-ITS functional-group model, and the plant-diversity-augmented predictor sets, with `C_pct` replacing `N_pct`.
 
 ## Notes
 

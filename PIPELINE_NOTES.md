@@ -155,7 +155,7 @@ python AMF_analysis_ML/scripts/dry_run_design.py
 A curated heatmap style is being used:
 
 - Negative values: grey
-- Positive values: white to light sage ramp, capped at `0.50` on the colorbar
+- Positive values: white to light sage ramp, capped at `0.30` on the colorbar
 
 Latest selected-response heatmap file:
 

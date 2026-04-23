@@ -43,6 +43,15 @@
 - Simplified Figure 2 p-value labels to show `p < 0.001` for very small values.
 - Customized Figure 2 panel pairings to highlight `AMF diversity (Hill q=1)` vs `Species pool` / `pH_KCl` and `PLFA 16:1w5` vs `C_pct` / `Species pool`.
 
+## 2026-04-23
+
+- Synced the completed Rocket outputs back into the local repository workspace from `/gpfs/helios/home/stevens/darkdivnet/Code/Output_AMF_analysis_ML/`.
+- Added `env_only` as a distinct soil/environment-only predictor set.
+- Recast `baseline_only` as the environment + ITS functional-group comparison model.
+- Updated Figure 3 to show `env_only`, whitespace, `baseline_only`, whitespace, then the plant-diversity models.
+- Regenerated the aggregate results tables, manuscript figures, supplementary figures, SHAP outputs, and top-feature figures.
+- Simplified the supplementary response-association figure annotations to show Pearson and Spearman statistics without Kendall metrics.
+
 ## Pending follow-up
 
 - Incorporate coauthor feedback into captions, manuscript framing, and any follow-up figure revisions.

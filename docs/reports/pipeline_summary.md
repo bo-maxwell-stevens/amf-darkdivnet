@@ -41,11 +41,17 @@ Random forest parameter distributions passed to `RandomizedSearchCV`:
   - `KFold` summary written as `cv_scores.csv` and `cv_summary.json`.
 
 ## 4) Predictor Variables
-### Baseline predictors (7)
+### Environmental predictors (7)
 - Soil/climate: `C_pct`, `pH_KCl`, `P_Mehlich3_mg_100g`, `K_Mehlich3_mg_100g`, `hfp.300`, `bio1now.100`, `bio12now.100`
 
+### ITS functional-group predictors (3)
+- `ITS_soil_saprotroph`
+- `ITS_plant_pathogen`
+- `ITS_ectomycorrhizal`
+
 ### Diversity predictor-set additions
-- `baseline_only`: none
+- `env_only`: none
+- `baseline_only`: ITS functional-group predictors only
 - `alpha`: `alpha`
 - `dark`: `dark`
 - `alpha__dark`: `alpha`, `dark`
@@ -59,7 +65,7 @@ Configured targets (`target_columns`):
 - `nlfa_16_1w5`
 - `AMF_AMF`
 
-Total experiments: 3 responses x 7 predictor sets = 21.
+Total experiments: 3 responses x 8 predictor sets = 24.
 
 The modeled target grid now matches the current manuscript figure scope: `AMF_AMF`, `plfa_s16_1w5`, and `nlfa_16_1w5`.
 
@@ -72,7 +78,8 @@ The modeled target grid now matches the current manuscript figure scope: `AMF_AM
   - columns dropped based on training set only and mirrored to test set,
   - no missing numeric predictors are filled before correlation estimation.
 - Missing predictor handling:
-  - rows are dropped if any selected predictor is missing,
+  - missing ITS functional-group predictors are set to `0.0` before CLR preprocessing,
+  - rows are dropped only if selected non-ITS predictors remain missing,
   - no median or most-frequent sklearn imputation is used in the modeling pipeline.
 - Modeling preprocessor:
   - numeric: passthrough,

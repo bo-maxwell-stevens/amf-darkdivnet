@@ -115,7 +115,7 @@ cd /gpfs/helios/home/stevens/darkdivnet/Code/AMF_analysis/AMF_analysis_ML
 PYTHON_BIN="/gpfs/helios/home/stevens/.conda/envs/rf_env/bin/python" bash scripts/submit_all.sh
 ```
 
-Current HPC model scope is limited to `AMF_AMF`, `plfa_s16_1w5`, and `nlfa_16_1w5`, using the current baseline soil/environment predictor set with `C_pct` replacing `N_pct`.
+Current HPC model scope is limited to `AMF_AMF`, `plfa_s16_1w5`, and `nlfa_16_1w5`, comparing an `env_only` soil/environment model, a `baseline_only` environment-plus-ITS functional-group model, and the plant-diversity-augmented predictor sets, with `C_pct` replacing `N_pct`.
 
 For HPC-only model runs, local reproducible prep should be run first, and the refreshed metadata should then be synced to HPC. Ensure this file exists on HPC before submission:
 
@@ -129,7 +129,7 @@ Sync generated HPC outputs back to local after the run:
 
 ```bash
 rsync -av \
-  "stevens@rocket.hpc.ut.ee:/gpfs/helios/home/stevens/darkdivnet/Code/AMF_analysis/Output_AMF_analysis_ML/" \
+  "stevens@rocket.hpc.ut.ee:/gpfs/helios/home/stevens/darkdivnet/Code/Output_AMF_analysis_ML/" \
   "/home/stevens/projects/darkdivnet/Code/HPC/AMF_analysis/Output_AMF_analysis_ML/"
 ```
 

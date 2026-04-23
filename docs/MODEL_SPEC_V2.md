@@ -15,7 +15,8 @@ Removed from v1 target set:
 
 ## Predictor Sets
 
-- `baseline_only` (soil + climate predictors only; now uses `C_pct` instead of `N_pct`)
+- `env_only` (soil + climate predictors only; now uses `C_pct` instead of `N_pct`)
+- `baseline_only` (soil + climate + ITS functional-group predictors)
 - `alpha`
 - `dark`
 - `alpha__dark`
@@ -25,9 +26,9 @@ Removed from v1 target set:
 
 ## Baseline Comparison Goal
 
-`baseline_only` is used to quantify incremental predictive gain from plant-diversity metrics.
+`env_only` quantifies the soil/environment-only baseline, and `baseline_only` quantifies the incremental gain from adding ITS functional-group predictors before comparing against plant-diversity metrics.
 
 ## Current Manuscript Figure Scope
 
 - The modeled response set now matches the current manuscript figure scope.
-- Figure 3 keeps `baseline_only`, `alpha`, `pool`, `completeness`, and `pool__completeness` in the main panel, while `dark` and `alpha__dark` move to a supplementary heatmap.
+- Figure 3 now shows `env_only`, `baseline_only`, `alpha`, `dark`, `alpha__dark`, `pool`, `completeness`, and `pool__completeness` in the main panel, with whitespace separating the environment-only model, the environment + ITS model, and the plant-diversity models.
