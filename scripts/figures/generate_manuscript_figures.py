@@ -82,6 +82,11 @@ def _format_p_value(pval: float) -> str:
     return f"p={pval:.3f}"
 
 
+def _format_colorbar_value(val: float) -> str:
+    txt = f"{val:.6f}".rstrip("0").rstrip(".")
+    return txt if txt else "0"
+
+
 def _rank_association(x: pd.Series, y: pd.Series) -> tuple[int, float, float]:
     work = pd.DataFrame({"x": pd.to_numeric(x, errors="coerce"), "y": pd.to_numeric(y, errors="coerce")}).dropna()
     if len(work) >= 3 and work["x"].nunique() > 1 and work["y"].nunique() > 1:
@@ -237,12 +242,7 @@ def _map_panel(ax: plt.Axes, df: pd.DataFrame, feature: str, title: str, boundar
     quartile_bin = pd.qcut(quartile_rank, q=4, labels=False)
     sub["quartile"] = quartile_bin.astype(float) + 1.0
     qvals = sub[feature].quantile([0.0, 0.25, 0.5, 0.75, 1.0]).to_numpy(dtype=float)
-    qlabels = [
-        f"{qvals[0]:.2g}-{qvals[1]:.2g}",
-        f"{qvals[1]:.2g}-{qvals[2]:.2g}",
-        f"{qvals[2]:.2g}-{qvals[3]:.2g}",
-        f"{qvals[3]:.2g}-{qvals[4]:.2g}",
-    ]
+    qlabels = [_format_colorbar_value(value) for value in qvals]
 
     cmap = ListedColormap(cmap_colors)
     norm = BoundaryNorm([0.5, 1.5, 2.5, 3.5, 4.5], cmap.N)
@@ -260,7 +260,7 @@ def _map_panel(ax: plt.Axes, df: pd.DataFrame, feature: str, title: str, boundar
     )
     ax.set_title(title, fontsize=10)
     cax = inset_axes(ax, width="46%", height="6%", loc="lower left", borderpad=0.8)
-    cbar = plt.colorbar(sc, cax=cax, orientation="horizontal", ticks=[1, 2, 3, 4])
+    cbar = plt.colorbar(sc, cax=cax, orientation="horizontal", ticks=[0.5, 1.5, 2.5, 3.5, 4.5])
     cbar.ax.set_xticklabels(qlabels)
     cbar.ax.tick_params(labelsize=6, length=2)
 
