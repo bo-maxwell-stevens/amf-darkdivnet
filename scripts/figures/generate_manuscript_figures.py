@@ -7,10 +7,13 @@ import sys
 
 import joblib
 import matplotlib.pyplot as plt
+from matplotlib.colors import BoundaryNorm
+from matplotlib.colors import ListedColormap
 import numpy as np
 import pandas as pd
 from mpl_toolkits.axes_grid1.inset_locator import inset_axes
 from scipy.stats import pearsonr
+from scipy.stats import spearmanr
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -77,6 +80,14 @@ def _format_p_value(pval: float) -> str:
     if pval < 1e-3:
         return "p < 0.001"
     return f"p={pval:.3f}"
+
+
+def _rank_association(x: pd.Series, y: pd.Series) -> tuple[int, float, float]:
+    work = pd.DataFrame({"x": pd.to_numeric(x, errors="coerce"), "y": pd.to_numeric(y, errors="coerce")}).dropna()
+    if len(work) >= 3 and work["x"].nunique() > 1 and work["y"].nunique() > 1:
+        rho, pval = spearmanr(work["x"], work["y"])
+        return int(len(work)), float(rho), float(pval)
+    return int(len(work)), float("nan"), float("nan")
 
 
 def _fit_linear_relationship(x: pd.Series, y: pd.Series) -> tuple[float, float, np.ndarray | None]:
@@ -212,7 +223,7 @@ def _draw_basemap(ax: plt.Axes, boundary_segments: list[np.ndarray]) -> None:
         spine.set_visible(False)
 
 
-def _map_panel(ax: plt.Axes, df: pd.DataFrame, feature: str, title: str, boundary_segments: list[np.ndarray], cmap: str = "YlGnBu") -> None:
+def _map_panel(ax: plt.Axes, df: pd.DataFrame, feature: str, title: str, boundary_segments: list[np.ndarray], cmap_colors: list[str]) -> None:
     _draw_basemap(ax, boundary_segments)
     vals = pd.to_numeric(df[feature], errors="coerce")
     valid = vals.notna() & df["lat"].notna() & df["lon"].notna()
@@ -222,11 +233,18 @@ def _map_panel(ax: plt.Axes, df: pd.DataFrame, feature: str, title: str, boundar
         ax.text(0.5, 0.5, "No data", transform=ax.transAxes, ha="center", va="center")
         ax.set_title(title)
         return
+    quartile_rank = sub[feature].rank(method="first")
+    quartile_bin = pd.qcut(quartile_rank, q=4, labels=False)
+    sub["quartile"] = quartile_bin.astype(float) + 1.0
+
+    cmap = ListedColormap(cmap_colors)
+    norm = BoundaryNorm([0.5, 1.5, 2.5, 3.5, 4.5], cmap.N)
     sc = ax.scatter(
         sub["lon"],
         sub["lat"],
-        c=sub[feature],
+        c=sub["quartile"],
         cmap=cmap,
+        norm=norm,
         s=28,
         alpha=0.88,
         edgecolors="white",
@@ -235,7 +253,8 @@ def _map_panel(ax: plt.Axes, df: pd.DataFrame, feature: str, title: str, boundar
     )
     ax.set_title(title, fontsize=10)
     cax = inset_axes(ax, width="46%", height="6%", loc="lower left", borderpad=0.8)
-    cbar = plt.colorbar(sc, cax=cax, orientation="horizontal")
+    cbar = plt.colorbar(sc, cax=cax, orientation="horizontal", ticks=[1, 2, 3, 4])
+    cbar.ax.set_xticklabels(["Q1", "Q2", "Q3", "Q4"])
     cbar.ax.tick_params(labelsize=6, length=2)
 
 
@@ -405,12 +424,19 @@ def _plot_dependence(ax: plt.Axes, x_df: pd.DataFrame, shap_df: pd.DataFrame, fe
 def generate_figure1_map_atlas(meta: pd.DataFrame) -> Path:
     boundary_segments = _get_country_boundary_segments()
     plant_features = ["alpha", "pool", "compl"]
-    response_features = ["plfa_s16_1w5", "nlfa_16_1w5", "AMF_AMF"]
+    response_features = ["AMF_AMF", "nlfa_16_1w5", "plfa_s16_1w5"]
     response_pairs = [
-        ("plfa_s16_1w5", "nlfa_16_1w5"),
-        ("plfa_s16_1w5", "AMF_AMF"),
-        ("nlfa_16_1w5", "AMF_AMF"),
+        ("nlfa_16_1w5", "plfa_s16_1w5"),
+        ("AMF_AMF", "nlfa_16_1w5"),
+        ("AMF_AMF", "plfa_s16_1w5"),
     ]
+    plant_display_labels = {
+        "alpha": "Local plant richness",
+        "pool": "Plant species pool size",
+        "compl": "Plant community completeness",
+    }
+    plant_cmap = ["#f7fcf0", "#ccebc5", "#7bccc4", "#2b8cbe"]
+    response_cmap = ["#fef0d9", "#fdcc8a", "#fc8d59", "#d7301f"]
 
     fig, axes = plt.subplots(3, 3, figsize=(14.2, 12.1), dpi=220)
 
@@ -419,9 +445,9 @@ def generate_figure1_map_atlas(meta: pd.DataFrame) -> Path:
             ax=axes[0, idx],
             df=meta,
             feature=feature,
-            title=f"{chr(65 + idx)}) {_display_label(feature)}",
+            title=f"{chr(65 + idx)}) {plant_display_labels[feature]}",
             boundary_segments=boundary_segments,
-            cmap="viridis",
+            cmap_colors=plant_cmap,
         )
 
     for idx, feature in enumerate(response_features):
@@ -431,7 +457,7 @@ def generate_figure1_map_atlas(meta: pd.DataFrame) -> Path:
             feature=feature,
             title=f"{chr(68 + idx)}) {_display_label(feature)}",
             boundary_segments=boundary_segments,
-            cmap="cividis",
+            cmap_colors=response_cmap,
         )
 
     for idx, (x_feature, y_feature) in enumerate(response_pairs):
@@ -441,17 +467,14 @@ def generate_figure1_map_atlas(meta: pd.DataFrame) -> Path:
         work[y_feature] = pd.to_numeric(work[y_feature], errors="coerce")
         work = work.dropna(subset=[x_feature, y_feature])
         ax.scatter(work[x_feature], work[y_feature], s=18, alpha=0.58, color="#2f6f62", edgecolors="none")
-        corr, pval, coeffs = _fit_linear_relationship(work[x_feature], work[y_feature])
-        if coeffs is not None:
-            xx = np.linspace(work[x_feature].min(), work[x_feature].max(), 100)
-            ax.plot(xx, np.poly1d(coeffs)(xx), color="#c76b50", linewidth=1.4)
+        n_obs, rho, pval = _rank_association(work[x_feature], work[y_feature])
         ax.set_title(f"{chr(71 + idx)}) {_display_label(y_feature)} vs {_display_label(x_feature)}", fontsize=10)
         ax.set_xlabel(_display_label(x_feature), fontsize=9)
         ax.set_ylabel(_display_label(y_feature), fontsize=9)
         ax.text(
             0.03,
             0.97,
-            f"R²={corr * corr:.2f}\n{_format_p_value(pval)}" if not np.isnan(corr) else "R²=NA\np=NA",
+            f"n={n_obs}\nSpearman ρ={rho:.2f}\n{_format_p_value(pval)}" if not np.isnan(rho) else f"n={n_obs}\nSpearman ρ=NA\np=NA",
             transform=ax.transAxes,
             ha="left",
             va="top",
@@ -460,7 +483,10 @@ def generate_figure1_map_atlas(meta: pd.DataFrame) -> Path:
         )
         ax.grid(alpha=0.16, linewidth=0.55)
 
-    fig.suptitle("Figure 1. Spatial distribution of plant diversity, AMF-related responses, and response correlations", y=0.992)
+    fig.suptitle(
+        "Figure 1. Quartile-based spatial maps of plant diversity and AMF-related responses; bottom-row scatterplots show pairwise Spearman rank associations",
+        y=0.992,
+    )
     fig.tight_layout(pad=0.9, w_pad=0.8, h_pad=1.0)
 
     out = MAIN_DIR / "Figure1_sampling_and_predictors.png"
