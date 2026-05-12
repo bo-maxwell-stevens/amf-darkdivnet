@@ -83,8 +83,7 @@ def _format_p_value(pval: float) -> str:
 
 
 def _format_colorbar_value(val: float) -> str:
-    txt = f"{val:.6f}".rstrip("0").rstrip(".")
-    return txt if txt else "0"
+    return f"{val:.1f}"
 
 
 def _rank_association(x: pd.Series, y: pd.Series) -> tuple[int, float, float]:
@@ -445,7 +444,7 @@ def generate_figure1_map_atlas(meta: pd.DataFrame) -> Path:
     plant_cmap = ["#f7fcf0", "#ccebc5", "#7bccc4", "#2b8cbe"]
     response_cmap = ["#fef0d9", "#fdcc8a", "#fc8d59", "#d7301f"]
 
-    fig, axes = plt.subplots(3, 3, figsize=(14.2, 12.1), dpi=220)
+    fig, axes = plt.subplots(3, 3, figsize=(14.2, 12.1), dpi=220, gridspec_kw={"height_ratios": [0.85, 0.85, 1.0]})
 
     for idx, feature in enumerate(plant_features):
         _map_panel(
