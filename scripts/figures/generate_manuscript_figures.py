@@ -56,6 +56,7 @@ FIGURE3_MAIN_PREDICTOR_SETS = [
 ]
 FIGURE3_SUPPLEMENT_PREDICTOR_SETS = ["dark", "alpha__dark"]
 FIGURE3_RESPONSE_ORDER = ["AMF_AMF", "nlfa_16_1w5", "plfa_s16_1w5"]
+FIGURE4_RESPONSE_ORDER = ["AMF_AMF", "nlfa_16_1w5", "plfa_s16_1w5"]
 
 
 def _clean_ids(series: pd.Series) -> pd.Series:
@@ -641,6 +642,8 @@ def generate_figure4_dependence_panels(meta: pd.DataFrame) -> Path:
     summary = pd.read_csv(config.TABLES_DIR / "model_comparison_summary.csv")
     summary = _filter_summary_to_publication_scope(summary)
     panels = _top_model_feature_panels(meta=meta, summary=summary, n_models=3)
+    response_order = {response: idx for idx, response in enumerate(FIGURE4_RESPONSE_ORDER)}
+    panels = sorted(panels, key=lambda panel: response_order.get(str(panel["target_col"]), len(response_order)))
     n_cols = len(panels[0]["features"])
     fig, axes = plt.subplots(len(panels), n_cols, figsize=(4.1 * n_cols, 13.0), dpi=220)
     axes = np.atleast_2d(axes)
