@@ -48,14 +48,13 @@ FIGURE3_MAIN_PREDICTOR_SETS = [
     "env_only",
     "baseline_only",
     "alpha",
-    "dark",
-    "alpha__dark",
     "pool",
     "completeness",
     "pool__completeness",
 ]
 FIGURE3_SUPPLEMENT_PREDICTOR_SETS = ["dark", "alpha__dark"]
 FIGURE3_RESPONSE_ORDER = ["AMF_AMF", "nlfa_16_1w5", "plfa_s16_1w5"]
+FIGURE3_SUPPLEMENT_RESPONSE_ORDER = ["AMF_AMF", "nlfa_16_1w5", "plfa_s16_1w5"]
 FIGURE4_RESPONSE_ORDER = ["AMF_AMF", "nlfa_16_1w5", "plfa_s16_1w5"]
 
 
@@ -572,7 +571,7 @@ def generate_supplementary_dark_heatmap() -> Path:
     plot_r2_heatmap(
         summary_df=summary,
         out_path=out,
-        responses=FIGURE_RESPONSES,
+        responses=FIGURE3_SUPPLEMENT_RESPONSE_ORDER,
         predictor_sets=FIGURE3_SUPPLEMENT_PREDICTOR_SETS,
         value_col="test_r2_mean",
     )

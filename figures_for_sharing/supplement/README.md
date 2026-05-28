@@ -19,7 +19,7 @@ Why it matters: this figure provides context for overlap and distinction among t
 
 Shows repeated-split test R2 values for the dark-only and alpha-plus-dark predictor sets across the AMF Hill-q1 diversity and lipid responses.
 
-Why it matters: this figure preserves the dark-diversity model comparison requested for the supplement while keeping those predictor sets out of main Figure 3.
+Why it matters: this figure preserves the dark-diversity model comparison requested for the supplement while keeping those predictor sets out of main Figure 3, and presents responses in AMF diversity -> NLFA -> PLFA order.
 
 ## Figure S4
 `FigureS4_shap_importance_by_response.png`
