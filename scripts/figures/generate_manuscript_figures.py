@@ -523,6 +523,8 @@ def generate_figure2_shap_heatmap() -> Path:
         value_col="test_r2_mean",
         positive_legend_max=0.3,
         font_scale=FONT_SCALE,
+        bottom_span_label="(all include Environment + ITS)",
+        bottom_span_columns=["alpha", "pool", "completeness", "pool__completeness"],
     )
     return out
 

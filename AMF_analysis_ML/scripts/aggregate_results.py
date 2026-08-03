@@ -233,6 +233,8 @@ def main() -> None:
         responses=[resp for resp in config.TARGET_COLUMNS if resp not in FIGURE_EXCLUDED_RESPONSES],
         predictor_sets=main_predictor_sets,
         value_col="test_r2_mean",
+        bottom_span_label="(all include Environment + ITS)",
+        bottom_span_columns=["alpha", "pool", "completeness", "pool__completeness"],
     )
 
     logger.info("Wrote summary table: %s", config.TABLES_DIR / "model_comparison_summary.csv")

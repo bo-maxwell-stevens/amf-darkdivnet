@@ -40,6 +40,8 @@ def plot_r2_heatmap(
     positive_legend_max: float = 0.4,
     response_label_overrides: dict[str, str] | None = None,
     font_scale: float = 1.0,
+    bottom_span_label: str | None = None,
+    bottom_span_columns: list[str] | None = None,
 ) -> None:
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -146,6 +148,22 @@ def plot_r2_heatmap(
     ax.set_xlabel("Predictor set", fontsize=11 * font_scale)
     ax.set_ylabel("Response variable", fontsize=11 * font_scale)
     ax.tick_params(length=0, labelsize=10 * font_scale)
+
+    if bottom_span_label and bottom_span_columns:
+        label_cols = [col for col in bottom_span_columns if col in raw_columns]
+        if label_cols:
+            label_positions = [x_positions[raw_columns.index(col)] for col in label_cols]
+            center_x = float(sum(label_positions) / len(label_positions))
+            ax.text(
+                center_x,
+                -0.23,
+                bottom_span_label,
+                transform=ax.get_xaxis_transform(),
+                ha="center",
+                va="top",
+                fontsize=10 * font_scale,
+                clip_on=False,
+            )
 
     for spine in ax.spines.values():
         spine.set_visible(False)
