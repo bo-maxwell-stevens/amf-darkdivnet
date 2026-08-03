@@ -235,6 +235,8 @@ def main() -> None:
         value_col="test_r2_mean",
         bottom_span_label="(all include Environment + ITS)",
         bottom_span_columns=["alpha", "pool", "completeness", "pool__completeness"],
+        xlabel_text="",
+        bottom_span_y=-0.36,
     )
 
     logger.info("Wrote summary table: %s", config.TABLES_DIR / "model_comparison_summary.csv")
