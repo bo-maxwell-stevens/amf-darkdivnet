@@ -223,8 +223,6 @@ def main() -> None:
         "env_only",
         "baseline_only",
         "alpha",
-        "dark",
-        "alpha__dark",
         "pool",
         "completeness",
         "pool__completeness",

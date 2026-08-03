@@ -603,7 +603,7 @@ def generate_supplementary_shap_by_response() -> Path:
 
     out = SUPP_DIR / "FigureS4_shap_importance_by_response.png"
     fig.savefig(out)
-    fig.savefig(out.with_suffix(".pdf"))
+    fig.savefig(out.with_suffix(".svg"))
     plt.close(fig)
     return out
 
@@ -668,10 +668,14 @@ def main() -> None:
     fig1 = generate_figure1_map_atlas(meta)
     fig2 = generate_figure2_shap_heatmap()
     fig3 = generate_figure3_dependence_panels(meta)
+    supp_fig3 = generate_supplementary_dark_heatmap()
+    supp_fig4 = generate_supplementary_shap_by_response()
 
     print(f"Wrote {fig1}")
     print(f"Wrote {fig2}")
     print(f"Wrote {fig3}")
+    print(f"Wrote {supp_fig3}")
+    print(f"Wrote {supp_fig4}")
 
 
 if __name__ == "__main__":

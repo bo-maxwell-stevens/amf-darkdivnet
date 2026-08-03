@@ -5,6 +5,8 @@
 - Former Figure 3 is now Figure 2 (`Figure2_model_heatmap.png` / `.svg`).
 - Former Figure 4 is now Figure 3 (`Figure3_shap_dependence_panels.png` / `.svg`).
 - Main figure PDF outputs were replaced with SVG companions.
+- Supplement figure PDFs were replaced with SVG companions.
+- The Figure 2 and Figure S3 heatmaps now use red for low values, blue for high values, and white at zero.
 
 ## Modified Code
 - `AMF_analysis_ML/src/config.py`

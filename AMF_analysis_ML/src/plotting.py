@@ -61,8 +61,8 @@ def plot_r2_heatmap(
     gap_after_cols = {"env_only", "baseline_only"}
 
     divergent_ramp = colors.LinearSegmentedColormap.from_list(
-        "blue_white_orange",
-        ["#2c7bb6", "#f7f7f7", "#f46d43"],
+        "red_white_blue",
+        ["#d73027", "#f7f7f7", "#2c7bb6"],
         N=256,
     )
     finite_vals = matrix[np.isfinite(matrix)]

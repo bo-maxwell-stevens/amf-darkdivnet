@@ -46,7 +46,7 @@ PREDICTOR_COLUMNS = [
 def _save_figure(fig: plt.Figure, out_path: Path, dpi: int = 300) -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, dpi=dpi, bbox_inches="tight")
-    fig.savefig(out_path.with_suffix(".pdf"), bbox_inches="tight")
+    fig.savefig(out_path.with_suffix(".svg"), bbox_inches="tight")
 
 
 def _pearson_r(x: pd.Series, y: pd.Series) -> float:
