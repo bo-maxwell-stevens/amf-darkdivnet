@@ -56,12 +56,17 @@ FIGURE3_SUPPLEMENT_PREDICTOR_SETS = ["dark", "alpha__dark"]
 FIGURE3_RESPONSE_ORDER = ["AMF_AMF", "nlfa_16_1w5", "plfa_s16_1w5"]
 FIGURE3_SUPPLEMENT_RESPONSE_ORDER = ["AMF_AMF", "nlfa_16_1w5", "plfa_s16_1w5"]
 FIGURE4_RESPONSE_ORDER = ["AMF_AMF", "nlfa_16_1w5", "plfa_s16_1w5"]
+FONT_SCALE = 1.3
 
 
 def _save_figure(fig: plt.Figure, out_path: Path, dpi: int = 300) -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, dpi=dpi, bbox_inches="tight")
     fig.savefig(out_path.with_suffix(".pdf"), bbox_inches="tight")
+
+
+def _scaled_font(size: float, scale: float = FONT_SCALE) -> float:
+    return float(size) * scale
 
 
 def _clean_ids(series: pd.Series) -> pd.Series:
@@ -235,7 +240,15 @@ def _draw_basemap(ax: plt.Axes, boundary_segments: list[np.ndarray]) -> None:
         spine.set_visible(False)
 
 
-def _map_panel(ax: plt.Axes, df: pd.DataFrame, feature: str, title: str, boundary_segments: list[np.ndarray], cmap_colors: list[str]) -> None:
+def _map_panel(
+    ax: plt.Axes,
+    df: pd.DataFrame,
+    feature: str,
+    title: str,
+    boundary_segments: list[np.ndarray],
+    cmap_colors: list[str],
+    font_scale: float = 1.0,
+) -> None:
     _draw_basemap(ax, boundary_segments)
     vals = pd.to_numeric(df[feature], errors="coerce")
     valid = vals.notna() & df["lat"].notna() & df["lon"].notna()
@@ -265,11 +278,11 @@ def _map_panel(ax: plt.Axes, df: pd.DataFrame, feature: str, title: str, boundar
         linewidths=0.35,
         zorder=2,
     )
-    ax.set_title(title, fontsize=11, weight="semibold")
+    ax.set_title(title, fontsize=_scaled_font(11, font_scale), weight="semibold")
     cax = inset_axes(ax, width="46%", height="6%", loc="lower left", borderpad=0.8)
     cbar = plt.colorbar(sc, cax=cax, orientation="horizontal", ticks=[0.5, 1.5, 2.5, 3.5, 4.5])
     cbar.ax.set_xticklabels(qlabels)
-    cbar.ax.tick_params(labelsize=8, length=2)
+    cbar.ax.tick_params(labelsize=_scaled_font(8, font_scale), length=2)
 
 
 def _best_models_overall(summary: pd.DataFrame, n_models: int = 4) -> pd.DataFrame:
@@ -375,7 +388,14 @@ def _top_model_feature_panels(meta: pd.DataFrame, summary: pd.DataFrame, n_model
     return panels
 
 
-def _plot_dependence(ax: plt.Axes, x_df: pd.DataFrame, shap_df: pd.DataFrame, feature_info: dict[str, object], row_label: str) -> None:
+def _plot_dependence(
+    ax: plt.Axes,
+    x_df: pd.DataFrame,
+    shap_df: pd.DataFrame,
+    feature_info: dict[str, object],
+    row_label: str,
+    font_scale: float = 1.0,
+) -> None:
     feature = str(feature_info["feature"])
     mean_abs_shap = feature_info["mean_abs_shap"]
     in_model = bool(feature_info["in_model"])
@@ -389,7 +409,7 @@ def _plot_dependence(ax: plt.Axes, x_df: pd.DataFrame, shap_df: pd.DataFrame, fe
             ha="center",
             va="center",
             transform=ax.transAxes,
-            fontsize=10,
+            fontsize=_scaled_font(10, font_scale),
         )
         ax.set_xticks([])
         ax.set_yticks([])
@@ -426,10 +446,10 @@ def _plot_dependence(ax: plt.Axes, x_df: pd.DataFrame, shap_df: pd.DataFrame, fe
             )
 
     prefix = f"#{rank} " if rank is not None else ""
-    ax.set_title(f"{prefix}{_display_label(feature)}  |SHAP|={mean_abs_shap:.3f}", fontsize=10)
-    ax.set_xlabel(_display_label(feature), fontsize=9)
-    ax.set_ylabel("SHAP contribution", fontsize=9)
-    ax.tick_params(labelsize=8)
+    ax.set_title(f"{prefix}{_display_label(feature)}  |SHAP|={mean_abs_shap:.3f}", fontsize=_scaled_font(10, font_scale))
+    ax.set_xlabel(_display_label(feature), fontsize=_scaled_font(9, font_scale))
+    ax.set_ylabel("SHAP contribution", fontsize=_scaled_font(9, font_scale))
+    ax.tick_params(labelsize=_scaled_font(8, font_scale))
 
 
 def generate_figure1_map_atlas(meta: pd.DataFrame) -> Path:
@@ -459,6 +479,7 @@ def generate_figure1_map_atlas(meta: pd.DataFrame) -> Path:
             title=f"{chr(65 + idx)}) {plant_display_labels[feature]}",
             boundary_segments=boundary_segments,
             cmap_colors=plant_cmap,
+            font_scale=FONT_SCALE,
         )
 
     for idx, feature in enumerate(response_features):
@@ -469,6 +490,7 @@ def generate_figure1_map_atlas(meta: pd.DataFrame) -> Path:
             title=f"{chr(68 + idx)}) {_display_label(feature)}",
             boundary_segments=boundary_segments,
             cmap_colors=response_cmap,
+            font_scale=FONT_SCALE,
         )
 
     for idx, (x_feature, y_feature) in enumerate(response_pairs):
@@ -479,9 +501,9 @@ def generate_figure1_map_atlas(meta: pd.DataFrame) -> Path:
         work = work.dropna(subset=[x_feature, y_feature])
         ax.scatter(work[x_feature], work[y_feature], s=18, alpha=0.58, color="#2f6f62", edgecolors="none")
         n_obs, rho, pval = _rank_association(work[x_feature], work[y_feature])
-        ax.set_title(f"{chr(71 + idx)}) {_display_label(y_feature)} vs {_display_label(x_feature)}", fontsize=10)
-        ax.set_xlabel(_display_label(x_feature), fontsize=9)
-        ax.set_ylabel(_display_label(y_feature), fontsize=9)
+        ax.set_title(f"{chr(71 + idx)}) {_display_label(y_feature)} vs {_display_label(x_feature)}", fontsize=_scaled_font(10))
+        ax.set_xlabel(_display_label(x_feature), fontsize=_scaled_font(9))
+        ax.set_ylabel(_display_label(y_feature), fontsize=_scaled_font(9))
         ax.text(
             0.03,
             0.97,
@@ -489,7 +511,7 @@ def generate_figure1_map_atlas(meta: pd.DataFrame) -> Path:
             transform=ax.transAxes,
             ha="left",
             va="top",
-            fontsize=8,
+            fontsize=_scaled_font(8),
             bbox={"boxstyle": "round,pad=0.22", "facecolor": "white", "edgecolor": "none", "alpha": 0.85},
         )
         ax.grid(alpha=0.16, linewidth=0.55)
@@ -521,10 +543,10 @@ def generate_figure2_correlation_panels(meta: pd.DataFrame) -> Path:
             ax.plot(xx, np.poly1d(coeffs)(xx), color="#c76b50", linewidth=1.4)
         ax.set_title(
             f"{chr(65 + idx)}) {_display_label(target_col)} vs {_display_label(feature)}",
-            fontsize=11,
+            fontsize=_scaled_font(11),
         )
-        ax.set_xlabel(_display_label(feature), fontsize=10)
-        ax.set_ylabel(_display_label(target_col), fontsize=10)
+        ax.set_xlabel(_display_label(feature), fontsize=_scaled_font(10))
+        ax.set_ylabel(_display_label(target_col), fontsize=_scaled_font(10))
         ax.text(
             0.03,
             0.97,
@@ -532,11 +554,11 @@ def generate_figure2_correlation_panels(meta: pd.DataFrame) -> Path:
             transform=ax.transAxes,
             ha="left",
             va="top",
-            fontsize=9.5,
+            fontsize=_scaled_font(9.5),
             bbox={"boxstyle": "round,pad=0.22", "facecolor": "white", "edgecolor": "none", "alpha": 0.85},
         )
         ax.grid(alpha=0.16, linewidth=0.55)
-        ax.tick_params(labelsize=9)
+        ax.tick_params(labelsize=_scaled_font(9))
 
     fig.tight_layout()
     out = MAIN_DIR / "Figure2_predictor_response_panels.png"
@@ -558,6 +580,7 @@ def generate_figure3_shap_heatmap() -> Path:
         predictor_sets=FIGURE3_MAIN_PREDICTOR_SETS,
         value_col="test_r2_mean",
         positive_legend_max=0.3,
+        font_scale=FONT_SCALE,
     )
     return out
 
@@ -578,6 +601,7 @@ def generate_supplementary_dark_heatmap() -> Path:
             "nlfa_16_1w5": "Biomass (NLFA)",
             "plfa_s16_1w5": "Biomass (PLFA)",
         },
+        font_scale=1.0,
     )
     return out
 
@@ -661,6 +685,7 @@ def generate_figure4_dependence_panels(meta: pd.DataFrame) -> Path:
                 shap_df=panel["shap_df"],
                 feature_info=feature_info,
                 row_label=row_label if col_idx == 0 else "",
+                font_scale=FONT_SCALE,
             )
         axes[row_idx, 0].text(
             0.03,
@@ -669,7 +694,7 @@ def generate_figure4_dependence_panels(meta: pd.DataFrame) -> Path:
             transform=axes[row_idx, 0].transAxes,
             ha="left",
             va="top",
-            fontsize=8,
+            fontsize=_scaled_font(8),
             bbox={"boxstyle": "round,pad=0.2", "facecolor": "white", "edgecolor": "none", "alpha": 0.85},
         )
 
@@ -682,8 +707,8 @@ def generate_figure4_dependence_panels(meta: pd.DataFrame) -> Path:
             axes[row_idx, col_idx].set_ylabel("")
             axes[row_idx, col_idx].tick_params(labelleft=False)
 
-    fig.supxlabel("Feature value", fontsize=12)
-    fig.supylabel("SHAP contribution", fontsize=12)
+    fig.supxlabel("Feature value", fontsize=_scaled_font(12))
+    fig.supylabel("SHAP contribution", fontsize=_scaled_font(12))
     fig.tight_layout(rect=(0.03, 0.03, 1.0, 0.985))
     out = MAIN_DIR / "Figure4_shap_dependence_panels.png"
     _save_figure(fig, out)

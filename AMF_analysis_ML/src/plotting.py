@@ -39,6 +39,7 @@ def plot_r2_heatmap(
     value_col: str = "R2_test",
     positive_legend_max: float = 0.4,
     response_label_overrides: dict[str, str] | None = None,
+    font_scale: float = 1.0,
 ) -> None:
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -103,7 +104,7 @@ def plot_r2_heatmap(
             ax.add_patch(rect)
             if np.isnan(val):
                 continue
-            ax.text(x0, y, f"{val:.2f}", ha="center", va="center", fontsize=9.5, color="black")
+            ax.text(x0, y, f"{val:.2f}", ha="center", va="center", fontsize=9.5 * font_scale, color="black")
 
     group_start = 0
     for idx, col in enumerate(raw_columns):
@@ -133,16 +134,18 @@ def plot_r2_heatmap(
     tick_max = max(vmax, 0.0)
     cbar.set_ticks(np.linspace(tick_min, tick_max, 5))
     cbar.ax.yaxis.set_major_formatter(FormatStrFormatter("%.2f"))
+    cbar.ax.tick_params(labelsize=10 * font_scale)
+    cbar.set_label(colorbar_label, fontsize=11 * font_scale)
 
     ax.set_xticks(x_positions)
-    ax.set_xticklabels(display_df.columns, rotation=35, ha="right", fontsize=10)
+    ax.set_xticklabels(display_df.columns, rotation=35, ha="right", fontsize=10 * font_scale)
     ax.set_yticks(np.arange(len(display_df.index)))
-    ax.set_yticklabels(list(reversed(display_df.index)), fontsize=10)
+    ax.set_yticklabels(list(reversed(display_df.index)), fontsize=10 * font_scale)
     ax.set_xlim(min(x_positions) - 0.6, max(x_positions) + 0.6)
     ax.set_ylim(-0.6, len(responses) - 0.4)
-    ax.set_xlabel("Predictor set", fontsize=11)
-    ax.set_ylabel("Response variable", fontsize=11)
-    ax.tick_params(length=0, labelsize=10)
+    ax.set_xlabel("Predictor set", fontsize=11 * font_scale)
+    ax.set_ylabel("Response variable", fontsize=11 * font_scale)
+    ax.tick_params(length=0, labelsize=10 * font_scale)
 
     for spine in ax.spines.values():
         spine.set_visible(False)
