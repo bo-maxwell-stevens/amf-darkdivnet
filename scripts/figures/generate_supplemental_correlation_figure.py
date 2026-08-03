@@ -22,8 +22,8 @@ from src.labels import display_feature  # noqa: E402
 from src.labels import display_response  # noqa: E402
 
 
-SUPP_DIR = config.SHAREABLE_SUPPLEMENT_DIR
-DESC_CORR_DIR = config.SHAREABLE_DESCRIPTIVE_DIR / "correlations"
+SUPP_DIR = config.FINAL_SUPPLEMENT_DIR
+DESC_CORR_DIR = config.FINAL_FIGURES_ROOT / "descriptive" / "correlations"
 TABLES_DIR = config.TABLES_DIR
 FIGURE_RESPONSES = config.SHAREABLE_FIGURE_RESPONSES
 RESPONSE_TRIO = ["AMF_AMF", "plfa_s16_1w5", "nlfa_16_1w5"]
@@ -41,6 +41,12 @@ PREDICTOR_COLUMNS = [
     "pool",
     "compl",
 ]
+
+
+def _save_figure(fig: plt.Figure, out_path: Path, dpi: int = 300) -> None:
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, dpi=dpi, bbox_inches="tight")
+    fig.savefig(out_path.with_suffix(".pdf"), bbox_inches="tight")
 
 
 def _pearson_r(x: pd.Series, y: pd.Series) -> float:
@@ -103,7 +109,7 @@ def _draw_association_network(df: pd.DataFrame, response_cols: list[str], out_pa
     max_abs_rho = max(abs(float(item["spearman_rho"])) for item in metrics.values())
     max_abs_rho = max(max_abs_rho, 1e-6)
 
-    fig, ax = plt.subplots(figsize=(10.5, 8.2), dpi=220)
+    fig, ax = plt.subplots(figsize=(11.0, 8.6), dpi=220)
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.axis("off")
@@ -144,7 +150,7 @@ def _draw_association_network(df: pd.DataFrame, response_cols: list[str], out_pa
             f"Spearman ρ={vals['spearman_rho']:.2f}\n{_format_p_value(float(vals['spearman_p']))}",
             ha="center",
             va="center",
-            fontsize=9,
+            fontsize=10,
             bbox={"boxstyle": "round,pad=0.3", "facecolor": "white", "edgecolor": "none", "alpha": 0.92},
         )
 
@@ -158,7 +164,7 @@ def _draw_association_network(df: pd.DataFrame, response_cols: list[str], out_pa
             display_response(response),
             ha="center",
             va="center",
-            fontsize=12,
+            fontsize=13,
             weight="bold",
         )
 
@@ -169,12 +175,10 @@ def _draw_association_network(df: pd.DataFrame, response_cols: list[str], out_pa
         transform=ax.transAxes,
         ha="left",
         va="top",
-        fontsize=9,
+        fontsize=10,
     )
-    ax.set_title("Supplementary nonparametric association diagram for AMF diversity and lipid proxies", fontsize=14, pad=14)
     fig.tight_layout()
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_path)
+    _save_figure(fig, out_path)
     plt.close(fig)
 
 
@@ -183,7 +187,7 @@ def _plot_response_pair_scatterplots(df: pd.DataFrame, out_path: Path) -> None:
         ("AMF_AMF", "plfa_s16_1w5"),
         ("AMF_AMF", "nlfa_16_1w5"),
     ]
-    fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.8), dpi=220)
+    fig, axes = plt.subplots(1, 2, figsize=(11.8, 5.2), dpi=220)
 
     for ax, (x_col, y_col) in zip(np.atleast_1d(axes), pair_specs, strict=False):
         work = df[[x_col, y_col]].copy()
@@ -196,9 +200,9 @@ def _plot_response_pair_scatterplots(df: pd.DataFrame, out_path: Path) -> None:
         coeffs = np.polyfit(work[x_col], work[y_col], deg=1)
         xx = np.linspace(work[x_col].min(), work[x_col].max(), 100)
         ax.plot(xx, np.poly1d(coeffs)(xx), color="#b4543a", linewidth=1.6, alpha=0.9)
-        ax.set_xlabel(display_response(x_col), fontsize=10)
-        ax.set_ylabel(display_response(y_col), fontsize=10)
-        ax.set_title(f"{display_response(y_col)} vs {display_response(x_col)}", fontsize=11)
+        ax.set_xlabel(display_response(x_col), fontsize=11)
+        ax.set_ylabel(display_response(y_col), fontsize=11)
+        ax.set_title(f"{display_response(y_col)} vs {display_response(x_col)}", fontsize=12)
         ax.text(
             0.03,
             0.97,
@@ -212,15 +216,14 @@ def _plot_response_pair_scatterplots(df: pd.DataFrame, out_path: Path) -> None:
             transform=ax.transAxes,
             ha="left",
             va="top",
-            fontsize=8.5,
+            fontsize=9.5,
             bbox={"boxstyle": "round,pad=0.28", "facecolor": "white", "edgecolor": "none", "alpha": 0.9},
         )
         ax.grid(alpha=0.18, linewidth=0.55)
+        ax.tick_params(labelsize=9)
 
-    fig.suptitle("Supplementary scatterplots for AMF diversity and lipid biomass proxies", y=0.99, fontsize=13)
     fig.tight_layout()
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_path)
+    _save_figure(fig, out_path)
     plt.close(fig)
 
 
@@ -257,9 +260,9 @@ def _plot_high_correlation_pairs(df: pd.DataFrame, columns: list[str], min_r2: f
         raise ValueError(f"No predictor pairs exceeded R² > {min_r2:.2f}")
 
     n_panels = len(pairs)
-    n_cols = min(4, n_panels)
+    n_cols = min(3, n_panels)
     n_rows = int(np.ceil(n_panels / n_cols))
-    fig, axes = plt.subplots(n_rows, n_cols, figsize=(4.2 * n_cols, 3.8 * n_rows), dpi=220)
+    fig, axes = plt.subplots(n_rows, n_cols, figsize=(4.8 * n_cols, 4.0 * n_rows), dpi=220)
     axes = np.atleast_1d(axes).ravel()
 
     for idx, pair in enumerate(pairs):
@@ -271,9 +274,9 @@ def _plot_high_correlation_pairs(df: pd.DataFrame, columns: list[str], min_r2: f
         ax.scatter(work[x_col], work[y_col], s=16, alpha=0.58, color="#2f6f62", edgecolors="none")
         xx = np.linspace(work[x_col].min(), work[x_col].max(), 100)
         ax.plot(xx, np.poly1d(coeffs)(xx), color="#c76b50", linewidth=1.4)
-        ax.set_title(f"{display_feature(y_col)} vs {display_feature(x_col)}", fontsize=10)
-        ax.set_xlabel(display_feature(x_col), fontsize=9)
-        ax.set_ylabel(display_feature(y_col), fontsize=9)
+        ax.set_title(f"{display_feature(y_col)} vs {display_feature(x_col)}", fontsize=11)
+        ax.set_xlabel(display_feature(x_col), fontsize=10)
+        ax.set_ylabel(display_feature(y_col), fontsize=10)
         ax.text(
             0.03,
             0.97,
@@ -281,32 +284,31 @@ def _plot_high_correlation_pairs(df: pd.DataFrame, columns: list[str], min_r2: f
             transform=ax.transAxes,
             ha="left",
             va="top",
-            fontsize=8,
+            fontsize=9,
             bbox={"boxstyle": "round,pad=0.22", "facecolor": "white", "edgecolor": "none", "alpha": 0.85},
         )
         ax.grid(alpha=0.16, linewidth=0.55)
+        ax.tick_params(labelsize=9)
 
     for ax in axes[n_panels:]:
         ax.set_visible(False)
 
-    fig.suptitle("Supplementary Predictor Pairs with R² > 0.20", y=0.995, fontsize=12)
     fig.tight_layout()
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_path)
+    _save_figure(fig, out_path)
     plt.close(fig)
 
 
 def _corrgram(
     df: pd.DataFrame,
     columns: list[str],
-    title: str,
+    title: str | None,
     out_path: Path,
     stat_func,
     stat_label: str,
 ) -> None:
     keep = [col for col in columns if col in df.columns and config.is_shareable_figure_column(col)]
     if not keep:
-        raise ValueError(f"No eligible columns available for corrgram: {title}")
+        raise ValueError(f"No eligible columns available for corrgram: {title or 'corrgram'}")
     plot_df = df[keep].apply(pd.to_numeric, errors="coerce")
     n = len(keep)
     fig, axes = plt.subplots(n, n, figsize=(2.0 * n, 2.0 * n), dpi=220)
@@ -346,10 +348,10 @@ def _corrgram(
 
             ax.tick_params(length=0)
 
-    fig.suptitle(title, y=0.995, fontsize=12)
+    if title:
+        fig.suptitle(title, y=0.995, fontsize=12)
     fig.tight_layout()
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_path)
+    _save_figure(fig, out_path)
     plt.close(fig)
 
 
@@ -390,7 +392,7 @@ def main() -> None:
     _corrgram(
         df=df,
         columns=response_cols,
-        title="Supplementary Response Correlation Matrix",
+        title=None,
         out_path=SUPP_DIR / "FigureS2_response_correlations.png",
         stat_func=_r2,
         stat_label="R²",

@@ -38,6 +38,7 @@ def plot_r2_heatmap(
     predictor_sets: list[str],
     value_col: str = "R2_test",
     positive_legend_max: float = 0.4,
+    response_label_overrides: dict[str, str] | None = None,
 ) -> None:
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -51,20 +52,30 @@ def plot_r2_heatmap(
     raw_columns = list(heatmap_df.columns)
 
     display_df = heatmap_df.copy()
-    display_df.index = [display_response(response) for response in display_df.index]
+    response_label_overrides = response_label_overrides or {}
+    display_df.index = [response_label_overrides.get(response, display_response(response)) for response in display_df.index]
     display_df.columns = [display_predictor_set(predictor_set) for predictor_set in raw_columns]
     matrix = display_df.to_numpy(dtype=float)
 
     gap_after_cols = {"env_only", "baseline_only"}
 
-    positive_ramp = colors.LinearSegmentedColormap.from_list(
-        "white_to_sage",
-        ["#ffffff", "#f4f6f2", "#e3ece4", "#c8dacc", "#92b2a4"],
+    divergent_ramp = colors.LinearSegmentedColormap.from_list(
+        "blue_white_orange",
+        ["#2c7bb6", "#f7f7f7", "#f46d43"],
         N=256,
     )
-    positive_norm = colors.Normalize(vmin=0.0, vmax=positive_legend_max, clip=True)
+    finite_vals = matrix[np.isfinite(matrix)]
+    if finite_vals.size:
+        vmin = float(np.nanmin(finite_vals))
+        vmax = float(np.nanmax(finite_vals))
+    else:
+        vmin = 0.0
+        vmax = float(positive_legend_max)
+    vmin = min(vmin, -1e-6)
+    vmax = max(vmax, float(positive_legend_max), 1e-6)
+    norm = colors.TwoSlopeNorm(vmin=vmin, vcenter=0.0, vmax=vmax)
 
-    fig, ax = plt.subplots(figsize=(max(9.5, len(display_df.columns) * 1.2), max(6, len(responses) * 0.55)))
+    fig, ax = plt.subplots(figsize=(max(10.5, len(display_df.columns) * 1.3), max(6.5, len(responses) * 0.7)))
 
     gap_width = 0.9 if any(col in gap_after_cols for col in raw_columns) else 0.0
     x_positions = []
@@ -85,14 +96,14 @@ def plot_r2_heatmap(
             if np.isnan(val):
                 facecolor = "#ffffff"
             elif val < 0:
-                facecolor = "#bdbdbd"
+                facecolor = divergent_ramp(norm(val))
             else:
-                facecolor = positive_ramp(positive_norm(val))
+                facecolor = divergent_ramp(norm(val))
             rect = patches.Rectangle((x0 - 0.5, y - 0.5), cell_w, cell_h, facecolor=facecolor, edgecolor="none")
             ax.add_patch(rect)
             if np.isnan(val):
                 continue
-            ax.text(x0, y, f"{val:.2f}", ha="center", va="center", fontsize=8, color="black")
+            ax.text(x0, y, f"{val:.2f}", ha="center", va="center", fontsize=9.5, color="black")
 
     group_start = 0
     for idx, col in enumerate(raw_columns):
@@ -113,28 +124,30 @@ def plot_r2_heatmap(
         )
         group_start = idx + 1
 
-    sm = plt.cm.ScalarMappable(cmap=positive_ramp, norm=positive_norm)
+    sm = plt.cm.ScalarMappable(cmap=divergent_ramp, norm=norm)
     sm.set_array([])
-    colorbar_label = "Repeated-split test R² (cells < 0 shown in grey)" if value_col == "test_r2_mean" else value_col
-    cbar = fig.colorbar(sm, ax=ax, fraction=0.035, pad=0.02, label=colorbar_label)
+    colorbar_label = "Repeated-split test R²" if value_col == "test_r2_mean" else value_col
+    cbar = fig.colorbar(sm, ax=ax, fraction=0.04, pad=0.03, label=colorbar_label)
     cbar.minorticks_off()
-    cbar.set_ticks(np.arange(0.1, positive_legend_max + 0.001, 0.1))
+    tick_min = min(vmin, 0.0)
+    tick_max = max(vmax, 0.0)
+    cbar.set_ticks(np.linspace(tick_min, tick_max, 5))
     cbar.ax.yaxis.set_major_formatter(FormatStrFormatter("%.2f"))
 
     ax.set_xticks(x_positions)
-    ax.set_xticklabels(display_df.columns, rotation=35, ha="right")
+    ax.set_xticklabels(display_df.columns, rotation=35, ha="right", fontsize=10)
     ax.set_yticks(np.arange(len(display_df.index)))
-    ax.set_yticklabels(list(reversed(display_df.index)))
+    ax.set_yticklabels(list(reversed(display_df.index)), fontsize=10)
     ax.set_xlim(min(x_positions) - 0.6, max(x_positions) + 0.6)
     ax.set_ylim(-0.6, len(responses) - 0.4)
-    ax.set_xlabel("Predictor set")
-    ax.set_ylabel("Response variable")
-    ax.set_title("Repeated-split test R² across response variables and predictor sets")
+    ax.set_xlabel("Predictor set", fontsize=11)
+    ax.set_ylabel("Response variable", fontsize=11)
+    ax.tick_params(length=0, labelsize=10)
 
     for spine in ax.spines.values():
         spine.set_visible(False)
-    ax.tick_params(length=0)
 
     fig.tight_layout()
-    fig.savefig(out_path, dpi=190)
+    fig.savefig(out_path, dpi=250, bbox_inches="tight")
+    fig.savefig(out_path.with_suffix(".pdf"), bbox_inches="tight")
     plt.close(fig)

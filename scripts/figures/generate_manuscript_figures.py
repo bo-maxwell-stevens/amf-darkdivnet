@@ -30,8 +30,8 @@ from src.plotting import plot_r2_heatmap  # noqa: E402
 from src.data import prepare_experiment_data  # noqa: E402
 
 
-MAIN_DIR = config.SHAREABLE_MAIN_DIR
-SUPP_DIR = config.SHAREABLE_SUPPLEMENT_DIR
+MAIN_DIR = config.FINAL_MAIN_DIR
+SUPP_DIR = config.FINAL_SUPPLEMENT_DIR
 DESCRIPTIVE_CORR_DIR = config.SHAREABLE_DESCRIPTIVE_DIR / "correlations"
 DESCRIPTIVE_MAPS_DIR = config.SHAREABLE_DESCRIPTIVE_DIR / "maps"
 FIGURE_RESPONSES = config.SHAREABLE_FIGURE_RESPONSES
@@ -56,6 +56,12 @@ FIGURE3_SUPPLEMENT_PREDICTOR_SETS = ["dark", "alpha__dark"]
 FIGURE3_RESPONSE_ORDER = ["AMF_AMF", "nlfa_16_1w5", "plfa_s16_1w5"]
 FIGURE3_SUPPLEMENT_RESPONSE_ORDER = ["AMF_AMF", "nlfa_16_1w5", "plfa_s16_1w5"]
 FIGURE4_RESPONSE_ORDER = ["AMF_AMF", "nlfa_16_1w5", "plfa_s16_1w5"]
+
+
+def _save_figure(fig: plt.Figure, out_path: Path, dpi: int = 300) -> None:
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, dpi=dpi, bbox_inches="tight")
+    fig.savefig(out_path.with_suffix(".pdf"), bbox_inches="tight")
 
 
 def _clean_ids(series: pd.Series) -> pd.Series:
@@ -221,6 +227,7 @@ def _draw_basemap(ax: plt.Axes, boundary_segments: list[np.ndarray]) -> None:
         ax.plot(segment[:, 0], segment[:, 1], color="#8f948f", linewidth=0.45, alpha=0.9, zorder=0)
     ax.set_xlim(-180, 180)
     ax.set_ylim(-60, 85)
+    ax.set_aspect("equal", adjustable="box")
     ax.set_xticks([])
     ax.set_yticks([])
     ax.set_facecolor("#fcfcfa")
@@ -252,17 +259,17 @@ def _map_panel(ax: plt.Axes, df: pd.DataFrame, feature: str, title: str, boundar
         c=sub["quartile"],
         cmap=cmap,
         norm=norm,
-        s=28,
-        alpha=0.88,
-        edgecolors="white",
-        linewidths=0.3,
+        s=34,
+        alpha=0.94,
+        edgecolors="#1f1f1f",
+        linewidths=0.35,
         zorder=2,
     )
-    ax.set_title(title, fontsize=10)
+    ax.set_title(title, fontsize=11, weight="semibold")
     cax = inset_axes(ax, width="46%", height="6%", loc="lower left", borderpad=0.8)
     cbar = plt.colorbar(sc, cax=cax, orientation="horizontal", ticks=[0.5, 1.5, 2.5, 3.5, 4.5])
     cbar.ax.set_xticklabels(qlabels)
-    cbar.ax.tick_params(labelsize=6, length=2)
+    cbar.ax.tick_params(labelsize=8, length=2)
 
 
 def _best_models_overall(summary: pd.DataFrame, n_models: int = 4) -> pd.DataFrame:
@@ -382,7 +389,7 @@ def _plot_dependence(ax: plt.Axes, x_df: pd.DataFrame, shap_df: pd.DataFrame, fe
             ha="center",
             va="center",
             transform=ax.transAxes,
-            fontsize=9,
+            fontsize=10,
         )
         ax.set_xticks([])
         ax.set_yticks([])
@@ -395,7 +402,7 @@ def _plot_dependence(ax: plt.Axes, x_df: pd.DataFrame, shap_df: pd.DataFrame, fe
     xvals = xvals.loc[valid]
     svals = svals.loc[valid]
 
-    ax.scatter(xvals, svals, s=13, alpha=0.45, color="#2f6f62", edgecolors="none")
+    ax.scatter(xvals, svals, s=16, alpha=0.5, color="#2f6f62", edgecolors="none")
     ax.axhline(0.0, color="black", linewidth=0.8, alpha=0.55)
     if len(xvals) >= 6 and xvals.nunique() >= 5:
         trend_df = pd.DataFrame({"x": xvals.to_numpy(), "y": svals.to_numpy()}).sort_values("x")
@@ -419,13 +426,10 @@ def _plot_dependence(ax: plt.Axes, x_df: pd.DataFrame, shap_df: pd.DataFrame, fe
             )
 
     prefix = f"#{rank} " if rank is not None else ""
-    ax.set_title(f"{prefix}{_display_label(feature)}  |SHAP|={mean_abs_shap:.3f}", fontsize=9)
-    ax.set_xlabel(_display_label(feature), fontsize=8)
-    if row_label:
-        ax.set_ylabel(f"SHAP contribution\n{row_label}", fontsize=8)
-    else:
-        ax.set_ylabel("SHAP contribution", fontsize=8)
-    ax.tick_params(labelsize=7)
+    ax.set_title(f"{prefix}{_display_label(feature)}  |SHAP|={mean_abs_shap:.3f}", fontsize=10)
+    ax.set_xlabel(_display_label(feature), fontsize=9)
+    ax.set_ylabel("SHAP contribution", fontsize=9)
+    ax.tick_params(labelsize=8)
 
 
 def generate_figure1_map_atlas(meta: pd.DataFrame) -> Path:
@@ -490,14 +494,10 @@ def generate_figure1_map_atlas(meta: pd.DataFrame) -> Path:
         )
         ax.grid(alpha=0.16, linewidth=0.55)
 
-    fig.suptitle(
-        "Figure 1. Quartile-based spatial maps of plant diversity and AMF-related responses; bottom-row scatterplots show pairwise Spearman rank associations",
-        y=0.992,
-    )
-    fig.tight_layout(pad=0.9, w_pad=0.8, h_pad=1.0)
+    fig.subplots_adjust(left=0.04, right=0.985, top=0.975, bottom=0.04, wspace=0.22, hspace=0.24)
 
     out = MAIN_DIR / "Figure1_sampling_and_predictors.png"
-    fig.savefig(out)
+    _save_figure(fig, out)
     plt.close(fig)
     return out
 
@@ -521,10 +521,10 @@ def generate_figure2_correlation_panels(meta: pd.DataFrame) -> Path:
             ax.plot(xx, np.poly1d(coeffs)(xx), color="#c76b50", linewidth=1.4)
         ax.set_title(
             f"{chr(65 + idx)}) {_display_label(target_col)} vs {_display_label(feature)}",
-            fontsize=10,
+            fontsize=11,
         )
-        ax.set_xlabel(_display_label(feature))
-        ax.set_ylabel(_display_label(target_col))
+        ax.set_xlabel(_display_label(feature), fontsize=10)
+        ax.set_ylabel(_display_label(target_col), fontsize=10)
         ax.text(
             0.03,
             0.97,
@@ -532,15 +532,15 @@ def generate_figure2_correlation_panels(meta: pd.DataFrame) -> Path:
             transform=ax.transAxes,
             ha="left",
             va="top",
-            fontsize=8,
+            fontsize=9.5,
             bbox={"boxstyle": "round,pad=0.22", "facecolor": "white", "edgecolor": "none", "alpha": 0.85},
         )
         ax.grid(alpha=0.16, linewidth=0.55)
+        ax.tick_params(labelsize=9)
 
-    fig.suptitle("Figure 2. Selected predictor-response relationships from the top-performing models", y=0.99)
     fig.tight_layout()
     out = MAIN_DIR / "Figure2_predictor_response_panels.png"
-    fig.savefig(out)
+    _save_figure(fig, out)
     plt.close(fig)
     return out
 
@@ -574,6 +574,10 @@ def generate_supplementary_dark_heatmap() -> Path:
         responses=FIGURE3_SUPPLEMENT_RESPONSE_ORDER,
         predictor_sets=FIGURE3_SUPPLEMENT_PREDICTOR_SETS,
         value_col="test_r2_mean",
+        response_label_overrides={
+            "nlfa_16_1w5": "Biomass (NLFA)",
+            "plfa_s16_1w5": "Biomass (PLFA)",
+        },
     )
     return out
 
@@ -633,6 +637,7 @@ def generate_supplementary_shap_by_response() -> Path:
 
     out = SUPP_DIR / "FigureS4_shap_importance_by_response.png"
     fig.savefig(out)
+    fig.savefig(out.with_suffix(".pdf"))
     plt.close(fig)
     return out
 
@@ -660,21 +665,28 @@ def generate_figure4_dependence_panels(meta: pd.DataFrame) -> Path:
         axes[row_idx, 0].text(
             0.03,
             0.97,
-            f"{display_predictor_set(str(panel['predictor_set']))}\nMean test R²={panel['test_r2_mean']:.2f}",
+            f"{row_label}\n{display_predictor_set(str(panel['predictor_set']))}\nMean test R²={panel['test_r2_mean']:.2f}",
             transform=axes[row_idx, 0].transAxes,
             ha="left",
             va="top",
-            fontsize=7,
+            fontsize=8,
             bbox={"boxstyle": "round,pad=0.2", "facecolor": "white", "edgecolor": "none", "alpha": 0.85},
         )
 
-    fig.suptitle(
-        "Figure 4. SHAP dependence panels for the best model of each response",
-        y=0.995,
-    )
-    fig.tight_layout()
+    for row_idx in range(len(panels) - 1):
+        for col_idx in range(n_cols):
+            axes[row_idx, col_idx].set_xlabel("")
+            axes[row_idx, col_idx].tick_params(labelbottom=False)
+    for row_idx in range(len(panels)):
+        for col_idx in range(1, n_cols):
+            axes[row_idx, col_idx].set_ylabel("")
+            axes[row_idx, col_idx].tick_params(labelleft=False)
+
+    fig.supxlabel("Feature value", fontsize=12)
+    fig.supylabel("SHAP contribution", fontsize=12)
+    fig.tight_layout(rect=(0.03, 0.03, 1.0, 0.985))
     out = MAIN_DIR / "Figure4_shap_dependence_panels.png"
-    fig.savefig(out)
+    _save_figure(fig, out)
     plt.close(fig)
     return out
 
