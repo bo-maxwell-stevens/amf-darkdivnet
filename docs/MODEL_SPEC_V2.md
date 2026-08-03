@@ -31,4 +31,4 @@ Removed from v1 target set:
 ## Current Manuscript Figure Scope
 
 - The modeled response set now matches the current manuscript figure scope.
-- Figure 3 now shows `env_only`, `baseline_only`, `alpha`, `dark`, `alpha__dark`, `pool`, `completeness`, and `pool__completeness` in the main panel, with whitespace separating the environment-only model, the environment + ITS model, and the plant-diversity models.
+- Figure 2 now shows `env_only`, `baseline_only`, `alpha`, `dark`, `alpha__dark`, `pool`, `completeness`, and `pool__completeness` in the main panel, with whitespace separating the environment-only model, the environment + ITS model, and the plant-diversity models.

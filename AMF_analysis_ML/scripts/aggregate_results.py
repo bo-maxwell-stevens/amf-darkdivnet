@@ -218,7 +218,7 @@ def main() -> None:
         if missing_path.exists():
             missing_path.unlink()
 
-    heatmap_path = config.FINAL_MAIN_DIR / "Figure3_model_heatmap.png"
+    heatmap_path = config.FINAL_MAIN_DIR / "Figure2_model_heatmap.png"
     main_predictor_sets = [
         "env_only",
         "baseline_only",

@@ -38,13 +38,7 @@ FIGURE_RESPONSES = config.SHAREABLE_FIGURE_RESPONSES
 PLANT_DIVERSITY_FEATURES = ["alpha", "dark", "pool", "compl"]
 TOP_PREDICTOR_EXCLUSIONS = {"pool", "compl"}
 FIGURE4_TOTAL_COLUMNS = 4
-FIGURE2_PANELS = [
-    {"response": "AMF_AMF", "predictor": "pool"},
-    {"response": "AMF_AMF", "predictor": "pH_KCl"},
-    {"response": "plfa_s16_1w5", "predictor": "C_pct"},
-    {"response": "plfa_s16_1w5", "predictor": "pool"},
-]
-FIGURE3_MAIN_PREDICTOR_SETS = [
+FIGURE2_MAIN_PREDICTOR_SETS = [
     "env_only",
     "baseline_only",
     "alpha",
@@ -53,16 +47,16 @@ FIGURE3_MAIN_PREDICTOR_SETS = [
     "pool__completeness",
 ]
 FIGURE3_SUPPLEMENT_PREDICTOR_SETS = ["dark", "alpha__dark"]
-FIGURE3_RESPONSE_ORDER = ["AMF_AMF", "nlfa_16_1w5", "plfa_s16_1w5"]
+FIGURE2_RESPONSE_ORDER = ["AMF_AMF", "nlfa_16_1w5", "plfa_s16_1w5"]
 FIGURE3_SUPPLEMENT_RESPONSE_ORDER = ["AMF_AMF", "nlfa_16_1w5", "plfa_s16_1w5"]
-FIGURE4_RESPONSE_ORDER = ["AMF_AMF", "nlfa_16_1w5", "plfa_s16_1w5"]
+FIGURE3_RESPONSE_ORDER = ["AMF_AMF", "nlfa_16_1w5", "plfa_s16_1w5"]
 FONT_SCALE = 1.3
 
 
 def _save_figure(fig: plt.Figure, out_path: Path, dpi: int = 300) -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, dpi=dpi, bbox_inches="tight")
-    fig.savefig(out_path.with_suffix(".pdf"), bbox_inches="tight")
+    fig.savefig(out_path.with_suffix(".svg"), bbox_inches="tight")
 
 
 def _scaled_font(size: float, scale: float = FONT_SCALE) -> float:
@@ -104,15 +98,6 @@ def _rank_association(x: pd.Series, y: pd.Series) -> tuple[int, float, float]:
         rho, pval = spearmanr(work["x"], work["y"])
         return int(len(work)), float(rho), float(pval)
     return int(len(work)), float("nan"), float("nan")
-
-
-def _fit_linear_relationship(x: pd.Series, y: pd.Series) -> tuple[float, float, np.ndarray | None]:
-    work = pd.DataFrame({"x": pd.to_numeric(x, errors="coerce"), "y": pd.to_numeric(y, errors="coerce")}).dropna()
-    if len(work) >= 3 and work["x"].nunique() > 1 and work["y"].nunique() > 1:
-        corr, pval = pearsonr(work["x"], work["y"])
-        coeffs = np.polyfit(work["x"], work["y"], deg=1)
-        return float(corr), float(pval), coeffs
-    return float("nan"), float("nan"), None
 
 
 def _read_shapefile_segments(shp_path: Path) -> list[np.ndarray]:
@@ -309,7 +294,7 @@ def _best_models_by_response(meta: pd.DataFrame, summary: pd.DataFrame) -> list[
         )
     if len(selected) != len(FIGURE_RESPONSES):
         raise RuntimeError(
-            f"Found only {len(selected)} best-by-response models for Figure 4; expected {len(FIGURE_RESPONSES)}"
+            f"Found only {len(selected)} best-by-response models for Figure 3; expected {len(FIGURE_RESPONSES)}"
         )
     return selected
 
@@ -524,51 +509,8 @@ def generate_figure1_map_atlas(meta: pd.DataFrame) -> Path:
     return out
 
 
-def generate_figure2_correlation_panels(meta: pd.DataFrame) -> Path:
-    fig, axes = plt.subplots(2, 2, figsize=(12.2, 9.1), dpi=220)
-
-    for idx, panel in enumerate(FIGURE2_PANELS):
-        ax = axes.flat[idx]
-        target_col = str(panel["response"])
-        feature = str(panel["predictor"])
-        work = meta[[target_col, feature, "lat", "lon"]].copy()
-        work[target_col] = pd.to_numeric(work[target_col], errors="coerce")
-        work[feature] = pd.to_numeric(work[feature], errors="coerce")
-        work = work.dropna(subset=[target_col, feature])
-
-        ax.scatter(work[feature], work[target_col], s=20, alpha=0.58, color="#2f6f62", edgecolors="none")
-        rho, pval, coeffs = _fit_linear_relationship(work[feature], work[target_col])
-        if coeffs is not None:
-            xx = np.linspace(work[feature].min(), work[feature].max(), 100)
-            ax.plot(xx, np.poly1d(coeffs)(xx), color="#c76b50", linewidth=1.4)
-        ax.set_title(
-            f"{chr(65 + idx)}) {_display_label(target_col)} vs {_display_label(feature)}",
-            fontsize=_scaled_font(11),
-        )
-        ax.set_xlabel(_display_label(feature), fontsize=_scaled_font(10))
-        ax.set_ylabel(_display_label(target_col), fontsize=_scaled_font(10))
-        ax.text(
-            0.03,
-            0.97,
-            f"Pearson r={rho:.2f}, R²={rho * rho:.2f}\n{_format_p_value(pval)}",
-            transform=ax.transAxes,
-            ha="left",
-            va="top",
-            fontsize=_scaled_font(9.5),
-            bbox={"boxstyle": "round,pad=0.22", "facecolor": "white", "edgecolor": "none", "alpha": 0.85},
-        )
-        ax.grid(alpha=0.16, linewidth=0.55)
-        ax.tick_params(labelsize=_scaled_font(9))
-
-    fig.tight_layout()
-    out = MAIN_DIR / "Figure2_predictor_response_panels.png"
-    _save_figure(fig, out)
-    plt.close(fig)
-    return out
-
-
-def generate_figure3_shap_heatmap() -> Path:
-    out = MAIN_DIR / "Figure3_model_heatmap.png"
+def generate_figure2_shap_heatmap() -> Path:
+    out = MAIN_DIR / "Figure2_model_heatmap.png"
     summary = pd.read_csv(config.TABLES_DIR / "model_comparison_summary.csv")
     summary = _filter_summary_to_publication_scope(summary)
     if summary.empty:
@@ -576,8 +518,8 @@ def generate_figure3_shap_heatmap() -> Path:
     plot_r2_heatmap(
         summary_df=summary,
         out_path=out,
-        responses=FIGURE3_RESPONSE_ORDER,
-        predictor_sets=FIGURE3_MAIN_PREDICTOR_SETS,
+        responses=FIGURE2_RESPONSE_ORDER,
+        predictor_sets=FIGURE2_MAIN_PREDICTOR_SETS,
         value_col="test_r2_mean",
         positive_legend_max=0.3,
         font_scale=FONT_SCALE,
@@ -666,11 +608,11 @@ def generate_supplementary_shap_by_response() -> Path:
     return out
 
 
-def generate_figure4_dependence_panels(meta: pd.DataFrame) -> Path:
+def generate_figure3_dependence_panels(meta: pd.DataFrame) -> Path:
     summary = pd.read_csv(config.TABLES_DIR / "model_comparison_summary.csv")
     summary = _filter_summary_to_publication_scope(summary)
     panels = _top_model_feature_panels(meta=meta, summary=summary, n_models=3)
-    response_order = {response: idx for idx, response in enumerate(FIGURE4_RESPONSE_ORDER)}
+    response_order = {response: idx for idx, response in enumerate(FIGURE3_RESPONSE_ORDER)}
     panels = sorted(panels, key=lambda panel: response_order.get(str(panel["target_col"]), len(response_order)))
     n_cols = len(panels[0]["features"])
     fig, axes = plt.subplots(len(panels), n_cols, figsize=(4.1 * n_cols, 13.0), dpi=220)
@@ -710,7 +652,7 @@ def generate_figure4_dependence_panels(meta: pd.DataFrame) -> Path:
     fig.supxlabel("Feature value", fontsize=_scaled_font(12))
     fig.supylabel("SHAP contribution", fontsize=_scaled_font(12))
     fig.tight_layout(rect=(0.03, 0.03, 1.0, 0.985))
-    out = MAIN_DIR / "Figure4_shap_dependence_panels.png"
+    out = MAIN_DIR / "Figure3_shap_dependence_panels.png"
     _save_figure(fig, out)
     plt.close(fig)
     return out
@@ -724,28 +666,12 @@ def main() -> None:
 
     meta = load_dataset()
     fig1 = generate_figure1_map_atlas(meta)
-    fig2 = generate_figure2_correlation_panels(meta)
-    fig3 = generate_figure3_shap_heatmap()
-    supp_fig3 = generate_supplementary_dark_heatmap()
-    supp_fig4: Path | None = None
-    fig4: Path | None = None
-    try:
-        supp_fig4 = generate_supplementary_shap_by_response()
-    except (RuntimeError, FileNotFoundError, KeyError, ValueError) as exc:
-        print(f"Skipped supplementary SHAP heatmap regeneration: {exc}")
-    try:
-        fig4 = generate_figure4_dependence_panels(meta)
-    except (RuntimeError, FileNotFoundError, KeyError, ValueError) as exc:
-        print(f"Skipped Figure 4 regeneration: {exc}")
+    fig2 = generate_figure2_shap_heatmap()
+    fig3 = generate_figure3_dependence_panels(meta)
 
     print(f"Wrote {fig1}")
     print(f"Wrote {fig2}")
     print(f"Wrote {fig3}")
-    print(f"Wrote {supp_fig3}")
-    if supp_fig4 is not None:
-        print(f"Wrote {supp_fig4}")
-    if fig4 is not None:
-        print(f"Wrote {fig4}")
 
 
 if __name__ == "__main__":

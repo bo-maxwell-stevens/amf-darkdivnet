@@ -152,5 +152,5 @@ def plot_r2_heatmap(
 
     fig.tight_layout()
     fig.savefig(out_path, dpi=250, bbox_inches="tight")
-    fig.savefig(out_path.with_suffix(".pdf"), bbox_inches="tight")
+    fig.savefig(out_path.with_suffix(".svg"), bbox_inches="tight")
     plt.close(fig)

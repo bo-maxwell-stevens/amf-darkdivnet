@@ -1,5 +1,11 @@
 # Figure Revision Report
 
+## Subsequent Renumbering
+- Figure 2 predictor-response panels were removed.
+- Former Figure 3 is now Figure 2 (`Figure2_model_heatmap.png` / `.svg`).
+- Former Figure 4 is now Figure 3 (`Figure3_shap_dependence_panels.png` / `.svg`).
+- Main figure PDF outputs were replaced with SVG companions.
+
 ## Modified Code
 - `AMF_analysis_ML/src/config.py`
 - `AMF_analysis_ML/src/labels.py`
