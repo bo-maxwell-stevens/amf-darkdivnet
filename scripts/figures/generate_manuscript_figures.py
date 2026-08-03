@@ -449,7 +449,7 @@ def generate_figure1_map_atlas(meta: pd.DataFrame) -> Path:
     plant_cmap = ["#f7fcf0", "#ccebc5", "#7bccc4", "#2b8cbe"]
     response_cmap = ["#fef0d9", "#fdcc8a", "#fc8d59", "#d7301f"]
 
-    fig, axes = plt.subplots(3, 3, figsize=(14.2, 12.1), dpi=220, gridspec_kw={"height_ratios": [0.85, 0.85, 1.0]})
+    fig, axes = plt.subplots(3, 3, figsize=(14.2, 10.2), dpi=220, gridspec_kw={"height_ratios": [0.78, 0.78, 0.92]})
 
     for idx, feature in enumerate(plant_features):
         _map_panel(
@@ -494,7 +494,7 @@ def generate_figure1_map_atlas(meta: pd.DataFrame) -> Path:
         )
         ax.grid(alpha=0.16, linewidth=0.55)
 
-    fig.subplots_adjust(left=0.04, right=0.985, top=0.975, bottom=0.04, wspace=0.22, hspace=0.14)
+    fig.subplots_adjust(left=0.04, right=0.985, top=0.975, bottom=0.04, wspace=0.22, hspace=0.06)
 
     out = MAIN_DIR / "Figure1_sampling_and_predictors.png"
     _save_figure(fig, out)
