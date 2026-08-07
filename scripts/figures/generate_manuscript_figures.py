@@ -643,10 +643,9 @@ def generate_figure3_dependence_panels(meta: pd.DataFrame) -> Path:
             bbox={"boxstyle": "round,pad=0.2", "facecolor": "white", "edgecolor": "none", "alpha": 0.85},
         )
 
-    for row_idx in range(len(panels) - 1):
+    for row_idx in range(2):
         for col_idx in range(n_cols):
-            axes[row_idx, col_idx].set_xlabel("")
-            axes[row_idx, col_idx].tick_params(labelbottom=False)
+            axes[row_idx, col_idx].tick_params(labelbottom=True)
     for row_idx in range(len(panels)):
         for col_idx in range(1, n_cols):
             axes[row_idx, col_idx].set_ylabel("")
