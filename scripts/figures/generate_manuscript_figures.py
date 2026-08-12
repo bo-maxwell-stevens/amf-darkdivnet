@@ -526,6 +526,7 @@ def generate_figure2_shap_heatmap() -> Path:
         bottom_span_columns=["alpha", "pool", "completeness", "pool__completeness"],
         xlabel_text="",
         bottom_span_y=-0.36,
+        reverse_response_rows=False,
     )
     return out
 

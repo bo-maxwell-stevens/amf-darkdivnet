@@ -44,6 +44,7 @@ def plot_r2_heatmap(
     bottom_span_columns: list[str] | None = None,
     xlabel_text: str = "Predictor set",
     bottom_span_y: float = -0.23,
+    reverse_response_rows: bool = True,
 ) -> None:
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -95,7 +96,7 @@ def plot_r2_heatmap(
     cell_h = 1.0
 
     for i in range(len(responses)):
-        y = len(responses) - 1 - i
+        y = len(responses) - 1 - i if reverse_response_rows else i
         for j, x0 in enumerate(x_positions):
             val = matrix[i, j]
             if np.isnan(val):
@@ -144,7 +145,7 @@ def plot_r2_heatmap(
     ax.set_xticks(x_positions)
     ax.set_xticklabels(display_df.columns, rotation=35, ha="right", fontsize=10 * font_scale)
     ax.set_yticks(np.arange(len(display_df.index)))
-    ax.set_yticklabels(list(reversed(display_df.index)), fontsize=10 * font_scale)
+    ax.set_yticklabels(list(reversed(display_df.index)) if reverse_response_rows else list(display_df.index), fontsize=10 * font_scale)
     ax.set_xlim(min(x_positions) - 0.6, max(x_positions) + 0.6)
     ax.set_ylim(-0.6, len(responses) - 0.4)
     ax.set_xlabel(xlabel_text, fontsize=11 * font_scale)
