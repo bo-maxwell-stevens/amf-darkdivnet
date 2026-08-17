@@ -524,7 +524,6 @@ def generate_figure2_shap_heatmap() -> Path:
         font_scale=FONT_SCALE,
         bottom_span_label="Plant models (all include Environment + ITS)",
         bottom_span_columns=["alpha", "pool", "completeness", "pool__completeness"],
-        bottom_span_outline=False,
         show_colorbar=False,
         xlabel_text="",
         bottom_span_y=-0.43,
