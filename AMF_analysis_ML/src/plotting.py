@@ -43,6 +43,7 @@ def plot_r2_heatmap(
     bottom_span_label: str | None = None,
     bottom_span_columns: list[str] | None = None,
     bottom_span_outline: bool = True,
+    show_colorbar: bool = True,
     xlabel_text: str = "Predictor set",
     bottom_span_y: float = -0.23,
     reverse_response_rows: bool = True,
@@ -139,14 +140,25 @@ def plot_r2_heatmap(
     sm = plt.cm.ScalarMappable(cmap=divergent_ramp, norm=norm)
     sm.set_array([])
     colorbar_label = "Repeated-split test R²" if value_col == "test_r2_mean" else value_col
-    cbar = fig.colorbar(sm, ax=ax, fraction=0.04, pad=0.03, label=colorbar_label)
-    cbar.minorticks_off()
-    tick_min = min(vmin, 0.0)
-    tick_max = max(vmax, 0.0)
-    cbar.set_ticks(np.linspace(tick_min, tick_max, 5))
-    cbar.ax.yaxis.set_major_formatter(FormatStrFormatter("%.2f"))
-    cbar.ax.tick_params(labelsize=10 * font_scale)
-    cbar.set_label(colorbar_label, fontsize=11 * font_scale)
+    if show_colorbar:
+        cbar = fig.colorbar(sm, ax=ax, fraction=0.04, pad=0.03, label=colorbar_label)
+        cbar.minorticks_off()
+        tick_min = min(vmin, 0.0)
+        tick_max = max(vmax, 0.0)
+        cbar.set_ticks(np.linspace(tick_min, tick_max, 5))
+        cbar.ax.yaxis.set_major_formatter(FormatStrFormatter("%.2f"))
+        cbar.ax.tick_params(labelsize=10 * font_scale)
+        cbar.set_label(colorbar_label, fontsize=11 * font_scale)
+    else:
+        fig.text(
+            0.985,
+            0.5,
+            colorbar_label,
+            rotation=90,
+            ha="right",
+            va="center",
+            fontsize=11 * font_scale,
+        )
 
     ax.set_xticks(x_positions)
     ax.set_xticklabels(display_df.columns, rotation=35, ha="right", fontsize=10 * font_scale)
