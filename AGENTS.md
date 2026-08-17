@@ -8,7 +8,7 @@ Optimize for reproducibility, small diffs, and preserving existing workflow assu
 - `AMF_analysis_ML/` contains ML config, reusable modules, Slurm wrappers, and aggregation scripts.
 - `scripts/repro/` contains local prep and HPC handoff helpers.
 - `scripts/figures/` contains manuscript, supplement, SHAP, and descriptive figure generation.
-- `figures_for_sharing/` is the tracked collaborator-facing figure tree.
+- `final_figures/` is the tracked collaborator-facing figure tree.
 - `docs/` contains reproducibility notes, registry files, and workflow/session documentation.
 - Root CSV/TSV/XLSX files are canonical inputs and should be treated carefully.
 
@@ -141,7 +141,7 @@ Figure 1 depends on local Natural Earth shapefiles under `data/Maps/110m_cultura
 - Update nearby docs when workflow behavior changes, especially `README.md`, `docs/reproducibility.md`, and `docs/reports/figure_registry.md`.
 - Do not delete or overwrite canonical tracked inputs without explicit user instruction.
 - Generated model outputs and logs are mostly untracked.
-- `figures_for_sharing/` is tracked and should reflect figures that actually exist.
+- `final_figures/` is tracked and should reflect figures that actually exist.
 - Keep output paths and filenames stable because collaborator workflows depend on them.
 
 ## Agent Working Norms
@@ -149,7 +149,7 @@ Figure 1 depends on local Natural Earth shapefiles under `data/Maps/110m_cultura
 - Make the smallest safe change that solves the requested problem.
 - Prefer repo-native verification commands over generic tooling assumptions.
 - If you change metadata schema, inspect downstream ML config and figure scripts for dependent columns.
-- If you change figure generation behavior, verify the `figures_for_sharing/` layout and README still match reality.
+- If you change figure generation behavior, verify the `final_figures/` layout and README still match reality.
 - Before large HPC-facing edits, inspect `docs/reproducibility.md`, `PIPELINE_NOTES.md`, and the relevant Slurm or wrapper script.
 
 ## Rules Scan

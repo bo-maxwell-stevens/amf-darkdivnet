@@ -147,7 +147,7 @@ sha256sum ITS_OTU_table_final.tsv
 
 ## 6) Tracked vs untracked outputs
 
-- Tracked: code, inputs, docs, run specs, and the centralized collaborator-facing figure tree in `figures_for_sharing/`.
+- Tracked: code, inputs, docs, run specs, and the centralized collaborator-facing figure tree in `final_figures/`.
 - Untracked: generated model outputs and logs (`Output_*`, joblib artifacts, Slurm logs).
 - Untracked local assets: `data/Maps/` Natural Earth shapefiles used for Figure 1.
 - Tracked derived diversity asset: `data/derived/iNEXT/inext_amf_its_q1_coverage.csv`.
@@ -156,7 +156,7 @@ This keeps the repository lean while preserving full regenerate-from-source capa
 
 ## 7) Local map assets for Figure 1
 
-`scripts/figures/generate_manuscript_figures.py` does not require map data to be versioned in Git, but it does expect local Natural Earth shapefiles in `data/Maps/110m_cultural/` when rebuilding `figures_for_sharing/main/Figure1_sampling_and_predictors.png`.
+`scripts/figures/generate_manuscript_figures.py` does not require map data to be versioned in Git, but it does expect local Natural Earth shapefiles in `data/Maps/110m_cultural/` when rebuilding `final_figures/main/Figure1_sampling_and_predictors.png`.
 
 Recommended files, in priority order used by the script:
 

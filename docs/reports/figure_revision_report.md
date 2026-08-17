@@ -18,8 +18,8 @@
 - `scripts/figures/generate_spatial_supplement_figures.py`
 
 ## Output Locations
-- Original manuscript figures: `figures_for_sharing/main/`
-- Original supplement figures: `figures_for_sharing/supplement/`
+- Original manuscript figures: `final_figures/main/`
+- Original supplement figures: `final_figures/supplement/`
 - Revised manuscript figures: `final_figures/main/`
 - Revised supplement figures: `final_figures/supplement/`
 - Revised descriptive corrgram: `final_figures/descriptive/correlations/`
@@ -51,9 +51,9 @@ conda run -n amf-darkdivnet python scripts/figures/generate_spatial_supplement_f
 ## Validation
 - `python3 -m py_compile` passed for all modified Python files.
 - Figure generation completed successfully for the revised main and supplement figures.
-- `git status --short figures_for_sharing` returned clean after rerenders and cleanup.
-- Original figure files in `figures_for_sharing/` were preserved unchanged.
+- `git status --short final_figures` returned clean after rerenders and cleanup.
+- Original figure files in `final_figures/` were preserved unchanged.
 - No data tables or statistical outputs were intentionally altered.
 
 ## Notes
-- The descriptive corrgram was rerouted to `final_figures/descriptive/correlations/` so the tracked shareable copy in `figures_for_sharing/descriptive/correlations/` stays untouched.
+- The descriptive corrgram was rerouted to `final_figures/descriptive/correlations/` so the tracked shareable copy in `final_figures/descriptive/correlations/` stays untouched.

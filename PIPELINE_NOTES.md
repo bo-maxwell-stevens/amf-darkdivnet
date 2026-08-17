@@ -112,7 +112,7 @@ Main summary outputs:
 
 - `Output_AMF_analysis_ML/Tables/model_comparison_summary.csv`
 - `Output_AMF_analysis_ML/Tables/best_models_by_response.csv`
-- `figures_for_sharing/main/Figure2_model_heatmap.png`
+- `final_figures/main/Figure2_model_heatmap.png`
 
 ## 5) Current Model Target Set
 
@@ -161,7 +161,7 @@ A curated heatmap style is being used:
 
 Latest selected-response heatmap file:
 
-- `figures_for_sharing/main/Figure2_model_heatmap.png`
+- `final_figures/main/Figure2_model_heatmap.png`
 
 Selected responses used in that curated figure:
 
@@ -169,7 +169,7 @@ Selected responses used in that curated figure:
 - `nlfa_16_1w5`
 - `plfa_s16_1w5`
 
-Current main manuscript figures under `figures_for_sharing/main/`:
+Current main manuscript figures under `final_figures/main/`:
 
 - `Figure1_sampling_and_predictors.png`
 - `Figure2_model_heatmap.png`
