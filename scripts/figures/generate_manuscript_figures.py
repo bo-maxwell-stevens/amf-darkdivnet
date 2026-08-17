@@ -527,7 +527,7 @@ def generate_figure2_shap_heatmap() -> Path:
         bottom_span_outline=False,
         show_colorbar=False,
         xlabel_text="",
-        bottom_span_y=-0.37,
+        bottom_span_y=-0.41,
     )
     return out
 

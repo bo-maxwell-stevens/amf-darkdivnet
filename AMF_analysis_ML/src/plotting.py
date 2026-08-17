@@ -151,7 +151,7 @@ def plot_r2_heatmap(
         cbar.set_label(colorbar_label, fontsize=11 * font_scale)
     else:
         fig.text(
-            0.985,
+            1.08,
             0.5,
             colorbar_label,
             rotation=90,
