@@ -42,6 +42,7 @@ def plot_r2_heatmap(
     font_scale: float = 1.0,
     bottom_span_label: str | None = None,
     bottom_span_columns: list[str] | None = None,
+    bottom_span_outline: bool = True,
     xlabel_text: str = "Predictor set",
     bottom_span_y: float = -0.23,
     reverse_response_rows: bool = True,
@@ -118,16 +119,21 @@ def plot_r2_heatmap(
             continue
         start_x = x_positions[group_start] - 0.5
         end_x = x_positions[idx] + 0.5
-        ax.add_patch(
-            patches.Rectangle(
-                (start_x, -0.5),
-                end_x - start_x,
-                len(responses),
-                fill=False,
-                edgecolor="black",
-                linewidth=1.6,
+        group_cols = raw_columns[group_start : idx + 1]
+        draw_group = True
+        if not bottom_span_outline and bottom_span_columns:
+            draw_group = list(group_cols) != list(bottom_span_columns)
+        if draw_group:
+            ax.add_patch(
+                patches.Rectangle(
+                    (start_x, -0.5),
+                    end_x - start_x,
+                    len(responses),
+                    fill=False,
+                    edgecolor="black",
+                    linewidth=1.6,
+                )
             )
-        )
         group_start = idx + 1
 
     sm = plt.cm.ScalarMappable(cmap=divergent_ramp, norm=norm)
