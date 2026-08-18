@@ -20,7 +20,6 @@ From `AMF_analysis_ML/configs/config.json` and `AMF_analysis_ML/src/model.py`:
 - `test_size`: 0.2
 - `n_folds` (KFold): 5
 - `correlation_prune_threshold`: 0.8
-- `clr_pseudocount`: 1e-6
 - `random_seed`: 42 (`random_seed_base`: 42)
 
 Random forest parameter distributions passed to `RandomizedSearchCV`:
@@ -78,7 +77,7 @@ The modeled target grid now matches the current manuscript figure scope: `AMF_AM
   - columns dropped based on training set only and mirrored to test set,
   - no missing numeric predictors are filled before correlation estimation.
 - Missing predictor handling:
-  - missing ITS functional-group predictors are set to `0.0` before CLR preprocessing,
+  - missing ITS functional-group predictors are set to `0.0` before modeling,
   - rows are dropped only if selected non-ITS predictors remain missing,
   - no median or most-frequent sklearn imputation is used in the modeling pipeline.
 - Modeling preprocessor:

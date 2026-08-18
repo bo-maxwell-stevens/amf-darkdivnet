@@ -15,7 +15,6 @@ from mpl_toolkits.axes_grid1.inset_locator import inset_axes
 from scipy.stats import spearmanr
 
 from src import config
-from src.data import apply_clr
 from src.data import prepare_experiment_data
 from src.labels import display_feature
 from src.labels import display_predictor_set
@@ -74,9 +73,7 @@ def generate_spatial_decomposition(
     x_all = prepared.x
 
     x_pruned = x_all.drop(columns=bundle["corr_dropped"], errors="ignore")
-    micro_cols = [col for col in bundle["micro_cols_after_corr"] if col in x_pruned.columns]
-    x_clr = apply_clr(x_pruned, micro_cols, bundle["clr_pseudocount"])
-    x_sel = x_clr[bundle["selected_features"]].copy()
+    x_sel = x_pruned[bundle["selected_features"]].copy()
 
     pre = model.named_steps["preprocess"]
     reg = model.named_steps["regressor"]

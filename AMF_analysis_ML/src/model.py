@@ -22,7 +22,6 @@ from sklearn.model_selection import ShuffleSplit
 from sklearn.pipeline import Pipeline
 
 from src import config
-from src.data import apply_clr
 from src.data import prepare_experiment_data
 from src.features import correlation_prune_train_only
 from src.utils import loky_backend
@@ -244,9 +243,8 @@ def run_model_pipeline(
             x_test=x_test_raw,
             threshold=config.CORR_THRESHOLD,
         )
-        micro_after_corr = [col for col in micro_cols if col in x_train_corr.columns]
-        x_train = apply_clr(x_train_corr, micro_after_corr, config.CLR_PSEUDOCOUNT)
-        x_test = apply_clr(x_test_corr, micro_after_corr, config.CLR_PSEUDOCOUNT)
+        x_train = x_train_corr.copy()
+        x_test = x_test_corr.copy()
 
         search = _tune_model(
             x_train=x_train,
@@ -338,8 +336,7 @@ def run_model_pipeline(
         x_test=x_all,
         threshold=config.CORR_THRESHOLD,
     )
-    micro_after_corr_full = [col for col in micro_cols if col in x_full_corr.columns]
-    x_full = apply_clr(x_full_corr, micro_after_corr_full, config.CLR_PSEUDOCOUNT)
+    x_full = x_full_corr.copy()
     modeled_features = x_full.columns.tolist()
 
     final_seed = _stable_repeat_seed(experiment_id=experiment_id, repeat_idx=100000)
@@ -393,7 +390,6 @@ def run_model_pipeline(
         "n_iter_randomized_search": int(options.n_iter),
         "n_perm_repeats": int(options.n_perm_repeats),
         "corr_threshold": float(config.CORR_THRESHOLD),
-        "clr_pseudocount": float(config.CLR_PSEUDOCOUNT),
         "n_features_raw": int(x_all.shape[1]),
         "n_corr_dropped_full": int(len(corr_dropped_full)),
         "n_features_post_corr_full": int(x_full.shape[1]),
@@ -410,7 +406,7 @@ def run_model_pipeline(
         },
         "its_missing_filled_to_zero_counts": prepared.its_missing_filled_to_zero_counts,
         "missing_predictor_counts": prepared.missing_predictor_counts,
-        "predictor_missing_value_rule": "Set missing ITS microbiome predictors to 0.0 before CLR preprocessing; drop rows only if non-ITS predictors remain missing.",
+        "predictor_missing_value_rule": "Set missing ITS microbiome predictors to 0.0 before modeling; drop rows only if non-ITS predictors remain missing.",
         "smoke_test": bool(options.smoke_test),
     }
 
@@ -432,7 +428,6 @@ def run_model_pipeline(
             "modeled_features": modeled_features,
             "selected_features": modeled_features,
             "corr_dropped": corr_dropped_full,
-            "micro_cols_after_corr": micro_after_corr_full,
             "best_params": search_full.best_params_,
             "n_rows_after_target_filter": int(prepared.n_rows_after_target_filter),
             "n_rows_dropped_missing_predictors": int(prepared.n_rows_dropped_missing_predictors),
@@ -442,7 +437,6 @@ def run_model_pipeline(
             "predictor_missing_value_rule": metrics_repeated["predictor_missing_value_rule"],
             "soil_features": config.SOIL_FEATURES,
             "corr_threshold": config.CORR_THRESHOLD,
-            "clr_pseudocount": config.CLR_PSEUDOCOUNT,
         },
     }
 

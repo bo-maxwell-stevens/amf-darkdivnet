@@ -21,7 +21,6 @@ ML_DIR = ROOT / "AMF_analysis_ML"
 sys.path.insert(0, str(ML_DIR))
 
 from src import config  # noqa: E402
-from src.data import apply_clr  # noqa: E402
 from src.data import load_dataset  # noqa: E402
 from src.labels import display_feature  # noqa: E402
 from src.labels import display_predictor_set  # noqa: E402
@@ -168,9 +167,7 @@ def _compute_shap_for_experiment(df_raw: pd.DataFrame, experiment_id: str) -> tu
     )
     x_all = prepared.x
     x_pruned = x_all.drop(columns=bundle["corr_dropped"], errors="ignore")
-    micro_cols = [col for col in bundle["micro_cols_after_corr"] if col in x_pruned.columns]
-    x_clr = apply_clr(x_pruned, micro_cols, bundle["clr_pseudocount"])
-    x_sel = x_clr[bundle["selected_features"]].copy()
+    x_sel = x_pruned[bundle["selected_features"]].copy()
 
     pre = model.named_steps["preprocess"]
     reg = model.named_steps["regressor"]
@@ -206,10 +203,8 @@ def _bundle_matches_metadata(experiment_id: str, df_raw: pd.DataFrame) -> bool:
         predictor_set=str(bundle["predictor_set"]),
     )
     x_pruned = prepared.x.drop(columns=bundle["corr_dropped"], errors="ignore")
-    micro_cols = [col for col in bundle["micro_cols_after_corr"] if col in x_pruned.columns]
-    x_clr = apply_clr(x_pruned, micro_cols, bundle["clr_pseudocount"])
     selected = {str(feature) for feature in bundle.get("selected_features", [])}
-    return selected.issubset(set(x_clr.columns))
+    return selected.issubset(set(x_pruned.columns))
 
 
 def _draw_basemap(ax: plt.Axes, boundary_segments: list[np.ndarray]) -> None:
