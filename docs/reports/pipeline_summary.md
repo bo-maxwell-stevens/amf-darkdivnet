@@ -50,7 +50,7 @@ Random forest parameter distributions passed to `RandomizedSearchCV`:
 
 ### Diversity predictor-set additions
 - `env_only`: none
-- `baseline_only`: ITS functional-group predictors only
+- `baseline_only`: ITS functional-group predictors added to the environmental baseline
 - `alpha`: `alpha`
 - `dark`: `dark`
 - `alpha__dark`: `alpha`, `dark`
@@ -78,6 +78,7 @@ The modeled target grid now matches the current manuscript figure scope: `AMF_AM
   - no missing numeric predictors are filled before correlation estimation.
 - Missing predictor handling:
   - missing ITS functional-group predictors are set to `0.0` before modeling,
+  - the final analysis does not apply a CLR or pseudocount transform to the derived ITS diversity predictors,
   - rows are dropped only if selected non-ITS predictors remain missing,
   - no median or most-frequent sklearn imputation is used in the modeling pipeline.
 - Modeling preprocessor:

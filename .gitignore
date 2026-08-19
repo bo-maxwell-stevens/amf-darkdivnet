@@ -10,6 +10,8 @@ __pycache__/
 
 # Generated outputs and logs
 Output_AMF_analysis_ML/
+Output_AMF_analysis_ML_no_clr/
+comparison_outputs/
 Output_AMF_Metadata/
 AMF_analysis_ML/logs/
 data/derived/
@@ -28,3 +30,7 @@ data/Maps/
 # Temporary reports and caches
 *.tmp
 *.log
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/

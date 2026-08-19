@@ -229,18 +229,3 @@ def prepare_experiment_data(
         missing_predictor_counts=missing_predictor_counts,
         its_missing_filled_to_zero_counts=its_missing_filled_to_zero_counts,
     )
-
-
-def apply_clr(df_x: pd.DataFrame, micro_cols: list[str], pseudocount: float) -> pd.DataFrame:
-    if not micro_cols:
-        return df_x.copy()
-
-    output = df_x.copy()
-    micro_df = output[micro_cols].apply(pd.to_numeric, errors="coerce").fillna(0.0)
-    if (micro_df < 0).any().any():
-        raise ValueError("CLR preprocessing received negative microbiome predictor values.")
-    micro_vals = np.clip(micro_df.to_numpy(dtype=float), a_min=0.0, a_max=None)
-    log_vals = np.log(micro_vals + pseudocount)
-    clr_vals = log_vals - log_vals.mean(axis=1, keepdims=True)
-    output.loc[:, micro_cols] = clr_vals
-    return output
