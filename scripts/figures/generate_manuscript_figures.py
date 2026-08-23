@@ -607,6 +607,59 @@ def generate_supplementary_shap_by_response() -> Path:
     return out
 
 
+def generate_supplementary_top6_average_shap() -> Path:
+    summary = pd.read_csv(config.TABLES_DIR / "model_comparison_summary.csv")
+    summary = _filter_summary_to_publication_scope(summary)
+    best_idx = summary.groupby("target_col")["test_r2_mean"].idxmax()
+    best_models = summary.loc[best_idx].copy()
+    best_models = best_models.sort_values("test_r2_mean", ascending=False).head(3)
+
+    records: list[pd.DataFrame] = []
+    for row in best_models.itertuples(index=False):
+        path = config.SHAP_DATA_DIR / f"shap_importance_{row.experiment_id}.csv"
+        if not path.exists():
+            raise FileNotFoundError(f"Missing SHAP importance table for Figure S8: {path}")
+        data = pd.read_csv(path)
+        if data.empty:
+            continue
+        data = data[data["feature"].map(config.is_shareable_figure_column)].copy()
+        if data.empty:
+            continue
+        data["target_col"] = str(row.target_col)
+        records.append(data[["feature", "target_col", "mean_abs_shap"]])
+
+    if not records:
+        raise RuntimeError("No SHAP importance files available to build Figure S8")
+
+    all_df = pd.concat(records, ignore_index=True)
+    averaged = all_df.pivot_table(
+        index="feature",
+        columns="target_col",
+        values="mean_abs_shap",
+        aggfunc="mean",
+        fill_value=0.0,
+    )
+    averaged["average"] = averaged.mean(axis=1)
+    top6 = averaged.sort_values("average", ascending=False).head(6).copy()
+    top6 = top6.iloc[::-1]
+
+    fig, ax = plt.subplots(figsize=(8.8, 5.9), dpi=220)
+    ax.barh([_display_label(feature) for feature in top6.index], top6["average"], color="#2ca25f")
+    ax.set_xlabel("Average mean |SHAP| across three best models")
+    ax.set_ylabel("Predictor")
+    ax.set_title("Top 6 predictors by average SHAP importance")
+    ax.grid(axis="x", alpha=0.18, linewidth=0.6)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    fig.tight_layout()
+
+    out = SUPP_DIR / "FigureS8_top6_average_shap.png"
+    fig.savefig(out)
+    fig.savefig(out.with_suffix(".svg"))
+    plt.close(fig)
+    return out
+
+
 def generate_figure3_dependence_panels(meta: pd.DataFrame) -> Path:
     summary = pd.read_csv(config.TABLES_DIR / "model_comparison_summary.csv")
     summary = _filter_summary_to_publication_scope(summary)
@@ -666,12 +719,14 @@ def main() -> None:
     fig3 = generate_figure3_dependence_panels(meta)
     supp_fig3 = generate_supplementary_dark_heatmap()
     supp_fig4 = generate_supplementary_shap_by_response()
+    supp_fig8 = generate_supplementary_top6_average_shap()
 
     print(f"Wrote {fig1}")
     print(f"Wrote {fig2}")
     print(f"Wrote {fig3}")
     print(f"Wrote {supp_fig3}")
     print(f"Wrote {supp_fig4}")
+    print(f"Wrote {supp_fig8}")
 
 
 if __name__ == "__main__":
