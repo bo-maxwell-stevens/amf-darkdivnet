@@ -1,0 +1,4 @@
+Model,Predictor set,Figure 2 R²,10-split SD
+AMF Hill-q1 diversity,Species pool + completeness,0.2151570133374152,0.1744735687082141
+NLFA 16:1w5,Species pool,0.1729062312391114,0.1614585224105423
+PLFA 16:1w5,Species pool + completeness,0.2402744259586497,0.1558532489417496

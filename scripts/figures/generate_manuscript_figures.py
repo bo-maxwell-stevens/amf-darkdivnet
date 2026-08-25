@@ -660,6 +660,87 @@ def generate_supplementary_top6_average_shap() -> Path:
     return out
 
 
+def generate_supplementary_model_summary_table() -> Path:
+    summary = pd.read_csv(config.TABLES_DIR / "model_comparison_summary.csv")
+    summary = _filter_summary_to_publication_scope(summary)
+
+    target_order = ["AMF_AMF", "nlfa_16_1w5", "plfa_s16_1w5"]
+    predictor_order = {
+        "pool__completeness": "Species pool + completeness",
+        "pool": "Species pool",
+        "baseline_only": "Environment + ITS",
+    }
+    display_name = {
+        "AMF_AMF": "AMF Hill-q1 diversity",
+        "nlfa_16_1w5": "NLFA 16:1w5",
+        "plfa_s16_1w5": "PLFA 16:1w5",
+    }
+
+    rows: list[dict[str, object]] = []
+    for target_col in target_order:
+        target_rows = summary[summary["target_col"] == target_col].copy()
+        if target_rows.empty:
+            continue
+        if target_col == "AMF_AMF":
+            row = target_rows[target_rows["predictor_set"] == "pool__completeness"].iloc[0]
+        elif target_col == "nlfa_16_1w5":
+            row = target_rows[target_rows["predictor_set"] == "pool"].iloc[0]
+        else:
+            row = target_rows[target_rows["predictor_set"] == "pool__completeness"].iloc[0]
+        rows.append(
+            {
+                "Model": display_name[target_col],
+                "Predictor set": predictor_order[str(row.predictor_set)],
+                "Figure 2 R²": float(row.test_r2_mean),
+                "10-split SD": float(row.test_r2_sd),
+            }
+        )
+
+    table_df = pd.DataFrame(rows)
+    if table_df.empty:
+        raise RuntimeError("No model summary rows available for the supplemental table")
+
+    csv_out = SUPP_DIR / "TableS1_model_summary.csv"
+    table_df.to_csv(csv_out, index=False)
+
+    fig, ax = plt.subplots(figsize=(10.8, 2.5), dpi=220)
+    ax.axis("off")
+    cell_text = [
+        [
+            row["Model"],
+            row["Predictor set"],
+            f'{row["Figure 2 R²"]:.3f}',
+            f'{row["10-split SD"]:.3f}',
+        ]
+        for row in rows
+    ]
+    table = ax.table(
+        cellText=cell_text,
+        colLabels=["Model", "Predictor set", "Figure 2 R²", "10-split SD"],
+        cellLoc="left",
+        loc="center",
+    )
+    table.auto_set_font_size(False)
+    table.set_fontsize(11)
+    table.scale(1.0, 1.7)
+
+    for (r, c), cell in table.get_celld().items():
+        cell.set_edgecolor("#4a4a4a")
+        cell.set_linewidth(0.6)
+        if r == 0:
+            cell.set_facecolor("#d9ead3")
+            cell.set_text_props(weight="bold")
+        elif r % 2 == 1:
+            cell.set_facecolor("#f7fbf7")
+
+    fig.tight_layout()
+    out = SUPP_DIR / "FigureS9_model_summary_table.png"
+    fig.savefig(out, dpi=300, bbox_inches="tight")
+    fig.savefig(out.with_suffix(".svg"), bbox_inches="tight")
+    plt.close(fig)
+    return out
+
+
 def generate_figure3_dependence_panels(meta: pd.DataFrame) -> Path:
     summary = pd.read_csv(config.TABLES_DIR / "model_comparison_summary.csv")
     summary = _filter_summary_to_publication_scope(summary)
@@ -720,6 +801,7 @@ def main() -> None:
     supp_fig3 = generate_supplementary_dark_heatmap()
     supp_fig4 = generate_supplementary_shap_by_response()
     supp_fig8 = generate_supplementary_top6_average_shap()
+    supp_table = generate_supplementary_model_summary_table()
 
     print(f"Wrote {fig1}")
     print(f"Wrote {fig2}")
@@ -727,6 +809,7 @@ def main() -> None:
     print(f"Wrote {supp_fig3}")
     print(f"Wrote {supp_fig4}")
     print(f"Wrote {supp_fig8}")
+    print(f"Wrote {supp_table}")
 
 
 if __name__ == "__main__":
