@@ -665,36 +665,35 @@ def generate_supplementary_model_summary_table() -> Path:
     summary = _filter_summary_to_publication_scope(summary)
 
     target_order = ["AMF_AMF", "nlfa_16_1w5", "plfa_s16_1w5"]
-    predictor_order = {
-        "pool__completeness": "Species pool + completeness",
-        "pool": "Species pool",
-        "baseline_only": "Environment + ITS",
-    }
-    display_name = {
-        "AMF_AMF": "AMF Hill-q1 diversity",
-        "nlfa_16_1w5": "NLFA 16:1w5",
-        "plfa_s16_1w5": "PLFA 16:1w5",
-    }
+    predictor_order = [
+        "env_only",
+        "baseline_only",
+        "alpha",
+        "dark",
+        "alpha__dark",
+        "pool",
+        "completeness",
+        "pool__completeness",
+    ]
 
     rows: list[dict[str, object]] = []
     for target_col in target_order:
         target_rows = summary[summary["target_col"] == target_col].copy()
         if target_rows.empty:
             continue
-        if target_col == "AMF_AMF":
-            row = target_rows[target_rows["predictor_set"] == "pool__completeness"].iloc[0]
-        elif target_col == "nlfa_16_1w5":
-            row = target_rows[target_rows["predictor_set"] == "pool"].iloc[0]
-        else:
-            row = target_rows[target_rows["predictor_set"] == "pool__completeness"].iloc[0]
-        rows.append(
-            {
-                "Model": display_name[target_col],
-                "Predictor set": predictor_order[str(row.predictor_set)],
-                "Figure 2 R²": float(row.test_r2_mean),
-                "10-split SD": float(row.test_r2_sd),
-            }
-        )
+        for predictor_set in predictor_order:
+            row = target_rows[target_rows["predictor_set"] == predictor_set]
+            if row.empty:
+                continue
+            row = row.iloc[0]
+            rows.append(
+                {
+                    "Model": display_response(target_col),
+                    "Predictor set": display_predictor_set(predictor_set),
+                    "Figure 2 R²": round(float(row.test_r2_mean), 2),
+                    "10-split SD": round(float(row.test_r2_sd), 2),
+                }
+            )
 
     table_df = pd.DataFrame(rows)
     if table_df.empty:
@@ -703,14 +702,15 @@ def generate_supplementary_model_summary_table() -> Path:
     csv_out = SUPP_DIR / "TableS1_model_summary.csv"
     table_df.to_csv(csv_out, index=False)
 
-    fig, ax = plt.subplots(figsize=(10.8, 2.5), dpi=220)
+    fig_h = max(6.0, 0.42 * len(table_df) + 1.6)
+    fig, ax = plt.subplots(figsize=(11.6, fig_h), dpi=220)
     ax.axis("off")
     cell_text = [
         [
             row["Model"],
             row["Predictor set"],
-            f'{row["Figure 2 R²"]:.3f}',
-            f'{row["10-split SD"]:.3f}',
+            f'{row["Figure 2 R²"]:.2f}',
+            f'{row["10-split SD"]:.2f}',
         ]
         for row in rows
     ]
