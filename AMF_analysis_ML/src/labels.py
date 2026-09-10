@@ -8,8 +8,8 @@ RESPONSE_LABELS = {
     "amf_prop_reads_cultured": "Culturable AMF read proportion",
     "amf_prop_reads_strong_edaphophilic": "Edaphophilic",
     "amf_prop_reads_strong_rhizophilic": "Rhizophilic",
-    "nlfa_16_1w5": "NLFA 16:1w5",
-    "plfa_s16_1w5": "PLFA 16:1w5",
+    "nlfa_16_1w5": "Biomass (NLFA)",
+    "plfa_s16_1w5": "Biomass (PLFA)",
 }
 
 FEATURE_LABELS = {

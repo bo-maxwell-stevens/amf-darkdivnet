@@ -397,6 +397,14 @@ def main() -> None:
         stat_func=_r2,
         stat_label="R²",
     )
+    _corrgram(
+        df=df,
+        columns=[col for col in RESPONSE_TRIO if col in df.columns],
+        title=None,
+        out_path=SUPP_DIR / "FigureS10_response_corrgram.png",
+        stat_func=_r2,
+        stat_label="R²",
+    )
     _predictor_response_corrgram(
         df=df,
         predictors=[col for col in PREDICTOR_COLUMNS if col in df.columns],
@@ -415,6 +423,7 @@ def main() -> None:
 
     print(f"Wrote {SUPP_DIR / 'FigureS1_predictor_correlations.png'}")
     print(f"Wrote {SUPP_DIR / 'FigureS2_response_correlations.png'}")
+    print(f"Wrote {SUPP_DIR / 'FigureS10_response_corrgram.png'}")
     print(f"Wrote {DESC_CORR_DIR / 'predictor_response_correlations.png'}")
     print(f"Wrote {SUPP_DIR / 'FigureS5_response_association_network.png'}")
     print(f"Wrote {SUPP_DIR / 'FigureS6_amf_biomass_proxy_scatterplots.png'}")
