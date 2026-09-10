@@ -171,7 +171,7 @@ def _draw_association_network(df: pd.DataFrame, response_cols: list[str], out_pa
     ax.text(
         0.02,
         0.98,
-        "Arrow thickness scales with |Spearman ρ|. Green = positive association, orange = negative association.",
+        "Arrow thickness scales with |Spearman ρ|. Green = positive association.",
         transform=ax.transAxes,
         ha="left",
         va="top",
