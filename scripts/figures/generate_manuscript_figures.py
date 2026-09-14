@@ -426,8 +426,8 @@ def _plot_dependence(
             )
 
     prefix = f"#{rank} " if rank is not None else ""
-    ax.set_title(f"{prefix}{_display_label(feature)}  |SHAP|={mean_abs_shap:.3f}", fontsize=_scaled_font(10, font_scale))
-    ax.set_ylabel("SHAP contribution", fontsize=_scaled_font(9, font_scale))
+    ax.set_title(f"{prefix}{_display_label(feature)}  |SHAP|={mean_abs_shap:.3f}", fontsize=_scaled_font(11, font_scale))
+    ax.set_ylabel("SHAP contribution", fontsize=_scaled_font(10, font_scale))
     ax.tick_params(labelsize=_scaled_font(8, font_scale))
 
 
@@ -769,7 +769,7 @@ def generate_figure3_dependence_panels(meta: pd.DataFrame) -> Path:
             transform=axes[row_idx, 0].transAxes,
             ha="left",
             va="top",
-            fontsize=_scaled_font(8),
+            fontsize=_scaled_font(9),
             bbox={"boxstyle": "round,pad=0.2", "facecolor": "white", "edgecolor": "none", "alpha": 0.85},
         )
 
