@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import argparse
 from pathlib import Path
 import struct
 import sys
@@ -56,6 +57,17 @@ def _save_figure(fig: plt.Figure, out_path: Path, dpi: int = 300) -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, dpi=dpi, bbox_inches="tight")
     fig.savefig(out_path.with_suffix(".svg"), bbox_inches="tight")
+
+
+def _set_ml_output_root(output_root: Path) -> None:
+    output_root = output_root.resolve()
+    if not output_root.is_dir():
+        raise FileNotFoundError(f"ML output root does not exist: {output_root}")
+    config.OUTPUT_ROOT = output_root
+    config.FIGURES_DIR = output_root / "Figures"
+    config.TABLES_DIR = output_root / "Tables"
+    config.MODELS_ROOT = output_root / "Models"
+    config.SHAP_DATA_DIR = config.TABLES_DIR / "SHAP_OnDemand"
 
 
 def _scaled_font(size: float, scale: float = FONT_SCALE) -> float:
@@ -789,27 +801,44 @@ def generate_figure3_dependence_panels(meta: pd.DataFrame) -> Path:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Generate collaborator-facing manuscript figures.")
+    parser.add_argument(
+        "--ml-output-root",
+        type=Path,
+        help="Alternative ML output directory containing Figures, Tables, and Models.",
+    )
+    parser.add_argument(
+        "--figures",
+        type=int,
+        nargs="+",
+        choices=range(1, 10),
+        help="Generate only the specified main figure numbers.",
+    )
+    args = parser.parse_args()
+    if args.ml_output_root is not None:
+        _set_ml_output_root(args.ml_output_root)
+
     MAIN_DIR.mkdir(parents=True, exist_ok=True)
     SUPP_DIR.mkdir(parents=True, exist_ok=True)
     DESCRIPTIVE_CORR_DIR.mkdir(parents=True, exist_ok=True)
     DESCRIPTIVE_MAPS_DIR.mkdir(parents=True, exist_ok=True)
 
     meta = load_dataset()
-    fig1 = generate_figure1_map_atlas(meta)
-    fig2 = generate_figure2_shap_heatmap()
-    fig3 = generate_figure3_dependence_panels(meta)
-    supp_fig3 = generate_supplementary_dark_heatmap()
-    supp_fig4 = generate_supplementary_shap_by_response()
-    supp_fig8 = generate_supplementary_top6_average_shap()
-    supp_table = generate_supplementary_model_summary_table()
-
-    print(f"Wrote {fig1}")
-    print(f"Wrote {fig2}")
-    print(f"Wrote {fig3}")
-    print(f"Wrote {supp_fig3}")
-    print(f"Wrote {supp_fig4}")
-    print(f"Wrote {supp_fig8}")
-    print(f"Wrote {supp_table}")
+    selected_figures = set(args.figures) if args.figures else set(range(1, 10))
+    if 1 in selected_figures:
+        print(f"Wrote {generate_figure1_map_atlas(meta)}")
+    if 2 in selected_figures:
+        print(f"Wrote {generate_figure2_shap_heatmap()}")
+    if 3 in selected_figures:
+        print(f"Wrote {generate_figure3_dependence_panels(meta)}")
+    if 4 in selected_figures:
+        print(f"Wrote {generate_supplementary_dark_heatmap()}")
+    if 5 in selected_figures:
+        print(f"Wrote {generate_supplementary_shap_by_response()}")
+    if 8 in selected_figures:
+        print(f"Wrote {generate_supplementary_top6_average_shap()}")
+    if 9 in selected_figures:
+        print(f"Wrote {generate_supplementary_model_summary_table()}")
 
 
 if __name__ == "__main__":
