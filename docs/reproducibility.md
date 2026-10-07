@@ -117,6 +117,8 @@ PYTHON_BIN="/gpfs/helios/home/stevens/.conda/envs/rf_env/bin/python" bash script
 
 Current HPC model scope is limited to `AMF_AMF`, `plfa_s16_1w5`, and `nlfa_16_1w5`, comparing an `env_only` soil/environment model, a `baseline_only` environment-plus-ITS functional-group model, and the plant-diversity-augmented predictor sets, with `C_pct` replacing `N_pct`.
 
+`D122N1` is excluded from every ML experiment because it has no corresponding raw ITS OTU-table record. ITS diversity predictors are used without CLR or pseudocount transforms.
+
 For HPC-only model runs, local reproducible prep should be run first, and the refreshed metadata should then be synced to HPC. Ensure this file exists on HPC before submission:
 
 - `Output_AMF_Metadata/darkdivnet_amf_merged_metadata.csv`

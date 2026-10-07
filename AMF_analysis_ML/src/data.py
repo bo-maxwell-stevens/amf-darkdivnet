@@ -9,6 +9,9 @@ import pandas as pd
 from src import config
 
 
+EXCLUDED_MODEL_SAMPLE_IDS = {"d122n1"}
+
+
 @dataclass
 class ColumnSelectionResult:
     environmental_cols: list[str]
@@ -36,11 +39,20 @@ class PreparedExperimentData:
 def load_dataset() -> pd.DataFrame:
     if not config.DATA_PATH.exists():
         raise FileNotFoundError(f"Dataset not found: {config.DATA_PATH}")
-    return pd.read_csv(config.DATA_PATH)
+    df = pd.read_csv(config.DATA_PATH)
+    if "SampleID_x" not in df.columns:
+        raise ValueError(f"Model dataset missing required sample identifier column: {config.DATA_PATH}")
+
+    sample_ids = _normalize_series(df["SampleID_x"])
+    return df.loc[~sample_ids.isin(EXCLUDED_MODEL_SAMPLE_IDS)].copy()
 
 
 def _normalize(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "", name.lower())
+
+
+def _normalize_series(values: pd.Series) -> pd.Series:
+    return values.astype("string").fillna("").map(_normalize)
 
 
 def _resolve_exact_or_contains(

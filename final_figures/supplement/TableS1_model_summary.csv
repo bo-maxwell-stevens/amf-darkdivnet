@@ -1,25 +1,25 @@
 Model,Predictor set,Figure 2 R²,10-split SD
-AMF Hill-q1 diversity,Environment only,-0.05,0.17
-AMF Hill-q1 diversity,Environment + ITS,0.12,0.23
-AMF Hill-q1 diversity,Alpha diversity,0.09,0.27
-AMF Hill-q1 diversity,Dark diversity,0.2,0.17
-AMF Hill-q1 diversity,Alpha + dark diversity,0.21,0.23
-AMF Hill-q1 diversity,Species pool,0.16,0.28
-AMF Hill-q1 diversity,Completeness,0.05,0.31
-AMF Hill-q1 diversity,Species pool + completeness,0.22,0.17
-NLFA 16:1w5,Environment only,-0.08,0.31
-NLFA 16:1w5,Environment + ITS,-0.06,0.11
-NLFA 16:1w5,Alpha diversity,-0.06,0.37
-NLFA 16:1w5,Dark diversity,-0.13,0.41
-NLFA 16:1w5,Alpha + dark diversity,-0.13,0.79
-NLFA 16:1w5,Species pool,0.17,0.16
-NLFA 16:1w5,Completeness,0.02,0.14
-NLFA 16:1w5,Species pool + completeness,-0.3,0.57
-PLFA 16:1w5,Environment only,0.2,0.13
-PLFA 16:1w5,Environment + ITS,0.11,0.2
-PLFA 16:1w5,Alpha diversity,0.14,0.26
-PLFA 16:1w5,Dark diversity,-0.06,0.66
-PLFA 16:1w5,Alpha + dark diversity,-0.1,0.55
-PLFA 16:1w5,Species pool,0.2,0.16
-PLFA 16:1w5,Completeness,0.08,0.4
-PLFA 16:1w5,Species pool + completeness,0.24,0.16
+AMF Hill-q1 diversity,Environment only,0.06,0.13
+AMF Hill-q1 diversity,Environment + ITS,0.07,0.19
+AMF Hill-q1 diversity,Alpha diversity,0.17,0.27
+AMF Hill-q1 diversity,Dark diversity,0.24,0.16
+AMF Hill-q1 diversity,Alpha + dark diversity,0.32,0.11
+AMF Hill-q1 diversity,Species pool,0.23,0.09
+AMF Hill-q1 diversity,Completeness,0.04,0.23
+AMF Hill-q1 diversity,Species pool + completeness,0.28,0.12
+Biomass (NLFA),Environment only,-0.08,0.31
+Biomass (NLFA),Environment + ITS,-0.06,0.11
+Biomass (NLFA),Alpha diversity,-0.06,0.37
+Biomass (NLFA),Dark diversity,-0.13,0.41
+Biomass (NLFA),Alpha + dark diversity,-0.13,0.79
+Biomass (NLFA),Species pool,0.17,0.16
+Biomass (NLFA),Completeness,0.02,0.14
+Biomass (NLFA),Species pool + completeness,-0.3,0.57
+Biomass (PLFA),Environment only,0.2,0.13
+Biomass (PLFA),Environment + ITS,0.11,0.2
+Biomass (PLFA),Alpha diversity,0.14,0.26
+Biomass (PLFA),Dark diversity,-0.06,0.66
+Biomass (PLFA),Alpha + dark diversity,-0.1,0.55
+Biomass (PLFA),Species pool,0.2,0.16
+Biomass (PLFA),Completeness,0.08,0.4
+Biomass (PLFA),Species pool + completeness,0.24,0.16
