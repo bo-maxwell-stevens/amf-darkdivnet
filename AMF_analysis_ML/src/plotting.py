@@ -47,15 +47,20 @@ def plot_r2_heatmap(
     xlabel_text: str = "Predictor set",
     bottom_span_y: float = -0.23,
     reverse_response_rows: bool = True,
+    variability_col: str | None = None,
+    highlight_best_by_response: bool = False,
 ) -> None:
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     heatmap_df = pd.DataFrame(index=responses, columns=predictor_sets, dtype=float)
+    variability_df = pd.DataFrame(index=responses, columns=predictor_sets, dtype=float)
     for _, row in summary_df.iterrows():
         response = str(row["target_col"])
         predictor_set = str(row["predictor_set"])
         if response in heatmap_df.index and predictor_set in heatmap_df.columns:
             heatmap_df.loc[response, predictor_set] = float(row[value_col])
+            if variability_col is not None:
+                variability_df.loc[response, predictor_set] = float(row[variability_col])
 
     raw_columns = list(heatmap_df.columns)
 
@@ -111,7 +116,21 @@ def plot_r2_heatmap(
             ax.add_patch(rect)
             if np.isnan(val):
                 continue
-            ax.text(x0, y, f"{val:.2f}", ha="center", va="center", fontsize=9.5 * font_scale, color="black")
+            annotation = f"{val:.2f}"
+            if variability_col is not None:
+                annotation = f"{annotation}\nSD {variability_df.iloc[i, j]:.2f}"
+            ax.text(x0, y, annotation, ha="center", va="center", fontsize=8.5 * font_scale, color="black")
+            if highlight_best_by_response and np.isclose(val, np.nanmax(matrix[i])):
+                ax.add_patch(
+                    patches.Rectangle(
+                        (x0 - 0.5, y - 0.5),
+                        cell_w,
+                        cell_h,
+                        fill=False,
+                        edgecolor="#1f1f1f",
+                        linewidth=2.2,
+                    )
+                )
 
     group_start = 0
     for idx, col in enumerate(raw_columns):

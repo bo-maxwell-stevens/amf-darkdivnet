@@ -42,6 +42,8 @@ FIGURE2_MAIN_PREDICTOR_SETS = [
     "env_only",
     "baseline_only",
     "alpha",
+    "dark",
+    "alpha__dark",
     "pool",
     "completeness",
     "pool__completeness",
@@ -89,6 +91,29 @@ def _display_label(name: str) -> str:
 
 def _filter_summary_to_publication_scope(summary: pd.DataFrame) -> pd.DataFrame:
     return summary[summary["target_col"].isin(FIGURE_RESPONSES)].copy()
+
+
+def _load_c100_summary() -> pd.DataFrame:
+    path = ROOT / "results" / "common_split_reports" / "summary_B_10_and_C_100.csv"
+    if not path.exists():
+        raise FileNotFoundError(f"C_100 summary not found: {path}")
+    summary = pd.read_csv(path)
+    summary = summary.loc[summary["analysis_set"] == "C_100"].copy()
+    summary = summary.rename(
+        columns={
+            "response": "target_col",
+            "r2_mean": "test_r2_mean",
+            "r2_sd": "test_r2_sd",
+        }
+    )
+    summary["experiment_id"] = summary["target_col"] + "__" + summary["predictor_set"]
+    summary = _filter_summary_to_publication_scope(summary)
+    expected_rows = len(FIGURE_RESPONSES) * len(FIGURE2_MAIN_PREDICTOR_SETS)
+    if len(summary) != expected_rows:
+        raise ValueError(f"Expected {expected_rows} C_100 Figure 2 rows, found {len(summary)}")
+    if summary.duplicated(["target_col", "predictor_set"]).any():
+        raise ValueError("C_100 Figure 2 summary contains duplicate response/predictor-set rows")
+    return summary
 
 
 def _format_p_value(pval: float) -> str:
@@ -517,10 +542,7 @@ def generate_figure1_map_atlas(meta: pd.DataFrame) -> Path:
 
 def generate_figure2_shap_heatmap() -> Path:
     out = MAIN_DIR / "Figure2_model_heatmap.png"
-    summary = pd.read_csv(config.TABLES_DIR / "model_comparison_summary.csv")
-    summary = _filter_summary_to_publication_scope(summary)
-    if summary.empty:
-        raise RuntimeError("No model comparison rows available for the AMF diversity + lipid figure scope")
+    summary = _load_c100_summary()
     plot_r2_heatmap(
         summary_df=summary,
         out_path=out,
@@ -529,11 +551,13 @@ def generate_figure2_shap_heatmap() -> Path:
         value_col="test_r2_mean",
         positive_legend_max=0.3,
         font_scale=FONT_SCALE,
-        bottom_span_label="Plant models (all include Environment + ITS)",
-        bottom_span_columns=["alpha", "pool", "completeness", "pool__completeness"],
+        bottom_span_label="Plant-diversity models (all include Environment + ITS)",
+        bottom_span_columns=["alpha", "dark", "alpha__dark", "pool", "completeness", "pool__completeness"],
         show_colorbar=False,
         xlabel_text="",
         bottom_span_y=-0.43,
+        variability_col="test_r2_sd",
+        highlight_best_by_response=True,
     )
     return out
 
