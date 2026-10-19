@@ -4,8 +4,8 @@ import hashlib
 import json
 import platform
 import sys
-from datetime import UTC
 from datetime import datetime
+from datetime import timezone
 from pathlib import Path
 
 import pandas as pd
@@ -73,7 +73,7 @@ def write_loso_design(df_raw: pd.DataFrame, root: Path) -> dict[str, object]:
     manifest = {
         "schema_version": 1,
         "design": DESIGN,
-        "created_utc": datetime.now(UTC).isoformat(),
+        "created_utc": datetime.now(timezone.utc).isoformat(),
         "site_id_column": SITE_ID_COLUMN,
         "site_id_definition": "SampleID_x; audited unique in every eligible response cohort.",
         "metadata_path": str(config.DATA_PATH),
