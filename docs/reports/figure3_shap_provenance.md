@@ -21,3 +21,7 @@ The repository contains full-cohort A `alpha__dark` bundles for AMF, NLFA, and P
 ## Figure 3 Recommendation
 
 Do not replace Figure 3 with C_100-labelled SHAP using the available artifacts. A defensible C_100 SHAP update would require a separately approved workflow that either saves/recreates split-specific C_100 estimators and aggregates out-of-fold SHAP values, or fits clearly labelled full-cohort explanatory `alpha__dark` models for the three responses. Either option changes the interpretation from the present A full-model SHAP figure. Correlated plant-diversity predictors, especially dark diversity and species pool, also require cautious SHAP interpretation regardless of workflow.
+
+## C_100 Held-Out SHAP Workflow
+
+`AMF_analysis_ML/scripts/submit_common_split_shap.sh` retrains the 100 saved C_100 partitions for each response's `alpha__dark` model and saves test-set feature values plus TreeSHAP contributions per split. `scripts/figures/generate_c100_held_out_figure3.py` pools those repeated held-out contributions and writes `final_figures/main/Figure3_c100_held_out_shap_dependence_panels.{png,svg}`. This is deliberately separate from the current Figure 3 until reviewed: sites recur across overlapping held-out partitions, so points are repeated held-out explanations rather than independent observations.

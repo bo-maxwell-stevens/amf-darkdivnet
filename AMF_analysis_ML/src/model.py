@@ -203,6 +203,179 @@ def _evaluate_kfold(
     return pd.DataFrame(rows)
 
 
+def _held_out_shap_values(estimator: Pipeline, x_test: pd.DataFrame) -> pd.DataFrame:
+    """Aggregate transformed-feature SHAP values back to input predictor columns."""
+    import shap
+
+    preprocessor = estimator.named_steps["preprocess"]
+    regressor = estimator.named_steps["regressor"]
+    transformed = preprocessor.transform(x_test)
+    if hasattr(transformed, "toarray"):
+        transformed = transformed.toarray()
+    transformed = np.asarray(transformed)
+    transformed_names = [str(name).split("__", 1)[-1] for name in preprocessor.get_feature_names_out()]
+    shap_values = np.asarray(shap.TreeExplainer(regressor).shap_values(transformed))
+    grouped: dict[str, np.ndarray] = {}
+    source_columns = sorted(x_test.columns, key=len, reverse=True)
+    for index, transformed_name in enumerate(transformed_names):
+        source = next(
+            (
+                column
+                for column in source_columns
+                if transformed_name == column or transformed_name.startswith(f"{column}_")
+            ),
+            transformed_name,
+        )
+        grouped[source] = grouped.get(source, np.zeros(len(x_test), dtype=float)) + shap_values[:, index]
+    return pd.DataFrame(grouped, index=x_test.index)
+
+
+def run_common_split_task(
+    x_train_raw: pd.DataFrame,
+    x_test_raw: pd.DataFrame,
+    y_train: pd.Series,
+    y_test: pd.Series,
+    test_sample_ids: pd.Series,
+    n_jobs: int,
+    options: TrainingOptions,
+    random_state: int,
+    save_held_out_shap: bool = False,
+) -> dict[str, object]:
+    """Fit and evaluate one externally defined split without using test labels for fitting."""
+    x_train, x_test, corr_dropped = correlation_prune_train_only(
+        x_train=x_train_raw,
+        x_test=x_test_raw,
+        threshold=config.CORR_THRESHOLD,
+    )
+    search = _tune_model(
+        x_train=x_train,
+        y_train=y_train,
+        n_jobs=n_jobs,
+        options=options,
+        random_state=random_state,
+        context="common-split-task",
+    )
+    with loky_backend(n_jobs=n_jobs):
+        perm = permutation_importance(
+            estimator=search.best_estimator_,
+            X=x_test,
+            y=y_test,
+            scoring="r2",
+            n_repeats=options.n_perm_repeats,
+            random_state=random_state + 17,
+            n_jobs=n_jobs,
+        )
+    y_pred = search.best_estimator_.predict(x_test)
+    metrics = _base_metrics(y_test, y_pred)
+    metrics.update(
+        {
+            "train_size": int(len(y_train)),
+            "test_size": int(len(y_test)),
+            "n_features_raw": int(x_train_raw.shape[1]),
+            "n_corr_dropped": int(len(corr_dropped)),
+            "n_features_post_corr": int(x_train.shape[1]),
+            "best_cv_r2": float(search.best_score_),
+            "random_state": int(random_state),
+            "corr_dropped": corr_dropped,
+            "best_params": {
+                key: (int(value) if isinstance(value, np.integer) else value)
+                for key, value in search.best_params_.items()
+            },
+        }
+    )
+    result: dict[str, object] = {
+        "metrics": metrics,
+        "predictions": pd.DataFrame(
+            {
+                "sample_id": test_sample_ids.astype(str).values,
+                "y_true": y_test.values,
+                "y_pred": y_pred,
+                "residual": y_test.values - y_pred,
+            }
+        ),
+        "permutation_importance": pd.DataFrame(
+            {
+                "feature": x_test.columns,
+                "perm_importance_mean": perm.importances_mean,
+                "perm_importance_sd": perm.importances_std,
+            }
+        ),
+    }
+    if save_held_out_shap:
+        result["held_out_features"] = x_test.reset_index(drop=True)
+        result["held_out_shap"] = _held_out_shap_values(search.best_estimator_, x_test).reset_index(drop=True)
+    return result
+
+
+def run_external_fold_task(
+    x_train_raw: pd.DataFrame,
+    x_test_raw: pd.DataFrame,
+    y_train: pd.Series,
+    y_test: pd.Series,
+    test_sample_ids: pd.Series,
+    n_jobs: int,
+    options: TrainingOptions,
+    random_state: int,
+) -> dict[str, object]:
+    """Fit one externally defined fold and return only held-out prediction primitives."""
+    x_train, x_test, corr_dropped = correlation_prune_train_only(
+        x_train=x_train_raw,
+        x_test=x_test_raw,
+        threshold=config.CORR_THRESHOLD,
+    )
+    search = _tune_model(
+        x_train=x_train,
+        y_train=y_train,
+        n_jobs=n_jobs,
+        options=options,
+        random_state=random_state,
+        context="external-fold-task",
+    )
+    y_pred = search.best_estimator_.predict(x_test)
+    from src.heldout_shap import explain_tree_pipeline_inputs
+
+    shap_result = explain_tree_pipeline_inputs(search.best_estimator_, x_test)
+    if shap_result.reconstruction_max_abs_error > 1e-8:
+        raise ValueError(
+            f"Held-out SHAP additivity failed: max absolute reconstruction error "
+            f"{shap_result.reconstruction_max_abs_error:.3e}"
+        )
+    predictions = pd.DataFrame(
+        {
+            "sample_id": test_sample_ids.astype(str).to_numpy(),
+            "y_true": y_test.to_numpy(),
+            "y_pred": y_pred,
+            "training_mean_prediction": float(y_train.mean()),
+        }
+    )
+    predictions["residual"] = predictions["y_true"] - predictions["y_pred"]
+    predictions["absolute_error"] = predictions["residual"].abs()
+    predictions["squared_error"] = predictions["residual"] ** 2
+    metrics = {
+        "train_size": int(len(y_train)),
+        "test_size": int(len(y_test)),
+        "n_features_raw": int(x_train_raw.shape[1]),
+        "n_corr_dropped": int(len(corr_dropped)),
+        "n_features_post_corr": int(x_train.shape[1]),
+        "corr_dropped": corr_dropped,
+        "best_cv_r2": float(search.best_score_),
+        "random_state": int(random_state),
+        "best_params": {
+            key: (int(value) if isinstance(value, np.integer) else value)
+            for key, value in search.best_params_.items()
+        },
+        "shap_expected_value": shap_result.expected_value,
+        "shap_reconstruction_max_abs_error": shap_result.reconstruction_max_abs_error,
+    }
+    return {
+        "metrics": metrics,
+        "predictions": predictions,
+        "held_out_features": shap_result.feature_values.reset_index(drop=True),
+        "held_out_shap": shap_result.shap_values.reset_index(drop=True),
+        "shap_feature_map": shap_result.feature_map,
+    }
+
+
 def run_model_pipeline(
     df_raw: pd.DataFrame,
     target_col: str,

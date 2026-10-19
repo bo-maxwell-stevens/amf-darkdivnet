@@ -139,6 +139,19 @@ This pull command is intentionally one-way from Rocket back to local so the HPC-
 
 ## 5) Input integrity
 
+## Independent LOSO validation
+
+The independent LOSO workflow writes only under `results/loso_shap/`. `SampleID_x` is the audited site identifier: it is unique in the corrected C_100 cohorts, so LOSO has 78 AMF, 66 NLFA, and 69 PLFA one-site folds. The design manifest verifies that every LOSO cohort has the same eligible-ID digest as C_100, retains the `D122N1` exclusion, and records the S0 ITS missing-value zero-fill specification inherited from `src.data.prepare_experiment_data`.
+
+On Rocket, submit LOSO separately from C_100:
+
+```bash
+cd /gpfs/helios/home/stevens/darkdivnet/Code/AMF_analysis/AMF_analysis_ML
+PYTHON_BIN="/gpfs/helios/home/stevens/.conda/envs/rf_env/bin/python" bash scripts/submit_loso.sh
+```
+
+The primary LOSO metric is pooled out-of-fold R2 calculated once across all held-out observations per response/model. It is not a mean of one-site fold R2 values. Held-out SHAP outputs contain one explanation per eligible site/model and are separate from the repeated-held-out C_100 SHAP outputs.
+
 Input and tracked derived-file checksums are recorded in `docs/data_manifest.csv`.
 
 To verify one file:
