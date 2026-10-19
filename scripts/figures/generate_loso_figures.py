@@ -44,7 +44,9 @@ def main() -> None:
     ax.set_ylabel("Feature")
     ax.legend(title="Response")
     fig.tight_layout()
-    fig.savefig(figures / "Figure3_loso_held_out_shap_summary.png", dpi=250, bbox_inches="tight")
+    figure3_path = figures / "Figure3_loso_held_out_shap_summary.png"
+    fig.savefig(figure3_path, dpi=250, bbox_inches="tight")
+    fig.savefig(figure3_path.with_suffix(".svg"), bbox_inches="tight")
     plt.close(fig)
 
 
