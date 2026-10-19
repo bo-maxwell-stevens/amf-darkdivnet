@@ -25,3 +25,7 @@ Do not replace Figure 3 with C_100-labelled SHAP using the available artifacts. 
 ## C_100 Held-Out SHAP Workflow
 
 `AMF_analysis_ML/scripts/submit_common_split_shap.sh` retrains the 100 saved C_100 partitions for each response's `alpha__dark` model and saves test-set feature values plus TreeSHAP contributions per split. `scripts/figures/generate_c100_held_out_figure3.py` pools those repeated held-out contributions and writes `final_figures/main/Figure3_c100_held_out_shap_dependence_panels.{png,svg}`. This is deliberately separate from the current Figure 3 until reviewed: sites recur across overlapping held-out partitions, so points are repeated held-out explanations rather than independent observations.
+
+## LOSO Held-Out SHAP Workflow
+
+`final_figures/main/Figure3_loso_held_out_shap_dependence_panels.{png,svg}` is generated from the validated LOSO `held_out_features_wide.csv` and `held_out_shap_wide.csv` reports. It uses the `alpha__dark` model for each response and displays one held-out SHAP explanation per eligible site, rather than repeated explanations across overlapping C_100 holdouts. The panel labels report pooled LOSO out-of-fold R2.
