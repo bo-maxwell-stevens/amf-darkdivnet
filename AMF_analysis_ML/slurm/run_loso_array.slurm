@@ -13,4 +13,5 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_TH
 export SLURM_CPUS_PER_TASK="${SLURM_CPUS_PER_TASK:-8}"
 export PYTHONPATH="${SLURM_SUBMIT_DIR}:${PYTHONPATH:-}"
 PYTHON_BIN="${PYTHON_BIN:-/gpfs/helios/home/stevens/.conda/envs/rf_env/bin/python}"
-"${PYTHON_BIN}" scripts/run_loso_task.py --design-root "${LOSO_ROOT:?LOSO_ROOT must be set}" --task-index "${SLURM_ARRAY_TASK_ID}"
+TASK_OFFSET="${LOSO_TASK_OFFSET:?LOSO_TASK_OFFSET must be set}"
+"${PYTHON_BIN}" scripts/run_loso_task.py --design-root "${LOSO_ROOT:?LOSO_ROOT must be set}" --task-index "$((LOSO_TASK_OFFSET + SLURM_ARRAY_TASK_ID))"
