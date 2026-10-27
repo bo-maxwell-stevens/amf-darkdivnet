@@ -49,6 +49,7 @@ def plot_r2_heatmap(
     reverse_response_rows: bool = True,
     variability_col: str | None = None,
     highlight_best_by_response: bool = False,
+    colorbar_label: str | None = None,
 ) -> None:
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -158,7 +159,7 @@ def plot_r2_heatmap(
 
     sm = plt.cm.ScalarMappable(cmap=divergent_ramp, norm=norm)
     sm.set_array([])
-    colorbar_label = "Repeated-split test R²" if value_col == "test_r2_mean" else value_col
+    colorbar_label = colorbar_label or ("Repeated-split test R²" if value_col == "test_r2_mean" else value_col)
     if show_colorbar:
         cbar = fig.colorbar(sm, ax=ax, fraction=0.04, pad=0.03, label=colorbar_label)
         cbar.minorticks_off()

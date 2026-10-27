@@ -94,11 +94,10 @@ def _filter_summary_to_publication_scope(summary: pd.DataFrame) -> pd.DataFrame:
 
 
 def _load_c100_summary() -> pd.DataFrame:
-    path = ROOT / "results" / "common_split_reports" / "summary_B_10_and_C_100.csv"
+    path = ROOT / "results" / "common_split_reports" / "summary_C100.csv"
     if not path.exists():
         raise FileNotFoundError(f"C_100 summary not found: {path}")
     summary = pd.read_csv(path)
-    summary = summary.loc[summary["analysis_set"] == "C_100"].copy()
     summary = summary.rename(
         columns={
             "response": "target_col",
@@ -825,7 +824,7 @@ def generate_figure3_dependence_panels(meta: pd.DataFrame) -> Path:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Generate collaborator-facing manuscript figures.")
+    parser = argparse.ArgumentParser(description="Generate publication Figure 1.")
     parser.add_argument(
         "--ml-output-root",
         type=Path,
@@ -835,8 +834,8 @@ def main() -> None:
         "--figures",
         type=int,
         nargs="+",
-        choices=range(1, 10),
-        help="Generate only the specified main figure numbers.",
+        choices=[1],
+        help="Only Figure 1 remains in this historical map generator.",
     )
     args = parser.parse_args()
     if args.ml_output_root is not None:
@@ -848,21 +847,7 @@ def main() -> None:
     DESCRIPTIVE_MAPS_DIR.mkdir(parents=True, exist_ok=True)
 
     meta = load_dataset()
-    selected_figures = set(args.figures) if args.figures else set(range(1, 10))
-    if 1 in selected_figures:
-        print(f"Wrote {generate_figure1_map_atlas(meta)}")
-    if 2 in selected_figures:
-        print(f"Wrote {generate_figure2_shap_heatmap()}")
-    if 3 in selected_figures:
-        print(f"Wrote {generate_figure3_dependence_panels(meta)}")
-    if 4 in selected_figures:
-        print(f"Wrote {generate_supplementary_dark_heatmap()}")
-    if 5 in selected_figures:
-        print(f"Wrote {generate_supplementary_shap_by_response()}")
-    if 8 in selected_figures:
-        print(f"Wrote {generate_supplementary_top6_average_shap()}")
-    if 9 in selected_figures:
-        print(f"Wrote {generate_supplementary_model_summary_table()}")
+    print(f"Wrote {generate_figure1_map_atlas(meta)}")
 
 
 if __name__ == "__main__":

@@ -20,7 +20,7 @@ EXPECTED_TEST_ROWS = {"AMF_AMF__alpha__dark": 16, "nlfa_16_1w5__alpha__dark": 14
 
 def main() -> None:
     runs_root = ROOT / "results" / "common_split_runs" / "C_100"
-    summary_path = ROOT / "results" / "common_split_reports" / "summary_B_10_and_C_100.csv"
+    summary_path = ROOT / "results" / "common_split_reports" / "summary_C100.csv"
     failures: list[str] = []
     metrics_rows: list[dict[str, object]] = []
     for experiment_id in EXPERIMENTS:
@@ -45,7 +45,7 @@ def main() -> None:
         raise RuntimeError("C_100 held-out SHAP validation failed:\n" + "\n".join(failures[:20]))
     actual = pd.DataFrame(metrics_rows).groupby("experiment_id")["test_r2"].mean()
     summary = pd.read_csv(summary_path)
-    stored = summary.loc[(summary["analysis_set"].eq("C_100")) & (summary["predictor_set"].eq("alpha__dark"))].assign(experiment_id=lambda frame: frame["response"] + "__" + frame["predictor_set"]).set_index("experiment_id")["r2_mean"]
+    stored = summary.loc[summary["predictor_set"].eq("alpha__dark")].assign(experiment_id=lambda frame: frame["response"] + "__" + frame["predictor_set"]).set_index("experiment_id")["r2_mean"]
     if not actual.index.equals(stored.index) or not (actual - stored).abs().lt(1e-12).all():
         raise RuntimeError(f"C_100 metric mismatch:\nactual={actual}\nstored={stored}")
     print(f"Validated {len(metrics_rows)} held-out SHAP tasks; C_100 mean test R2 values are unchanged.")

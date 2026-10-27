@@ -9,6 +9,7 @@ __pycache__/
 .vscode/
 
 # Generated outputs and logs
+results/
 Output_AMF_analysis_ML/
 Output_AMF_analysis_ML_no_clr/
 comparison_outputs/
@@ -37,3 +38,7 @@ data/Maps/
 
 # Isolated diagnostic outputs
 diagnostics/amf_audit_output/
+
+# Large historical artifacts are retained locally outside the active workflow.
+archive/generated/*
+!archive/generated/README.md

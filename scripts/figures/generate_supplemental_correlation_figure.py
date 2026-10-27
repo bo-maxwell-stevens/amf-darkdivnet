@@ -23,8 +23,6 @@ from src.labels import display_response  # noqa: E402
 
 
 SUPP_DIR = config.FINAL_SUPPLEMENT_DIR
-DESC_CORR_DIR = config.FINAL_FIGURES_ROOT / "descriptive" / "correlations"
-TABLES_DIR = config.TABLES_DIR
 FIGURE_RESPONSES = config.SHAREABLE_FIGURE_RESPONSES
 RESPONSE_TRIO = ["AMF_AMF", "plfa_s16_1w5", "nlfa_16_1w5"]
 
@@ -373,15 +371,10 @@ def _predictor_response_corrgram(df: pd.DataFrame, predictors: list[str], respon
 
 def main() -> None:
     data_path = ROOT / "Output_AMF_Metadata" / "darkdivnet_amf_merged_metadata.csv"
-    summary_path = TABLES_DIR / "best_models_by_response.csv"
     SUPP_DIR.mkdir(parents=True, exist_ok=True)
-    DESC_CORR_DIR.mkdir(parents=True, exist_ok=True)
 
     df = pd.read_csv(data_path)
-    best_models = pd.read_csv(summary_path)
-    response_cols = [
-        response for response in best_models["target_col"].drop_duplicates().tolist() if response in FIGURE_RESPONSES
-    ]
+    response_cols = [response for response in FIGURE_RESPONSES if response in df.columns]
 
     _plot_high_correlation_pairs(
         df=df,
@@ -401,32 +394,25 @@ def main() -> None:
         df=df,
         columns=[col for col in RESPONSE_TRIO if col in df.columns],
         title=None,
-        out_path=SUPP_DIR / "FigureS10_response_corrgram.png",
+        out_path=SUPP_DIR / "FigureS5_response_corrgram.png",
         stat_func=_r2,
         stat_label="R²",
-    )
-    _predictor_response_corrgram(
-        df=df,
-        predictors=[col for col in PREDICTOR_COLUMNS if col in df.columns],
-        responses=[col for col in response_cols if col in df.columns],
-        out_path=DESC_CORR_DIR / "predictor_response_correlations.png",
     )
     _draw_association_network(
         df=df,
         response_cols=[col for col in RESPONSE_TRIO if col in df.columns],
-        out_path=SUPP_DIR / "FigureS5_response_association_network.png",
+        out_path=SUPP_DIR / "FigureS3_response_association_network.png",
     )
     _plot_response_pair_scatterplots(
         df=df,
-        out_path=SUPP_DIR / "FigureS6_amf_biomass_proxy_scatterplots.png",
+        out_path=SUPP_DIR / "FigureS4_amf_biomass_proxy_scatterplots.png",
     )
 
     print(f"Wrote {SUPP_DIR / 'FigureS1_predictor_correlations.png'}")
     print(f"Wrote {SUPP_DIR / 'FigureS2_response_correlations.png'}")
-    print(f"Wrote {SUPP_DIR / 'FigureS10_response_corrgram.png'}")
-    print(f"Wrote {DESC_CORR_DIR / 'predictor_response_correlations.png'}")
-    print(f"Wrote {SUPP_DIR / 'FigureS5_response_association_network.png'}")
-    print(f"Wrote {SUPP_DIR / 'FigureS6_amf_biomass_proxy_scatterplots.png'}")
+    print(f"Wrote {SUPP_DIR / 'FigureS5_response_corrgram.png'}")
+    print(f"Wrote {SUPP_DIR / 'FigureS3_response_association_network.png'}")
+    print(f"Wrote {SUPP_DIR / 'FigureS4_amf_biomass_proxy_scatterplots.png'}")
 
 
 if __name__ == "__main__":

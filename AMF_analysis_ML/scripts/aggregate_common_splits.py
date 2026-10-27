@@ -16,12 +16,12 @@ RUNS_ROOT = config.REPO_ROOT / "results" / "common_split_runs" / "C_100"
 TABLES_ROOT = config.REPO_ROOT / "results" / "common_split_reports"
 
 
-def _summary(tasks: pd.DataFrame, label: str) -> pd.DataFrame:
-    subset = tasks.loc[tasks["split_id"] <= (10 if label == "B_10" else 100)].copy()
+def _summary(tasks: pd.DataFrame) -> pd.DataFrame:
+    subset = tasks.loc[tasks["split_id"] <= 100].copy()
     rows: list[dict[str, object]] = []
     for (response, predictor_set), group in subset.groupby(["response", "predictor_set"]):
         row: dict[str, object] = {
-            "analysis_set": label,
+            "analysis_set": "C_100",
             "response": response,
             "predictor_set": predictor_set,
             "n_completed": int(group["split_id"].nunique()),
@@ -38,8 +38,8 @@ def _summary(tasks: pd.DataFrame, label: str) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def _paired_comparisons(tasks: pd.DataFrame, label: str) -> pd.DataFrame:
-    subset = tasks.loc[tasks["split_id"] <= (10 if label == "B_10" else 100)].copy()
+def _paired_comparisons(tasks: pd.DataFrame) -> pd.DataFrame:
+    subset = tasks.loc[tasks["split_id"] <= 100].copy()
     rows: list[dict[str, object]] = []
     for response, response_tasks in subset.groupby("response"):
         predictor_sets = sorted(response_tasks["predictor_set"].unique())
@@ -54,7 +54,7 @@ def _paired_comparisons(tasks: pd.DataFrame, label: str) -> pd.DataFrame:
                 rmse_delta = left_scores.loc[shared, "test_rmse"] - right_scores.loc[shared, "test_rmse"]
                 rows.append(
                     {
-                        "analysis_set": label,
+                        "analysis_set": "C_100",
                         "response": response,
                         "model_a": left,
                         "model_b": right,
@@ -91,15 +91,11 @@ def main() -> None:
         raise RuntimeError(f"No completed common-split tasks found under {RUNS_ROOT}")
     tasks = pd.DataFrame(rows).sort_values(["response", "predictor_set", "split_id"])
     tasks.to_csv(TABLES_ROOT / "task_metrics_C_100.csv", index=False)
-    summaries = pd.concat([_summary(tasks, "B_10"), _summary(tasks, "C_100")], ignore_index=True)
-    summaries.to_csv(
-        TABLES_ROOT / "summary_B_10_and_C_100.csv", index=False
-    )
-    best = summaries.loc[summaries.groupby(["analysis_set", "response"])["r2_mean"].idxmax()]
+    summaries = _summary(tasks)
+    summaries.to_csv(TABLES_ROOT / "summary_C100.csv", index=False)
+    best = summaries.loc[summaries.groupby("response")["r2_mean"].idxmax()]
     best.to_csv(TABLES_ROOT / "best_predictor_set_by_response.csv", index=False)
-    pd.concat([_paired_comparisons(tasks, "B_10"), _paired_comparisons(tasks, "C_100")], ignore_index=True).to_csv(
-        TABLES_ROOT / "paired_predictor_set_comparisons.csv", index=False
-    )
+    _paired_comparisons(tasks).to_csv(TABLES_ROOT / "paired_predictor_set_comparisons_C100.csv", index=False)
     print(f"Wrote common-split reports to {TABLES_ROOT}; missing tasks: {len(missing)}")
 
 

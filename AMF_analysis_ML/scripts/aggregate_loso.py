@@ -128,8 +128,7 @@ def main() -> None:
             delta = wide[predictor_set] - wide["baseline_only"]
             paired.append({"response": response, "predictor_set": predictor_set, "comparison": "model - baseline_only", "n_pairs": int(delta.notna().sum()), "mean_squared_error_delta": float(delta.mean()), "model_squared_error_wins": int((delta < 0).sum()), "baseline_squared_error_wins": int((delta > 0).sum())})
     pd.DataFrame(paired).to_csv(report_dir / "paired_oof_comparisons.csv", index=False)
-    c100 = pd.read_csv(config.REPO_ROOT / "results" / "common_split_reports" / "summary_B_10_and_C_100.csv")
-    c100 = c100.loc[c100["analysis_set"].eq("C_100"), ["response", "predictor_set", "r2_mean"]]
+    c100 = pd.read_csv(config.REPO_ROOT / "results" / "common_split_reports" / "summary_C100.csv")[["response", "predictor_set", "r2_mean"]]
     summary.merge(c100, on=["response", "predictor_set"], validate="one_to_one").rename(columns={"r2_mean": "c100_mean_split_r2"}).to_csv(report_dir / "c100_vs_loso_r2.csv", index=False)
     shap_wide = pd.concat(shap_values, ignore_index=True)
     metadata_cols = {"sample_id", "design", "experiment_id", "response", "predictor_set", "fold_id", "held_out_site_id", "shap_expected_value"}

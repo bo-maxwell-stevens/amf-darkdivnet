@@ -61,9 +61,9 @@ Run preflight checks before larger workflows:
 ```bash
 conda run -n amf-darkdivnet python AMF_analysis_ML/scripts/preflight_check.py
 ```
-Aggregate completed ML outputs:
+Aggregate completed C_100 outputs:
 ```bash
-conda run -n amf-darkdivnet python AMF_analysis_ML/scripts/aggregate_results.py
+conda run -n amf-darkdivnet python AMF_analysis_ML/scripts/aggregate_common_splits.py
 ```
 
 ## Single-Test Equivalent
@@ -87,17 +87,16 @@ Print the canonical HPC sequence:
 ```bash
 bash scripts/repro/print_hpc_steps.sh
 ```
-Submit the full Slurm workflow from `AMF_analysis_ML/`:
+Submit the primary C_100 Slurm workflow from `AMF_analysis_ML/`:
 ```bash
-PYTHON_BIN="conda run -n amf-darkdivnet python" bash scripts/submit_all.sh
+PYTHON_BIN="conda run -n amf-darkdivnet python" bash scripts/submit_common_splits.sh
 ```
-If `conda run` is broken on the login node, a direct interpreter path may be used instead.
-Do not casually change `submit_all.sh`: it runs preflight checks and cleans prior ML outputs before submission.
+LOSO and LOCO are separate supplemental validation workflows.
 
 ## SHAP And Figure Commands
-Run SHAP for one experiment:
+Regenerate publication figures:
 ```bash
-conda run -n amf-darkdivnet python AMF_analysis_ML/scripts/run_shap_on_demand.py --experiment_id AMF_AMF__alpha__dark
+conda run -n amf-darkdivnet python scripts/figures/generate_publication_figures.py
 ```
 Regenerate shareable figures when relevant:
 ```bash

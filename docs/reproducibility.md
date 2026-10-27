@@ -44,22 +44,18 @@ If `Rscript` is not on your path, set it explicitly when running local prep:
 RSCRIPT_BIN=/path/to/Rscript bash scripts/repro/run_local_prep.sh
 ```
 
-## 4) HPC workflow
+## 4) Publication HPC workflow
 
-Print the HPC sequence:
+The publication workflow is C_100 primary validation, followed by separate LOSO and LOCO validation. Historical A/unpaired-10 and ITS sensitivity workflows are archived under `archive/`.
 
-```bash
-bash scripts/repro/print_hpc_steps.sh
-```
-
-Repo sync command from local to HPC, excluding generated ML outputs and validation byproducts. This sync covers the codebase plus the tracked input data needed to run the ML workflow on Rocket.
+Repo sync command from local to HPC, excluding generated outputs and local archive artifacts.
 
 ```bash
 rsync -av --delete \
   --exclude ".git/" \
   --exclude "__pycache__/" \
   --exclude ".pytest_cache/" \
-  --exclude "Output_AMF_analysis_ML/" \
+   --exclude "archive/generated/" \
   --exclude "Output_AMF_Metadata/Validation/" \
   "/home/stevens/projects/darkdivnet/Code/HPC/AMF_analysis/" \
   "stevens@rocket.hpc.ut.ee:/gpfs/helios/home/stevens/darkdivnet/Code/AMF_analysis/"
@@ -74,7 +70,7 @@ rsync -av \
   "stevens@rocket.hpc.ut.ee:/gpfs/helios/home/stevens/darkdivnet/Code/AMF_analysis/"
 ```
 
-Do not sync `Output_AMF_analysis_ML/` to HPC before submission; the cluster workflow deletes and rebuilds that directory.
+Do not sync `results/` to HPC before a fresh C_100 run unless resuming existing validated tasks.
 
 On Rocket, first load the Miniconda module:
 
@@ -91,28 +87,19 @@ conda run -n amf-darkdivnet python scripts/check_env.py
 
 If that returns `EnvironmentLocationNotFound`, use the tested direct interpreter path for submission instead of `conda run`.
 
-Tested working submission sequence on Rocket:
+Submit the primary C_100 workflow on Rocket:
 
 ```bash
 module load miniconda3/22.11.1
 cd /gpfs/helios/home/stevens/darkdivnet/Code/AMF_analysis/AMF_analysis_ML
-PYTHON_BIN="/gpfs/helios/home/stevens/.conda/envs/rf_env/bin/python" bash scripts/submit_all.sh
+PYTHON_BIN="/gpfs/helios/home/stevens/.conda/envs/rf_env/bin/python" bash scripts/submit_common_splits.sh
 ```
 
-Alternative HPC submission command only if `conda run` works on the login node:
+Submit LOSO and LOCO separately only after C_100:
 
 ```bash
-cd AMF_analysis_ML
-PYTHON_BIN="conda run -n amf-darkdivnet python" bash scripts/submit_all.sh
-```
-
-`submit_all.sh` now runs `scripts/preflight_check.py` before cleaning outputs/submitting jobs, so missing target columns are caught early.
-
-On Rocket, `conda run -n amf-darkdivnet python scripts/check_env.py` may fail on the login node with `EnvironmentLocationNotFound` for `/gpfs/helios/home/stevens/.conda/envs/amf-darkdivnet`. The tested working submission path is still:
-
-```bash
-cd /gpfs/helios/home/stevens/darkdivnet/Code/AMF_analysis/AMF_analysis_ML
-PYTHON_BIN="/gpfs/helios/home/stevens/.conda/envs/rf_env/bin/python" bash scripts/submit_all.sh
+PYTHON_BIN="/gpfs/helios/home/stevens/.conda/envs/rf_env/bin/python" bash scripts/submit_loso.sh
+PYTHON_BIN="/gpfs/helios/home/stevens/.conda/envs/rf_env/bin/python" bash scripts/submit_loco.sh
 ```
 
 Current HPC model scope is limited to `AMF_AMF`, `plfa_s16_1w5`, and `nlfa_16_1w5`, comparing an `env_only` soil/environment model, a `baseline_only` environment-plus-ITS functional-group model, and the plant-diversity-augmented predictor sets, with `C_pct` replacing `N_pct`.
@@ -127,15 +114,15 @@ The tracked iNEXT file is also part of the reproducible record for those diversi
 
 - `data/derived/iNEXT/inext_amf_its_q1_coverage.csv`
 
-Sync generated HPC outputs back to local after the run:
+Sync generated validation outputs back to local after each run:
 
 ```bash
 rsync -av \
-  "stevens@rocket.hpc.ut.ee:/gpfs/helios/home/stevens/darkdivnet/Code/Output_AMF_analysis_ML/" \
-  "/home/stevens/projects/darkdivnet/Code/HPC/AMF_analysis/Output_AMF_analysis_ML/"
+  "stevens@rocket.hpc.ut.ee:/gpfs/helios/home/stevens/darkdivnet/Code/AMF_analysis/results/" \
+  "./results/"
 ```
 
-This pull command is intentionally one-way from Rocket back to local so the HPC-generated `Output_AMF_analysis_ML/` replaces stale local results.
+See `docs/publication_workflow.md` for the figure sequence and validation-design definitions.
 
 ## 5) Input integrity
 
@@ -151,6 +138,17 @@ PYTHON_BIN="/gpfs/helios/home/stevens/.conda/envs/rf_env/bin/python" bash script
 ```
 
 The primary LOSO metric is pooled out-of-fold R2 calculated once across all held-out observations per response/model. It is not a mean of one-site fold R2 values. Held-out SHAP outputs contain one explanation per eligible site/model and are separate from the repeated-held-out C_100 SHAP outputs.
+
+## Independent LOCO validation
+
+LOCO holds out one geographically assigned continent at a time and uses nested continent-aware tuning. The audited geographic assignments and documented overrides are stored in `AMF_analysis_ML/configs/continent_assignments.csv`; LOCO outputs write only under `results/loco_shap/`.
+
+```bash
+cd AMF_analysis_ML
+PYTHON_BIN="/gpfs/helios/home/stevens/.conda/envs/rf_env/bin/python" bash scripts/submit_loco.sh
+```
+
+LOCO pooled OOF R2 is a geographic-transfer estimate and should not be compared numerically as the same estimand as C_100 mean split R2.
 
 Input and tracked derived-file checksums are recorded in `docs/data_manifest.csv`.
 

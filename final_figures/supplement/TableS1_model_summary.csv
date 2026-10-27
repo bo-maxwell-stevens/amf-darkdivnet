@@ -1,25 +1,25 @@
-Model,Predictor set,Figure 2 R²,10-split SD
-AMF Hill-q1 diversity,Environment only,0.06,0.13
-AMF Hill-q1 diversity,Environment + ITS,0.07,0.19
-AMF Hill-q1 diversity,Alpha diversity,0.17,0.27
-AMF Hill-q1 diversity,Dark diversity,0.24,0.16
-AMF Hill-q1 diversity,Alpha + dark diversity,0.32,0.11
-AMF Hill-q1 diversity,Species pool,0.23,0.09
-AMF Hill-q1 diversity,Completeness,0.04,0.23
-AMF Hill-q1 diversity,Species pool + completeness,0.28,0.12
-Biomass (NLFA),Environment only,-0.08,0.31
-Biomass (NLFA),Environment + ITS,-0.06,0.11
-Biomass (NLFA),Alpha diversity,-0.06,0.37
-Biomass (NLFA),Dark diversity,-0.13,0.41
-Biomass (NLFA),Alpha + dark diversity,-0.13,0.79
-Biomass (NLFA),Species pool,0.17,0.16
-Biomass (NLFA),Completeness,0.02,0.14
-Biomass (NLFA),Species pool + completeness,-0.3,0.57
-Biomass (PLFA),Environment only,0.2,0.13
-Biomass (PLFA),Environment + ITS,0.11,0.2
-Biomass (PLFA),Alpha diversity,0.14,0.26
-Biomass (PLFA),Dark diversity,-0.06,0.66
-Biomass (PLFA),Alpha + dark diversity,-0.1,0.55
-Biomass (PLFA),Species pool,0.2,0.16
-Biomass (PLFA),Completeness,0.08,0.4
-Biomass (PLFA),Species pool + completeness,0.24,0.16
+Response,Predictor set,Model predictors,Mean held-out R²,Split-level SD
+AMF Hill-q1 diversity,Environment only,Soil C; Soil pH; Soil P; Soil K; Human footprint; Temperature; Precipitation,-0.0531762042591342,0.2188802699549221
+AMF Hill-q1 diversity,Environment + ITS,Soil C; Soil pH; Soil P; Soil K; Human footprint; Temperature; Precipitation; Soil saprotrophs; Plant pathogens; Ectomycorrhizal fungi,0.0545914560417451,0.1975788153403089
+AMF Hill-q1 diversity,Alpha diversity,Soil C; Soil pH; Soil P; Soil K; Human footprint; Temperature; Precipitation; Soil saprotrophs; Plant pathogens; Ectomycorrhizal fungi; Alpha diversity,0.1574702499636044,0.210412318774473
+AMF Hill-q1 diversity,Dark diversity,Soil C; Soil pH; Soil P; Soil K; Human footprint; Temperature; Precipitation; Soil saprotrophs; Plant pathogens; Ectomycorrhizal fungi; Dark diversity,0.13420715772332,0.2023854134057263
+AMF Hill-q1 diversity,Alpha + dark diversity,Soil C; Soil pH; Soil P; Soil K; Human footprint; Temperature; Precipitation; Soil saprotrophs; Plant pathogens; Ectomycorrhizal fungi; Alpha diversity; Dark diversity,0.2076083236268061,0.1970532061223474
+AMF Hill-q1 diversity,Species pool,Soil C; Soil pH; Soil P; Soil K; Human footprint; Temperature; Precipitation; Soil saprotrophs; Plant pathogens; Ectomycorrhizal fungi; Species pool,0.1542860702600308,0.2017303930716258
+AMF Hill-q1 diversity,Completeness,Soil C; Soil pH; Soil P; Soil K; Human footprint; Temperature; Precipitation; Soil saprotrophs; Plant pathogens; Ectomycorrhizal fungi; Completeness,0.0599790604063557,0.1932981634457195
+AMF Hill-q1 diversity,Species pool + completeness,Soil C; Soil pH; Soil P; Soil K; Human footprint; Temperature; Precipitation; Soil saprotrophs; Plant pathogens; Ectomycorrhizal fungi; Species pool; Completeness,0.1559297436015213,0.2041087994238404
+Biomass (NLFA),Environment only,Soil C; Soil pH; Soil P; Soil K; Human footprint; Temperature; Precipitation,-0.2173571329660309,0.6427781608365659
+Biomass (NLFA),Environment + ITS,Soil C; Soil pH; Soil P; Soil K; Human footprint; Temperature; Precipitation; Soil saprotrophs; Plant pathogens; Ectomycorrhizal fungi,-0.1690195108705494,0.5885493573232718
+Biomass (NLFA),Alpha diversity,Soil C; Soil pH; Soil P; Soil K; Human footprint; Temperature; Precipitation; Soil saprotrophs; Plant pathogens; Ectomycorrhizal fungi; Alpha diversity,-0.0431178253144089,0.5686696526943072
+Biomass (NLFA),Dark diversity,Soil C; Soil pH; Soil P; Soil K; Human footprint; Temperature; Precipitation; Soil saprotrophs; Plant pathogens; Ectomycorrhizal fungi; Dark diversity,-0.1475671854205718,0.6563801178942299
+Biomass (NLFA),Alpha + dark diversity,Soil C; Soil pH; Soil P; Soil K; Human footprint; Temperature; Precipitation; Soil saprotrophs; Plant pathogens; Ectomycorrhizal fungi; Alpha diversity; Dark diversity,-0.0226024155513176,0.5408775191714416
+Biomass (NLFA),Species pool,Soil C; Soil pH; Soil P; Soil K; Human footprint; Temperature; Precipitation; Soil saprotrophs; Plant pathogens; Ectomycorrhizal fungi; Species pool,-0.0717272705819708,0.5637882541942828
+Biomass (NLFA),Completeness,Soil C; Soil pH; Soil P; Soil K; Human footprint; Temperature; Precipitation; Soil saprotrophs; Plant pathogens; Ectomycorrhizal fungi; Completeness,-0.1685888888878094,0.5787165977161773
+Biomass (NLFA),Species pool + completeness,Soil C; Soil pH; Soil P; Soil K; Human footprint; Temperature; Precipitation; Soil saprotrophs; Plant pathogens; Ectomycorrhizal fungi; Species pool; Completeness,-0.0907887302590819,0.574315304036715
+Biomass (PLFA),Environment only,Soil C; Soil pH; Soil P; Soil K; Human footprint; Temperature; Precipitation,0.1857933308831184,0.455763382982938
+Biomass (PLFA),Environment + ITS,Soil C; Soil pH; Soil P; Soil K; Human footprint; Temperature; Precipitation; Soil saprotrophs; Plant pathogens; Ectomycorrhizal fungi,0.1862886089255166,0.4360900766523143
+Biomass (PLFA),Alpha diversity,Soil C; Soil pH; Soil P; Soil K; Human footprint; Temperature; Precipitation; Soil saprotrophs; Plant pathogens; Ectomycorrhizal fungi; Alpha diversity,0.2106324761349535,0.3835105350342081
+Biomass (PLFA),Dark diversity,Soil C; Soil pH; Soil P; Soil K; Human footprint; Temperature; Precipitation; Soil saprotrophs; Plant pathogens; Ectomycorrhizal fungi; Dark diversity,0.2058626031856694,0.3573836211810223
+Biomass (PLFA),Alpha + dark diversity,Soil C; Soil pH; Soil P; Soil K; Human footprint; Temperature; Precipitation; Soil saprotrophs; Plant pathogens; Ectomycorrhizal fungi; Alpha diversity; Dark diversity,0.2248791505297486,0.3558842284890854
+Biomass (PLFA),Species pool,Soil C; Soil pH; Soil P; Soil K; Human footprint; Temperature; Precipitation; Soil saprotrophs; Plant pathogens; Ectomycorrhizal fungi; Species pool,0.1887956663678453,0.3906801419832577
+Biomass (PLFA),Completeness,Soil C; Soil pH; Soil P; Soil K; Human footprint; Temperature; Precipitation; Soil saprotrophs; Plant pathogens; Ectomycorrhizal fungi; Completeness,0.1671483635759175,0.439252375594495
+Biomass (PLFA),Species pool + completeness,Soil C; Soil pH; Soil P; Soil K; Human footprint; Temperature; Precipitation; Soil saprotrophs; Plant pathogens; Ectomycorrhizal fungi; Species pool; Completeness,0.1763544415551054,0.3871196150740522
