@@ -34,3 +34,6 @@ data/Maps/
 .mypy_cache/
 .ruff_cache/
 .ipynb_checkpoints/
+
+# Isolated diagnostic outputs
+diagnostics/amf_audit_output/
