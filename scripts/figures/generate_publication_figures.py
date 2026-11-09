@@ -138,7 +138,7 @@ def _table_s1(c100: pd.DataFrame) -> None:
 
 
 def _r2_heatmap(summary: pd.DataFrame, output_path: Path, colorbar_label: str) -> None:
-    plot_r2_heatmap(summary, output_path, responses=RESPONSES, predictor_sets=PREDICTOR_SETS, value_col="r2_value", positive_legend_max=0.35, bottom_span_label="Plant-diversity models (all include Environment + ITS)", bottom_span_columns=["alpha", "dark", "alpha__dark", "pool", "completeness", "pool__completeness"], show_colorbar=True, variability_col=None, highlight_best_by_response=True, colorbar_label=colorbar_label)
+    plot_r2_heatmap(summary, output_path, responses=RESPONSES, predictor_sets=PREDICTOR_SETS, value_col="r2_value", positive_legend_max=0.35, bottom_span_label="Plant-diversity models (all include Environment + ITS)", bottom_span_columns=["alpha", "dark", "alpha__dark", "pool", "completeness", "pool__completeness"], show_colorbar=True, variability_col=None, highlight_best_by_response=False, colorbar_label=colorbar_label)
 
 
 def main() -> None:
