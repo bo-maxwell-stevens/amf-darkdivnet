@@ -44,6 +44,7 @@ def plot_r2_heatmap(
     bottom_span_columns: list[str] | None = None,
     bottom_span_outline: bool = True,
     show_colorbar: bool = True,
+    show_colorbar_label: bool = True,
     xlabel_text: str = "Predictor set",
     bottom_span_y: float = -0.23,
     reverse_response_rows: bool = True,
@@ -169,7 +170,7 @@ def plot_r2_heatmap(
         cbar.ax.yaxis.set_major_formatter(FormatStrFormatter("%.2f"))
         cbar.ax.tick_params(labelsize=10 * font_scale)
         cbar.set_label(colorbar_label, fontsize=11 * font_scale)
-    else:
+    elif show_colorbar_label:
         fig.text(
             1.03,
             0.65,
