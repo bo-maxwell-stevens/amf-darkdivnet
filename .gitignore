@@ -38,6 +38,9 @@ data/Maps/
 
 # Isolated diagnostic outputs
 diagnostics/amf_audit_output/
+diagnostics/*
+!diagnostics/c100_morans_i/
+!diagnostics/c100_morans_i/*.csv
 
 # Large historical artifacts are retained locally outside the active workflow.
 archive/generated/*

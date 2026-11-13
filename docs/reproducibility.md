@@ -122,7 +122,7 @@ rsync -av \
   "./results/"
 ```
 
-See `docs/publication_workflow.md` for the figure sequence and validation-design definitions.
+C_100 is the primary validation design; LOSO and LOCO are supplemental validation designs.
 
 ## 5) Input integrity
 
@@ -160,21 +160,8 @@ sha256sum ITS_OTU_table_final.tsv
 
 ## 6) Tracked vs untracked outputs
 
-- Tracked: code, inputs, docs, run specs, and the centralized collaborator-facing figure tree in `final_figures/`.
+- Tracked: code, inputs, docs, and run specifications.
 - Untracked: generated model outputs and logs (`Output_*`, joblib artifacts, Slurm logs).
-- Untracked local assets: `data/Maps/` Natural Earth shapefiles used for Figure 1.
 - Tracked derived diversity asset: `data/derived/iNEXT/inext_amf_its_q1_coverage.csv`.
 
 This keeps the repository lean while preserving full regenerate-from-source capability.
-
-## 7) Local map assets for Figure 1
-
-`scripts/figures/generate_manuscript_figures.py` does not require map data to be versioned in Git, but it does expect local Natural Earth shapefiles in `data/Maps/110m_cultural/` when rebuilding `final_figures/main/Figure1_sampling_and_predictors.png`.
-
-Recommended files, in priority order used by the script:
-
-- `ne_110m_admin_0_countries_lakes.shp`
-- `ne_110m_admin_0_countries.shp`
-- `ne_110m_admin_0_boundary_lines_land.shp`
-
-Download the corresponding Natural Earth 1:110m admin-0 vector bundle and keep the full sidecar set together (`.shp`, `.shx`, `.dbf`, `.prj`, and related metadata files) under `data/Maps/110m_cultural/`.

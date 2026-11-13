@@ -1,6 +1,6 @@
-# Publication ML Workflows
+# ML Workflows
 
-Run commands from `AMF_analysis_ML/`. The active publication workflow writes only under `../results/`.
+Run commands from `AMF_analysis_ML/`. The active workflow writes only under `../results/`.
 
 ## C_100 Primary Analysis
 
@@ -47,12 +47,4 @@ LOCO holds out each geographic continent once and uses nested continent-aware tu
 PYTHON_BIN="/gpfs/helios/home/stevens/.conda/envs/rf_env/bin/python" bash scripts/submit_loco.sh
 ```
 
-## Publication Figures
-
-Run from the repository root after validated C_100, LOSO, and LOCO reports are present:
-
-```bash
-conda run -n amf-darkdivnet python scripts/figures/generate_publication_figures.py
-```
-
-Historical A/unpaired-10 and ITS q0/q1 sensitivity runners are retained under `archive/` and are not part of the publication workflow.
+Historical A/unpaired-10 and ITS q0/q1 sensitivity runners are retained under `archive/` and are not part of the active workflow.

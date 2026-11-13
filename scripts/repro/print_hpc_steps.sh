@@ -2,7 +2,7 @@
 set -euo pipefail
 
 cat <<'EOF'
-Publication HPC workflow
+HPC analysis workflow
 
 From the repository root, first rebuild metadata locally:
 
@@ -23,9 +23,7 @@ LOSO and LOCO are separate supplemental validation workflows:
   PYTHON_BIN="/gpfs/helios/home/stevens/.conda/envs/rf_env/bin/python" bash scripts/submit_loso.sh
   PYTHON_BIN="/gpfs/helios/home/stevens/.conda/envs/rf_env/bin/python" bash scripts/submit_loco.sh
 
-Pull only the resulting validation trees back to local `results/`, then regenerate publication figures:
+Pull the resulting validation trees back to local `results/` for aggregation and diagnostics.
 
-  conda run -n amf-darkdivnet python scripts/figures/generate_publication_figures.py
-
-Historical A/unpaired-10 and ITS sensitivity workflows are archived and are not publication commands.
+Historical A/unpaired-10 and ITS sensitivity workflows are archived and are not active commands.
 EOF

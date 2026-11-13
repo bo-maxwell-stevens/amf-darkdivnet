@@ -1,0 +1,4 @@
+response,response_label,experiment_id,predictor_set,c100_mean_held_out_r2,n_sites,mean_test_appearances,spatial_weights,residual_definition,n_permutations,morans_i,two_sided_permutation_p
+AMF_AMF,AMF Hill-q1 diversity,AMF_AMF__alpha__dark,alpha__dark,0.2076083236268061,78,20.512820512820515,symmetric binary 8-nearest-neighbor haversine graph,mean signed residual across repeated held-out C_100 appearances per site,499,-0.020682821504443352,0.692
+nlfa_16_1w5,Biomass (NLFA),nlfa_16_1w5__alpha__dark,alpha__dark,-0.0226024155513175,66,21.21212121212121,symmetric binary 8-nearest-neighbor haversine graph,mean signed residual across repeated held-out C_100 appearances per site,499,-0.01755592933562899,0.732
+plfa_s16_1w5,Biomass (PLFA),plfa_s16_1w5__alpha__dark,alpha__dark,0.2248791505297486,69,20.28985507246377,symmetric binary 8-nearest-neighbor haversine graph,mean signed residual across repeated held-out C_100 appearances per site,499,-0.08366811791080637,0.068

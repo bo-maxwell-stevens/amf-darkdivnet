@@ -1,5 +1,5 @@
 # AMF DarkDivNet Agent Guide
-This repo builds AMF-enriched metadata, runs repeated-split ML experiments, and generates collaborator-facing figures.
+This repo builds AMF-enriched metadata and runs repeated-split ML experiments.
 Optimize for reproducibility, small diffs, and preserving existing workflow assumptions.
 
 ## Repo Layout
@@ -7,9 +7,8 @@ Optimize for reproducibility, small diffs, and preserving existing workflow assu
 - `validate_amf_outputs.py` validates merged metadata and writes validation outputs.
 - `AMF_analysis_ML/` contains ML config, reusable modules, Slurm wrappers, and aggregation scripts.
 - `scripts/repro/` contains local prep and HPC handoff helpers.
-- `scripts/figures/` contains manuscript, supplement, SHAP, and descriptive figure generation.
-- `final_figures/` is the tracked collaborator-facing figure tree.
-- `docs/` contains reproducibility notes, registry files, and workflow/session documentation.
+- `scripts/analysis/` contains targeted analysis diagnostics.
+- `docs/` contains reproducibility notes and workflow/session documentation.
 - Root CSV/TSV/XLSX files are canonical inputs and should be treated carefully.
 
 ## Environment
@@ -93,21 +92,6 @@ PYTHON_BIN="conda run -n amf-darkdivnet python" bash scripts/submit_common_split
 ```
 LOSO and LOCO are separate supplemental validation workflows.
 
-## SHAP And Figure Commands
-Regenerate publication figures:
-```bash
-conda run -n amf-darkdivnet python scripts/figures/generate_publication_figures.py
-```
-Regenerate shareable figures when relevant:
-```bash
-conda run -n amf-darkdivnet python scripts/figures/generate_manuscript_figures.py
-conda run -n amf-darkdivnet python scripts/figures/generate_supplemental_correlation_figure.py
-conda run -n amf-darkdivnet python scripts/figures/generate_spatial_supplement_figures.py
-conda run -n amf-darkdivnet python scripts/figures/regenerate_shap_outputs.py
-conda run -n amf-darkdivnet python scripts/figures/refresh_feature_importance_outputs.py
-```
-Figure 1 depends on local Natural Earth shapefiles under `data/Maps/110m_cultural/`.
-
 ## Code Style
 - Preserve `from __future__ import annotations` where already present.
 - Order imports as stdlib, third-party, then local imports.
@@ -137,18 +121,15 @@ Figure 1 depends on local Natural Earth shapefiles under `data/Maps/110m_cultura
 ## Comments, Docs, And Hygiene
 - Keep comments sparse.
 - Do not add docstrings or explanatory comments unless the logic is genuinely non-obvious.
-- Update nearby docs when workflow behavior changes, especially `README.md`, `docs/reproducibility.md`, and `docs/reports/figure_registry.md`.
+- Update nearby reproducibility documentation when workflow behavior changes.
 - Do not delete or overwrite canonical tracked inputs without explicit user instruction.
 - Generated model outputs and logs are mostly untracked.
-- `final_figures/` is tracked and should reflect figures that actually exist.
-- Keep output paths and filenames stable because collaborator workflows depend on them.
 
 ## Agent Working Norms
 - Read nearby code before editing to match local conventions.
 - Make the smallest safe change that solves the requested problem.
 - Prefer repo-native verification commands over generic tooling assumptions.
 - If you change metadata schema, inspect downstream ML config and figure scripts for dependent columns.
-- If you change figure generation behavior, verify the `final_figures/` layout and README still match reality.
 - Before large HPC-facing edits, inspect `docs/reproducibility.md`, `PIPELINE_NOTES.md`, and the relevant Slurm or wrapper script.
 
 ## Rules Scan
