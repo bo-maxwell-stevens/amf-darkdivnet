@@ -8,6 +8,7 @@ Optimize for reproducibility, small diffs, and preserving existing workflow assu
 - `AMF_analysis_ML/` contains ML config, reusable modules, Slurm wrappers, and aggregation scripts.
 - `scripts/repro/` contains local prep and HPC handoff helpers.
 - `scripts/analysis/` contains targeted analysis diagnostics.
+- `final_figures/` is the tracked collaborator-facing figure tree.
 - `docs/` contains reproducibility notes and workflow/session documentation.
 - Root CSV/TSV/XLSX files are canonical inputs and should be treated carefully.
 
@@ -124,6 +125,7 @@ LOSO and LOCO are separate supplemental validation workflows.
 - Update nearby reproducibility documentation when workflow behavior changes.
 - Do not delete or overwrite canonical tracked inputs without explicit user instruction.
 - Generated model outputs and logs are mostly untracked.
+- `final_figures/` is tracked and should reflect figures that actually exist.
 
 ## Agent Working Norms
 - Read nearby code before editing to match local conventions.

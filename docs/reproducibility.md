@@ -160,7 +160,7 @@ sha256sum ITS_OTU_table_final.tsv
 
 ## 6) Tracked vs untracked outputs
 
-- Tracked: code, inputs, docs, and run specifications.
+- Tracked: code, inputs, docs, run specifications, and the centralized collaborator-facing figure tree in `final_figures/`.
 - Untracked: generated model outputs and logs (`Output_*`, joblib artifacts, Slurm logs).
 - Tracked derived diversity asset: `data/derived/iNEXT/inext_amf_its_q1_coverage.csv`.
 
