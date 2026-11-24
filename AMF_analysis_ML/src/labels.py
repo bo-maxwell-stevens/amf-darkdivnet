@@ -2,7 +2,7 @@ from __future__ import annotations
 
 
 RESPONSE_LABELS = {
-    "AMF_AMF": "AMF Hill-q1 diversity",
+    "AMF_AMF": "AM fungal diversity",
     "amf_cwm_bai_log_reads": "BAI trait metric",
     "amf_log_prop_cultured": "Cultured",
     "amf_prop_reads_cultured": "Culturable AMF read proportion",
@@ -13,7 +13,7 @@ RESPONSE_LABELS = {
 }
 
 FEATURE_LABELS = {
-    "alpha": "Alpha diversity",
+    "alpha": "Local richness",
     "dark": "Dark diversity",
     "pool": "Species pool",
     "compl": "Completeness",
@@ -33,9 +33,9 @@ FEATURE_LABELS = {
 PREDICTOR_SET_LABELS = {
     "env_only": "Environment only",
     "baseline_only": "Environment + ITS",
-    "alpha": "Alpha diversity",
+    "alpha": "Local richness",
     "dark": "Dark diversity",
-    "alpha__dark": "Alpha + dark diversity",
+    "alpha__dark": "Richess + dark",
     "pool": "Species pool",
     "completeness": "Completeness",
     "pool__completeness": "Species pool + completeness",
