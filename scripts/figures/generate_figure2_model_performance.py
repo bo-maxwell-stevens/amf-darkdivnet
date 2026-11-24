@@ -228,7 +228,6 @@ def _plot(results: pd.DataFrame) -> None:
 
     OUTPUT_STEM.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUTPUT_STEM.with_suffix(".png"), dpi=600, bbox_inches="tight", facecolor="white")
-    fig.savefig(OUTPUT_STEM.with_suffix(".pdf"), bbox_inches="tight", facecolor="white")
     fig.savefig(OUTPUT_STEM.with_suffix(".svg"), bbox_inches="tight", facecolor="white")
     _normalize_svg(OUTPUT_STEM.with_suffix(".svg"))
     plt.close(fig)
