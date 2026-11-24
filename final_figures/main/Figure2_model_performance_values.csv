@@ -1,0 +1,73 @@
+response,response_label,predictor_set,predictor_label,validation_approach,r2,is_best_model
+AMF_AMF,AM fungal diversity,env_only,Environment only,80/20,-0.0531762042591343,False
+AMF_AMF,AM fungal diversity,env_only,Environment only,LOSO,0.0617909827823636,False
+AMF_AMF,AM fungal diversity,env_only,Environment only,LOCO,0.1022030067013932,False
+AMF_AMF,AM fungal diversity,baseline_only,Environment + ITS,80/20,0.0545914560417451,False
+AMF_AMF,AM fungal diversity,baseline_only,Environment + ITS,LOSO,0.13234807241813,False
+AMF_AMF,AM fungal diversity,baseline_only,Environment + ITS,LOCO,0.1550554829853579,False
+AMF_AMF,AM fungal diversity,alpha,Local richness,80/20,0.1574702499636045,False
+AMF_AMF,AM fungal diversity,alpha,Local richness,LOSO,0.2230365230572434,False
+AMF_AMF,AM fungal diversity,alpha,Local richness,LOCO,0.1841744642750461,False
+AMF_AMF,AM fungal diversity,dark,Dark diversity,80/20,0.13420715772332,False
+AMF_AMF,AM fungal diversity,dark,Dark diversity,LOSO,0.2001113287004934,False
+AMF_AMF,AM fungal diversity,dark,Dark diversity,LOCO,0.3221231107531818,True
+AMF_AMF,AM fungal diversity,alpha__dark,Richness + dark,80/20,0.2076083236268061,True
+AMF_AMF,AM fungal diversity,alpha__dark,Richness + dark,LOSO,0.2783848681520371,True
+AMF_AMF,AM fungal diversity,alpha__dark,Richness + dark,LOCO,0.2803547258910445,False
+AMF_AMF,AM fungal diversity,pool,Species pool,80/20,0.1542860702600308,False
+AMF_AMF,AM fungal diversity,pool,Species pool,LOSO,0.1956675916422914,False
+AMF_AMF,AM fungal diversity,pool,Species pool,LOCO,0.3008669505456699,False
+AMF_AMF,AM fungal diversity,completeness,Completeness,80/20,0.0599790604063557,False
+AMF_AMF,AM fungal diversity,completeness,Completeness,LOSO,0.1406437365064912,False
+AMF_AMF,AM fungal diversity,completeness,Completeness,LOCO,0.155899740217959,False
+AMF_AMF,AM fungal diversity,pool__completeness,Pool + completeness,80/20,0.1559297436015213,False
+AMF_AMF,AM fungal diversity,pool__completeness,Pool + completeness,LOSO,0.2303518163982546,False
+AMF_AMF,AM fungal diversity,pool__completeness,Pool + completeness,LOCO,0.3105647044903747,False
+nlfa_16_1w5,Storage-associated biomass (NLFA),env_only,Environment only,80/20,-0.2173571329660309,False
+nlfa_16_1w5,Storage-associated biomass (NLFA),env_only,Environment only,LOSO,0.0160441245228446,False
+nlfa_16_1w5,Storage-associated biomass (NLFA),env_only,Environment only,LOCO,-0.0604725582001006,False
+nlfa_16_1w5,Storage-associated biomass (NLFA),baseline_only,Environment + ITS,80/20,-0.1690195108705494,False
+nlfa_16_1w5,Storage-associated biomass (NLFA),baseline_only,Environment + ITS,LOSO,0.0420882426709976,False
+nlfa_16_1w5,Storage-associated biomass (NLFA),baseline_only,Environment + ITS,LOCO,-0.0382268914940062,False
+nlfa_16_1w5,Storage-associated biomass (NLFA),alpha,Local richness,80/20,-0.0431178253144089,False
+nlfa_16_1w5,Storage-associated biomass (NLFA),alpha,Local richness,LOSO,0.0901328754720045,False
+nlfa_16_1w5,Storage-associated biomass (NLFA),alpha,Local richness,LOCO,0.0159628337986642,False
+nlfa_16_1w5,Storage-associated biomass (NLFA),dark,Dark diversity,80/20,-0.1475671854205718,False
+nlfa_16_1w5,Storage-associated biomass (NLFA),dark,Dark diversity,LOSO,0.0414621531669936,False
+nlfa_16_1w5,Storage-associated biomass (NLFA),dark,Dark diversity,LOCO,-0.0328756999100599,False
+nlfa_16_1w5,Storage-associated biomass (NLFA),alpha__dark,Richness + dark,80/20,-0.0226024155513175,True
+nlfa_16_1w5,Storage-associated biomass (NLFA),alpha__dark,Richness + dark,LOSO,0.1182166403796864,True
+nlfa_16_1w5,Storage-associated biomass (NLFA),alpha__dark,Richness + dark,LOCO,0.0750608650688451,True
+nlfa_16_1w5,Storage-associated biomass (NLFA),pool,Species pool,80/20,-0.0717272705819708,False
+nlfa_16_1w5,Storage-associated biomass (NLFA),pool,Species pool,LOSO,0.075825904171091,False
+nlfa_16_1w5,Storage-associated biomass (NLFA),pool,Species pool,LOCO,0.0114519339786418,False
+nlfa_16_1w5,Storage-associated biomass (NLFA),completeness,Completeness,80/20,-0.1685888888878094,False
+nlfa_16_1w5,Storage-associated biomass (NLFA),completeness,Completeness,LOSO,0.0341540693734508,False
+nlfa_16_1w5,Storage-associated biomass (NLFA),completeness,Completeness,LOCO,-0.0091147237607829,False
+nlfa_16_1w5,Storage-associated biomass (NLFA),pool__completeness,Pool + completeness,80/20,-0.0907887302590819,False
+nlfa_16_1w5,Storage-associated biomass (NLFA),pool__completeness,Pool + completeness,LOSO,0.0505003300055455,False
+nlfa_16_1w5,Storage-associated biomass (NLFA),pool__completeness,Pool + completeness,LOCO,0.0433275461778303,False
+plfa_s16_1w5,Structural biomass (PLFA),env_only,Environment only,80/20,0.1857933308831184,False
+plfa_s16_1w5,Structural biomass (PLFA),env_only,Environment only,LOSO,0.2885918243860831,True
+plfa_s16_1w5,Structural biomass (PLFA),env_only,Environment only,LOCO,0.1900196712356023,False
+plfa_s16_1w5,Structural biomass (PLFA),baseline_only,Environment + ITS,80/20,0.1862886089255166,False
+plfa_s16_1w5,Structural biomass (PLFA),baseline_only,Environment + ITS,LOSO,0.2565792509309996,False
+plfa_s16_1w5,Structural biomass (PLFA),baseline_only,Environment + ITS,LOCO,0.1854958690632125,False
+plfa_s16_1w5,Structural biomass (PLFA),alpha,Local richness,80/20,0.2106324761349535,False
+plfa_s16_1w5,Structural biomass (PLFA),alpha,Local richness,LOSO,0.2640406668285453,False
+plfa_s16_1w5,Structural biomass (PLFA),alpha,Local richness,LOCO,0.1718725066583701,False
+plfa_s16_1w5,Structural biomass (PLFA),dark,Dark diversity,80/20,0.2058626031856694,False
+plfa_s16_1w5,Structural biomass (PLFA),dark,Dark diversity,LOSO,0.2709109963804015,False
+plfa_s16_1w5,Structural biomass (PLFA),dark,Dark diversity,LOCO,0.216924254803096,True
+plfa_s16_1w5,Structural biomass (PLFA),alpha__dark,Richness + dark,80/20,0.2248791505297486,True
+plfa_s16_1w5,Structural biomass (PLFA),alpha__dark,Richness + dark,LOSO,0.267633619737609,False
+plfa_s16_1w5,Structural biomass (PLFA),alpha__dark,Richness + dark,LOCO,0.2163201803497918,False
+plfa_s16_1w5,Structural biomass (PLFA),pool,Species pool,80/20,0.1887956663678453,False
+plfa_s16_1w5,Structural biomass (PLFA),pool,Species pool,LOSO,0.274785515203209,False
+plfa_s16_1w5,Structural biomass (PLFA),pool,Species pool,LOCO,0.1848367005740165,False
+plfa_s16_1w5,Structural biomass (PLFA),completeness,Completeness,80/20,0.1671483635759176,False
+plfa_s16_1w5,Structural biomass (PLFA),completeness,Completeness,LOSO,0.2432752572305826,False
+plfa_s16_1w5,Structural biomass (PLFA),completeness,Completeness,LOCO,0.1889469710927191,False
+plfa_s16_1w5,Structural biomass (PLFA),pool__completeness,Pool + completeness,80/20,0.1763544415551054,False
+plfa_s16_1w5,Structural biomass (PLFA),pool__completeness,Pool + completeness,LOSO,0.2361908892765263,False
+plfa_s16_1w5,Structural biomass (PLFA),pool__completeness,Pool + completeness,LOCO,0.1824260802639185,False
