@@ -19,9 +19,9 @@ FIGURE3_TITLE_CENTERS = [174, 444, 710, 978]
 FIGURE3_TITLE_BASELINES = [16, 310, 604]
 ALPHA_DARK_MODEL_KEY = "Richness + dark"
 FIGURE3_DESCRIPTIONS = [
-    ("AM fungal diversity", "C_100 held-out SHAP; Mean test R²=0.21"),
-    ("Biomass (NLFA)", "C_100 held-out SHAP; Mean test R²=-0.02"),
-    ("Biomass (PLFA)", "C_100 held-out SHAP; Mean test R²=0.22"),
+    ("AM fungal diversity", "80/20 held-out SHAP; Mean test R²=0.21"),
+    ("Biomass (NLFA)", "80/20 held-out SHAP; Mean test R²=-0.02"),
+    ("Biomass (PLFA)", "80/20 held-out SHAP; Mean test R²=0.22"),
 ]
 
 
