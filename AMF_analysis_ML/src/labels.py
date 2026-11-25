@@ -35,7 +35,7 @@ PREDICTOR_SET_LABELS = {
     "baseline_only": "Environment + ITS",
     "alpha": "Local richness",
     "dark": "Dark diversity",
-    "alpha__dark": "Richess + dark",
+    "alpha__dark": "Richness + dark",
     "pool": "Species pool",
     "completeness": "Completeness",
     "pool__completeness": "Species pool + completeness",

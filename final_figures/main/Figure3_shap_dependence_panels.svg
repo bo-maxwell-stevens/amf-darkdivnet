@@ -57574,9 +57574,9 @@ L 1131.198557 610.326406
     <text x="174" y="604">#5 Local richness  |SHAP|=0.23</text><text x="444" y="604">#2 Dark diversity  |SHAP|=0.54</text><text x="710" y="604">#1 Soil C  |SHAP|=1.10</text><text x="978" y="604">#3 Precipitation  |SHAP|=0.47</text>
    </g>
    <g font-family="DejaVu Sans" font-size="9" fill="#000000">
-    <rect x="53" y="38" width="152" height="13" fill="#ffffff"/><text x="54" y="47">Richess + dark</text>
-    <rect x="53" y="332" width="152" height="13" fill="#ffffff"/><text x="54" y="341">Richess + dark</text>
-    <rect x="53" y="626" width="152" height="13" fill="#ffffff"/><text x="54" y="635">Richess + dark</text>
+    <rect x="53" y="38" width="152" height="13" fill="#ffffff"/><text x="54" y="47">Richness + dark</text>
+    <rect x="53" y="332" width="152" height="13" fill="#ffffff"/><text x="54" y="341">Richness + dark</text>
+    <rect x="53" y="626" width="152" height="13" fill="#ffffff"/><text x="54" y="635">Richness + dark</text>
    </g>
   </g>
   <!-- AMF response label overlay: end -->

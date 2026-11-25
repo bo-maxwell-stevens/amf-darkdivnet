@@ -18,7 +18,7 @@ FIGURE3_TITLES = [
 ]
 FIGURE3_TITLE_CENTERS = [174, 444, 710, 978]
 FIGURE3_TITLE_BASELINES = [16, 310, 604]
-ALPHA_DARK_MODEL_KEY = "Richess + dark"
+ALPHA_DARK_MODEL_KEY = "Richness + dark"
 
 
 def _replace_svg_label(path: Path, overlay: str) -> None:
