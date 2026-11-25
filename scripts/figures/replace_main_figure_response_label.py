@@ -8,7 +8,6 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
 FIGURE_DIR = ROOT / "final_figures" / "main"
-LABEL = "AM fungal diversity"
 SVG_OVERLAY_START = "<!-- AMF response label overlay: start -->"
 SVG_OVERLAY_END = "<!-- AMF response label overlay: end -->"
 FIGURE3_TITLES = [
@@ -19,6 +18,11 @@ FIGURE3_TITLES = [
 FIGURE3_TITLE_CENTERS = [174, 444, 710, 978]
 FIGURE3_TITLE_BASELINES = [16, 310, 604]
 ALPHA_DARK_MODEL_KEY = "Richness + dark"
+FIGURE3_DESCRIPTIONS = [
+    ("AM fungal diversity", "C_100 held-out SHAP; Mean test R²=0.21"),
+    ("Biomass (NLFA)", "C_100 held-out SHAP; Mean test R²=-0.02"),
+    ("Biomass (PLFA)", "C_100 held-out SHAP; Mean test R²=0.22"),
+]
 
 
 def _replace_svg_label(path: Path, overlay: str) -> None:
@@ -37,16 +41,18 @@ def _replace_figure3_png_labels(path: Path) -> None:
     draw = ImageDraw.Draw(image)
     scale = image.width / 1138.398557
     title_font = ImageFont.truetype("DejaVuSans.ttf", round(11 * scale))
-    label_font = ImageFont.truetype("DejaVuSans.ttf", round(9 * scale))
+    description_font = ImageFont.truetype("DejaVuSans.ttf", round(12 * scale))
 
     for baseline_y, titles in zip(FIGURE3_TITLE_BASELINES, FIGURE3_TITLES, strict=True):
         draw.rectangle((0, round((baseline_y - 15) * scale), image.width, round((baseline_y + 4) * scale)), fill="white")
         for center_x, title in zip(FIGURE3_TITLE_CENTERS, titles, strict=True):
             draw.text((round(center_x * scale), round(baseline_y * scale)), title, fill="black", font=title_font, anchor="ms")
 
-    for baseline_y in [47, 341, 635]:
-        draw.rectangle((round(53 * scale), round((baseline_y - 9) * scale), round(205 * scale), round((baseline_y + 4) * scale)), fill="white")
-        draw.text((round(54 * scale), round(baseline_y * scale)), ALPHA_DARK_MODEL_KEY, fill="black", font=label_font, anchor="ls")
+    for row_index, baseline_y in enumerate([38, 332, 626]):
+        response, performance = FIGURE3_DESCRIPTIONS[row_index]
+        draw.rectangle((round(53 * scale), round((baseline_y - 13) * scale), round(340 * scale), round((baseline_y + 34) * scale)), fill="white")
+        for offset_y, description in zip([0, 15, 30], [response, ALPHA_DARK_MODEL_KEY, performance], strict=True):
+            draw.text((round(54 * scale), round((baseline_y + offset_y) * scale)), description, fill="black", font=description_font, anchor="ls")
     image.save(path)
 
 
@@ -56,8 +62,6 @@ def main() -> None:
         figure3_svg,
         f'''{SVG_OVERLAY_START}
   <g id="amf_response_label_overlay">
-   <rect x="53" y="26" width="120" height="14" fill="#ffffff"/>
-   <text x="54.995816" y="36.070891" font-family="DejaVu Sans" font-size="9" fill="#000000">{LABEL}</text>
    <g font-family="DejaVu Sans" font-size="11" fill="#000000" text-anchor="middle">
     <rect x="0" y="0" width="1138.398557" height="20" fill="#ffffff"/>
     <rect x="0" y="294" width="1138.398557" height="20" fill="#ffffff"/>
@@ -66,10 +70,10 @@ def main() -> None:
     <text x="174" y="310">#1 Local richness  |SHAP|=2.47</text><text x="444" y="310">#3 Dark diversity  |SHAP|=0.92</text><text x="710" y="310">#2 Plant pathogens  |SHAP|=0.99</text><text x="978" y="310">#4 Soil pH  |SHAP|=0.65</text>
     <text x="174" y="604">#5 Local richness  |SHAP|=0.23</text><text x="444" y="604">#2 Dark diversity  |SHAP|=0.54</text><text x="710" y="604">#1 Soil C  |SHAP|=1.10</text><text x="978" y="604">#3 Precipitation  |SHAP|=0.47</text>
    </g>
-   <g font-family="DejaVu Sans" font-size="9" fill="#000000">
-    <rect x="53" y="38" width="152" height="13" fill="#ffffff"/><text x="54" y="47">{ALPHA_DARK_MODEL_KEY}</text>
-    <rect x="53" y="332" width="152" height="13" fill="#ffffff"/><text x="54" y="341">{ALPHA_DARK_MODEL_KEY}</text>
-    <rect x="53" y="626" width="152" height="13" fill="#ffffff"/><text x="54" y="635">{ALPHA_DARK_MODEL_KEY}</text>
+    <g font-family="DejaVu Sans" font-size="12" fill="#000000">
+     <rect x="53" y="25" width="287" height="47" fill="#ffffff"/><text x="54" y="38">{FIGURE3_DESCRIPTIONS[0][0]}</text><text x="54" y="53">{ALPHA_DARK_MODEL_KEY}</text><text x="54" y="68">{FIGURE3_DESCRIPTIONS[0][1]}</text>
+     <rect x="53" y="319" width="287" height="47" fill="#ffffff"/><text x="54" y="332">{FIGURE3_DESCRIPTIONS[1][0]}</text><text x="54" y="347">{ALPHA_DARK_MODEL_KEY}</text><text x="54" y="362">{FIGURE3_DESCRIPTIONS[1][1]}</text>
+     <rect x="53" y="613" width="287" height="47" fill="#ffffff"/><text x="54" y="626">{FIGURE3_DESCRIPTIONS[2][0]}</text><text x="54" y="641">{ALPHA_DARK_MODEL_KEY}</text><text x="54" y="656">{FIGURE3_DESCRIPTIONS[2][1]}</text>
    </g>
   </g>
   {SVG_OVERLAY_END}''',

@@ -57563,8 +57563,6 @@ L 1131.198557 610.326406
  </defs>
 <!-- AMF response label overlay: start -->
   <g id="amf_response_label_overlay">
-   <rect x="53" y="26" width="120" height="14" fill="#ffffff"/>
-   <text x="54.995816" y="36.070891" font-family="DejaVu Sans" font-size="9" fill="#000000">AM fungal diversity</text>
    <g font-family="DejaVu Sans" font-size="11" fill="#000000" text-anchor="middle">
     <rect x="0" y="0" width="1138.398557" height="20" fill="#ffffff"/>
     <rect x="0" y="294" width="1138.398557" height="20" fill="#ffffff"/>
@@ -57573,10 +57571,10 @@ L 1131.198557 610.326406
     <text x="174" y="310">#1 Local richness  |SHAP|=2.47</text><text x="444" y="310">#3 Dark diversity  |SHAP|=0.92</text><text x="710" y="310">#2 Plant pathogens  |SHAP|=0.99</text><text x="978" y="310">#4 Soil pH  |SHAP|=0.65</text>
     <text x="174" y="604">#5 Local richness  |SHAP|=0.23</text><text x="444" y="604">#2 Dark diversity  |SHAP|=0.54</text><text x="710" y="604">#1 Soil C  |SHAP|=1.10</text><text x="978" y="604">#3 Precipitation  |SHAP|=0.47</text>
    </g>
-   <g font-family="DejaVu Sans" font-size="9" fill="#000000">
-    <rect x="53" y="38" width="152" height="13" fill="#ffffff"/><text x="54" y="47">Richness + dark</text>
-    <rect x="53" y="332" width="152" height="13" fill="#ffffff"/><text x="54" y="341">Richness + dark</text>
-    <rect x="53" y="626" width="152" height="13" fill="#ffffff"/><text x="54" y="635">Richness + dark</text>
+    <g font-family="DejaVu Sans" font-size="12" fill="#000000">
+     <rect x="53" y="25" width="287" height="47" fill="#ffffff"/><text x="54" y="38">AM fungal diversity</text><text x="54" y="53">Richness + dark</text><text x="54" y="68">C_100 held-out SHAP; Mean test R²=0.21</text>
+     <rect x="53" y="319" width="287" height="47" fill="#ffffff"/><text x="54" y="332">Biomass (NLFA)</text><text x="54" y="347">Richness + dark</text><text x="54" y="362">C_100 held-out SHAP; Mean test R²=-0.02</text>
+     <rect x="53" y="613" width="287" height="47" fill="#ffffff"/><text x="54" y="626">Biomass (PLFA)</text><text x="54" y="641">Richness + dark</text><text x="54" y="656">C_100 held-out SHAP; Mean test R²=0.22</text>
    </g>
   </g>
   <!-- AMF response label overlay: end -->
