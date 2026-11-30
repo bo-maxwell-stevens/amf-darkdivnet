@@ -19,7 +19,7 @@ from src.data import load_dataset
 
 
 SUPPLEMENT_DIR = config.FINAL_SUPPLEMENT_DIR
-OUTPUT_PATH = SUPPLEMENT_DIR / "FigureS4_amf_biomass_proxy_scatterplots.png"
+OUTPUT_PATH = SUPPLEMENT_DIR / "FigureS2_amf_biomass_proxy_scatterplots.png"
 EXPECTED_COHORT_SIZES = {"AMF_AMF": 78, "plfa_s16_1w5": 69}
 
 

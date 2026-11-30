@@ -1,8 +1,20 @@
 # Reproducibility Guide
 
-This project is reproducible from tracked inputs and scripts in this repository.
+This project has two reproducibility pathways. The recommended publication pathway verifies archived processed data and saved results without retraining. The complete pathway rebuilds from raw analytical inputs and runs the HPC workflows.
 
-## 1) Create environment
+## 1) Reproduce published results from archived outputs
+
+After extracting the publication archive, create the environment as below, then verify its checksums:
+
+```bash
+sha256sum -c provenance/checksums.sha256
+```
+
+The archived `data/processed/` directory contains the merged metadata and coverage-standardized iNEXT estimates. The archived `results/` directory contains C_100, LOSO, and LOCO manifests, predictions, metrics, held-out features, and SHAP values. Recalculate reports and figures from those saved outputs; do not rerun model tasks. Figure scripts are `scripts/figures/generate_figure1_sampling_and_predictors.py`, `generate_figure2_model_performance.py`, `generate_figureS1_predictor_correlations.py`, `generate_figure3_c100_held_out_shap.py`, `generate_supplemental_correlation_figure.py`, `generate_supplemental_response_correlation_matrix.py`, and `generate_supplemental_shap_dependence_panels.py`. Regenerate Table S1 with `generate_tableS1_model_summary.py`. The recovered Figure S1, Figure 3, and Table S1 scripts require `--output-dir` and preserve finalized assets. The expected eligible cohorts are 78 AM fungal-diversity, 66 NLFA, and 69 PLFA samples.
+
+## 2) Reproduce the complete analysis
+
+### Create environment
 
 From repo root:
 
@@ -10,7 +22,7 @@ From repo root:
 conda env create -f environment.yml
 ```
 
-## 2) Verify environment
+### Verify environment
 
 ```bash
 conda run -n amf-darkdivnet python scripts/check_env.py
@@ -18,7 +30,7 @@ conda run -n amf-darkdivnet python scripts/check_env.py
 
 This checks both the Python stack and the required `Rscript` + iNEXT packages.
 
-## 3) Local data prep and validation
+### Local data prep and validation
 
 ```bash
 bash scripts/repro/run_local_prep.sh
@@ -44,9 +56,9 @@ If `Rscript` is not on your path, set it explicitly when running local prep:
 RSCRIPT_BIN=/path/to/Rscript bash scripts/repro/run_local_prep.sh
 ```
 
-## 4) Publication HPC workflow
+### Publication HPC workflow
 
-The publication workflow is C_100 primary validation, followed by separate LOSO and LOCO validation. Historical A/unpaired-10 and ITS sensitivity workflows are archived under `archive/`.
+The publication workflow is C_100 primary validation, followed by separate LOSO and LOCO validation. Historical A/unpaired-10 and ITS sensitivity workflows are archived under `archive/`. `AMF_analysis_ML/configs/config.json` retains `n_repeats: 10` solely for the archived unpaired-10 runner; the publication C_100, LOSO, and LOCO entrypoints use their saved external partitions/folds and execute one outer fit per task.
 
 Repo sync command from local to HPC, excluding generated outputs and local archive artifacts.
 
@@ -124,7 +136,7 @@ rsync -av \
 
 C_100 is the primary validation design; LOSO and LOCO are supplemental validation designs.
 
-## 5) Input integrity
+### Input integrity
 
 ## Independent LOSO validation
 
@@ -158,10 +170,14 @@ To verify one file:
 sha256sum ITS_OTU_table_final.tsv
 ```
 
-## 6) Tracked vs untracked outputs
+### Tracked vs untracked outputs
 
 - Tracked: code, inputs, docs, run specifications, and the centralized collaborator-facing figure tree in `final_figures/`.
 - Untracked: generated model outputs and logs (`Output_*`, joblib artifacts, Slurm logs).
 - Tracked derived diversity asset: `data/derived/iNEXT/inext_amf_its_q1_coverage.csv`.
 
 This keeps the repository lean while preserving full regenerate-from-source capability.
+
+## Supplementary Figure Inventory
+
+The active supplementary directory contains only the five submitted figures, in final numbering: S1 predictor correlations; S2 plant diversity and soil carbon versus AM fungal responses; S3 AM fungal response correlations; S4 LOSO held-out SHAP dependence panels; and S5 LOCO held-out SHAP dependence panels. PNG and SVG versions are retained. Duplicate legacy response-correlation images are retained under `final_figures/archive/legacy_supplement/` and are excluded from the publication archive.

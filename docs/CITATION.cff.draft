@@ -1,0 +1,8 @@
+# Draft only: add verified authors before renaming to CITATION.cff for release.
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+title: "amf-darkdivnet"
+abstract: "Analysis code and data supporting Plant dark diversity complements local richness in predicting arbuscular mycorrhizal fungal diversity across continents."
+type: software
+repository-code: "https://github.com/bo-maxwell-stevens/amf-darkdivnet"
+# TODO before deposition: add authors, version, release date, DOI, and manuscript citation.
