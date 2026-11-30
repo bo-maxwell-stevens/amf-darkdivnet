@@ -16,8 +16,8 @@ All 144 legacy LOCO tasks use `SampleID_x` in held-out feature and SHAP files be
 
 ## Sequencing Accession
 
-NCBI BioProject `PRJNA1517691` was supplied by the project owner for the sequencing data. It is recorded pending independent accession verification and confirmation of associated redistribution terms.
+NCBI BioProject `PRJNA1517691` is registered and deposited for the sequencing data. The project owner confirmed the accession and its one-year embargo while additional research is ongoing. The sequencing data are not currently publicly accessible, and original sequencing reads are excluded from this repository and publication archive.
 
 ## Outstanding Publication Decisions
 
-The proposed MIT and CC BY 4.0 framework, analytical-input redistribution permissions, third-party data terms, final citation authorship metadata, and DOI remain pending owner approval.
+No formal repository licensing framework or `CITATION.cff` is included. Existing third-party attribution, provenance information, applicable source licenses, and restrictions on collaborative or source analytical inputs remain in force. These restrictions must be reviewed before any public deposition that redistributes the affected material.

@@ -32,7 +32,7 @@ Default environment name: `amf-darkdivnet`
 
 Detailed run instructions are in `docs/reproducibility.md`.
 
-For publication archival metadata, input provenance, licensing scope, and the proposed release procedure, see `docs/publication_release.md`. `docs/CITATION.cff.draft` requires author metadata before deposition.
+For publication archival metadata, input provenance, data-access restrictions, and the proposed release procedure, see `docs/publication_release.md`.
 
 ### Local prep
 
@@ -63,6 +63,7 @@ Current HPC model scope is limited to `AMF_AMF`, `plfa_s16_1w5`, and `nlfa_16_1w
 - Missing ITS functional-group diversity values are zero-filled before modeling, and the final analysis does not apply CLR or pseudocount transforms to those diversity estimates.
 - `D122N1` is excluded from all ML experiments because it has no corresponding raw ITS OTU-table record.
 - C_100 is the primary validation workflow, with LOSO and LOCO as supplemental validation designs. Historical A/unpaired-10 and ITS sensitivity material are under `archive/`. The `n_repeats: 10` configuration applies only to the archived unpaired-10 runner; it is not used by the C_100, LOSO, or LOCO entrypoints.
+- Sequencing data are deposited under NCBI BioProject `PRJNA1517691` and are subject to a one-year embargo while related research continues. Original sequencing reads are not included in this repository or publication archive.
 - Local output folders are retained for provenance but not tracked.
 - Session continuity notes are kept in `docs/SESSION_STATE.md`.
 - Input checksums are recorded in `docs/data_manifest.csv`.
