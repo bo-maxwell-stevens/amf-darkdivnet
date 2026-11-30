@@ -34,12 +34,12 @@ DESIGNS = {
     "loso": {
         "name": "LOSO",
         "reports": ROOT / "results" / "loso_shap" / "reports",
-        "output": ROOT / "final_figures" / "supplement" / "FigureS6_loso_held_out_shap_dependence_panels.png",
+        "output": ROOT / "final_figures" / "supplement" / "FigureS4_loso_held_out_shap_dependence_panels.png",
     },
     "loco": {
         "name": "LOCO",
         "reports": ROOT / "results" / "loco_shap" / "reports",
-        "output": ROOT / "final_figures" / "supplement" / "FigureS7_loco_held_out_shap_dependence_panels.png",
+        "output": ROOT / "final_figures" / "supplement" / "FigureS5_loco_held_out_shap_dependence_panels.png",
     },
 }
 

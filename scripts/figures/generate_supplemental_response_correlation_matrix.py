@@ -19,9 +19,9 @@ from src.data import load_dataset
 
 OUTPUT_PATH = config.FINAL_SUPPLEMENT_DIR / "FigureS3_response_correlation_matrix.png"
 RESPONSES = [
-    ("AMF_AMF", "AM fungal Hill-q1 richness"),
-    ("nlfa_16_1w5", "NLFA 16:1ω5"),
-    ("plfa_s16_1w5", "PLFA 16:1ω5"),
+    ("AMF_AMF", "AM fungal diversity"),
+    ("nlfa_16_1w5", "Biomass (NLFA)"),
+    ("plfa_s16_1w5", "Biomass (PLFA)"),
 ]
 
 
@@ -34,6 +34,11 @@ def _pair_data(data: pd.DataFrame, x_column: str, y_column: str) -> pd.DataFrame
     if len(pair) < 3 or pair[x_column].nunique() < 2 or pair[y_column].nunique() < 2:
         raise ValueError(f"Insufficient variation for {x_column} and {y_column}.")
     return pair
+
+
+def _normalize_svg(path: Path) -> None:
+    lines = path.read_text(encoding="utf-8").splitlines()
+    path.write_text("\n".join(line.rstrip() for line in lines) + "\n", encoding="utf-8")
 
 
 def main() -> None:
@@ -78,6 +83,8 @@ def main() -> None:
                 ax.set_xticklabels([])
             if column_index == 0 and row_index != column_index:
                 ax.set_ylabel(y_label, fontsize=10)
+            elif row_index == 0 and column_index == 0:
+                ax.set_ylabel("Count", fontsize=10)
             else:
                 ax.set_yticklabels([])
             if row_index >= column_index:
@@ -88,6 +95,7 @@ def main() -> None:
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUTPUT_PATH, dpi=300, bbox_inches="tight")
     fig.savefig(OUTPUT_PATH.with_suffix(".svg"), bbox_inches="tight")
+    _normalize_svg(OUTPUT_PATH.with_suffix(".svg"))
     plt.close(fig)
     print(f"Wrote {OUTPUT_PATH}")
 
